@@ -129,6 +129,7 @@ const ICON = {
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   check: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
   trend: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/>',
   bank: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>',
   pie: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 3.3A9 9 0 0 1 20.7 9.5H14.5z"/>',
   slides: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',
@@ -167,7 +168,8 @@ const MENU = [
     { t: 'Brasil', itens: [['Radar de ações', 'rv-radar.html'], ['Radar de FIIs', 'fiis.html'], ['Radar de ETFs', 'rv-etf.html'], ['Radar de renda fixa', 'rf-credito.html'], ['XP Inc.', 'xp.html']] },
     { t: 'Radar internacional', itens: [['ETFs internacionais', 'int-radar.html#etfs'], ['Ações internacionais', 'int-radar.html#acoes']] }] },
   { id: 'bcb', label: 'Banco Central', href: 'bcb.html', ic: 'gauge' },
-  { id: 'rf', label: 'Renda fixa', ic: 'bank', paginas: ['rf'], grupos: [
+  { id: 'rf', label: 'Calculadoras', ic: 'calc', paginas: ['rf'], grupos: [
+    { t: 'Calculadoras', itens: [['Todas as calculadoras', 'rf.html'], ['Valor futuro e presente', 'calc.html#vf'], ['Gross-up de taxa', 'calc.html#grossup'], ['Conversão de taxas', 'calc.html#taxas'], ['Calculadora 12C', 'hp12c.html'], ['Comparador de investimentos', 'comparador.html']] },
     { t: 'Renda fixa', itens: [['Troca de ativos', 'rolagem.html'], ['Isento × tributado', 'rf-calculadoras.html#isento'], ['Juros recebidos no tempo', 'rf-calculadoras.html#cupons'], ['Juros compostos', 'rf-calculadoras.html#compostos'], ['Saldo parado × aplicado', 'rf-calculadoras.html#parado']] }] },
   { id: 'rv', label: 'Renda variável', href: 'rv-boleta.html', ic: 'trend' },
   { id: 'carteira', label: 'Carteira', href: 'carteira.html', ic: 'pie' },
@@ -191,7 +193,12 @@ const PAGINAS = [
   ['Juros compostos', 'rf-calculadoras.html#compostos', 'aportes simulacao patrimonio'],
   ['Saldo parado × aplicado', 'rf-calculadoras.html#parado', 'saldo parado conta corrente inflacao perda poder de compra cdi rendimento caixa'],
   ['Radar de renda fixa · emissores em atenção', 'rf-credito.html', 'radar renda fixa risco de credito rating emissor banco debenture basileia atencao cdb lca'],
-  ['Visão geral de renda fixa', 'rf.html', 'renda fixa ferramentas'],
+  ['Calculadoras', 'rf.html', 'calculadoras ferramentas renda fixa simulador'],
+  ['Valor futuro e presente', 'calc.html#vf', 'valor futuro presente pv fv pmt taxa prazo juros compostos aporte meta hp 12c'],
+  ['Gross-up de taxa', 'calc.html#grossup', 'gross up grossup taxa equivalente isento tributado lci lca cdb ir'],
+  ['Conversão de taxas', 'calc.html#taxas', 'converter taxa anual mensal diaria dia util taxa real fisher equivalente cdi'],
+  ['Calculadora 12C', 'hp12c.html', 'hp 12c hp12c calculadora financeira rpn simulador npv irr tir vpl'],
+  ['Comparador de investimentos', 'comparador.html', 'comparador comparar investimentos tesouro selic lca lci cdb poupanca ipca prefixado rende mais'],
   ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email'],
   ['Carteira e rebalanceamento', 'carteira.html', ' alocacao over under recomendada'],
   ['Mercado ao vivo', 'mercado.html', 'noticias infomoney cotacoes'],
@@ -338,3 +345,38 @@ document.addEventListener('toggle', e => {
   F[d.dataset.fold] = d.open; store.set('rw_fold', F);
 }, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => aplicarFold()); else aplicarFold();
+
+// ---------- Mensagem para o cliente (todas as calculadoras) ----------
+// mensagemCliente(texto): abre o texto pronto, editável, com Copiar e WhatsApp.
+const AVISO_SIMULACAO = 'Simulação com base nas premissas acima; não é garantia de rentabilidade.';
+function mensagemCliente(texto, titulo = 'Mensagem para o cliente') {
+  if (!texto) { toast('Preencha a simulação primeiro'); return; }
+  let bg = document.getElementById('dlgMsgCli');
+  if (!bg) {
+    bg = document.createElement('div');
+    bg.className = 'modal-bg no-print'; bg.id = 'dlgMsgCli'; bg.hidden = true;
+    bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="width:min(560px,100%)">
+      <div class="modal-head"><h2 id="msgCliT" style="font-size:18px"></h2><button class="ghost" id="msgCliX" aria-label="Fechar">✕</button></div>
+      <p class="note" style="margin:0 0 8px">Revise e ajuste o texto se quiser. Depois copie ou mande direto pelo WhatsApp.</p>
+      <textarea id="msgCliTxt" rows="14" style="width:100%;font-size:14.5px;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--line);font-family:inherit;resize:vertical"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button id="msgCliCopiar" type="button">📋 Copiar mensagem</button>
+        <button id="msgCliZap" type="button" class="secondary">🟢 Abrir no WhatsApp</button>
+      </div></div>`;
+    document.body.appendChild(bg);
+    const fechar = () => { bg.hidden = true; };
+    bg.addEventListener('click', e => { if (e.target === bg || e.target.id === 'msgCliX') fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bg.hidden) fechar(); });
+    bg.querySelector('#msgCliCopiar').onclick = () => copyText(bg.querySelector('#msgCliTxt').value);
+    bg.querySelector('#msgCliZap').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(bg.querySelector('#msgCliTxt').value), '_blank', 'noopener');
+  }
+  bg.querySelector('#msgCliT').textContent = titulo;
+  bg.querySelector('#msgCliTxt').value = texto;
+  bg.hidden = false;
+}
+// botão padrão: <button data-msg> ... liga um gerador de texto (função que devolve a mensagem ou '')
+function ligarMensagem(botao, gerar, titulo) {
+  const b = typeof botao === 'string' ? document.getElementById(botao) : botao;
+  if (b) b.addEventListener('click', () => mensagemCliente(gerar(), titulo));
+}
+const BTN_MSG = id => `<button class="sm secondary no-print" type="button" id="${id}">💬 Mensagem para o cliente</button>`;

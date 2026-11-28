@@ -346,14 +346,14 @@ function render() {
 
     <div class="row no-print" style="margin-top:14px">
       <button id="btnEmail">✉️ Enviar por e-mail</button>
-      <button class="secondary" id="btnCopiar">Copiar para WhatsApp</button>
+      <button class="secondary" id="btnCopiar">💬 Mensagem para o cliente</button>
       <button class="secondary" onclick="window.print()">Imprimir / PDF</button>
       <button class="ghost" id="btnLimpar">Limpar</button>
     </div>`;
 
   grafico(P);
   $('segGraf').onclick = e => { const b = e.target.closest('button'); if (!b) return; modoGrafico = b.dataset.v; render(); };
-  $('btnCopiar').onclick = () => copyText(resumo(P));
+  $('btnCopiar').onclick = () => mensagemCliente(msgCliente(P));
   $('btnEmail').onclick = () => Email.abrir({
     assunto: `Simulação: troca de ${P.i.a_tipo} ${fmtTaxa(P.i.a_idx, P.n.aTaxa)} por ${P.i.b_tipo} ${fmtTaxa(P.i.b_idx, P.n.bTaxa)}`,
     texto: (nome, ass) => emailTexto(P, nome, ass),
@@ -379,6 +379,19 @@ function resumo(P) {
   if (P.desagio > 0) L.push('', `Deságio na venda antecipada: ${brl(P.desagio)}${P.dif > 0 && P.cruza && P.cruza !== P.hoje ? `, recuperado em ${fmtDate(P.cruza)}` : ''}.`);
   L.push('', `_Premissas: CDI ${pct(P.n.cdi)} a.a., IPCA ${pct(P.n.ipca)} a.a. Simulação, não é garantia de rentabilidade._`);
   return L.join('\n');
+}
+
+// mensagem curta e simples, para WhatsApp
+function msgCliente(P) {
+  const L = linhasEmail(P), c = conclusao(P);
+  return ['Olá! Fiz a simulação da troca do seu investimento:', '',
+    `📌 Hoje: ${L.atual}`, `🔁 Proposta: ${L.sugestao}`, '',
+    `Comparando até ${fmtDate(P.H)}, já descontado o IR:`,
+    `• Mantendo como está: ${brl(P.fim1)}`,
+    `• Fazendo a troca: ${brl(P.fim2)}`,
+    `${P.dif >= 0 ? '✅' : '⚠️'} Diferença: ${P.dif >= 0 ? '+' : '−'}${brl(Math.abs(P.dif))} (${pct(P.difPct)})`,
+    ...(P.desagio > 0 ? ['', `Na venda antecipada há um deságio de ${brl(P.desagio)}${P.dif > 0 && P.cruza && P.cruza !== P.hoje ? `, que é recuperado até ${fmtDate(P.cruza)}` : ''}.`] : []),
+    '', c.txt, '', `Premissas: CDI de ${pct(P.n.cdi)} e IPCA de ${pct(P.n.ipca)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 
 // ---------- E-mail para o cliente ----------

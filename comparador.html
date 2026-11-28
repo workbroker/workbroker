@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Comparador de investimentos · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202611281359">
+<style>
+  .prem { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .presets button { width: auto !important; font-size: 13px !important; padding: 7px 12px; border-radius: 99px; background: #f1f0f5; color: var(--indigo); border: 0; font-weight: 800; height: auto; }
+  .presets button:hover { background: var(--orange-soft, #fff1e8); }
+  .at { display: grid; grid-template-columns: 8px minmax(140px, 1.4fr) minmax(150px, 1.2fr) minmax(90px, .7fr) minmax(80px, .6fr) auto 36px; gap: 10px; align-items: end; padding: 10px 12px; border-radius: 14px; background: #f7f6fb; margin-bottom: 8px; }
+  .at .cor { align-self: stretch; border-radius: 4px; }
+  .at .check { padding-bottom: 10px; white-space: nowrap; }
+  .at .rm { width: 36px !important; height: 36px; padding: 0 !important; margin-bottom: 2px; font-size: 16px; }
+  @media (max-width: 760px) { .at { grid-template-columns: 6px 1fr 1fr 36px; } .at .nm { grid-column: 2 / 4; } .at .rm { grid-column: 4; grid-row: 1; } .at > :nth-child(3) { grid-column: 2 / 4; } .at .tx { grid-column: auto; } .at .check { grid-column: 2 / 4; padding-bottom: 0; } }
+  .cp-bar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 140px; gap: 10px; align-items: center; margin: 9px 0; }
+  .cp-bar .nm { font-weight: 800; color: var(--indigo); line-height: 1.15; }
+  .cp-bar .nm i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .cp-bar .nm small { display: block; font-weight: 600; color: var(--muted); font-size: 11.5px; margin-left: 16px; }
+  .cp-bar .tr { background: #eceaf2; border-radius: 8px; height: 26px; overflow: hidden; }
+  .cp-bar .fl { height: 100%; border-radius: 8px; background: #b9b5c9; }
+  .cp-bar.win .fl { background: var(--good); }
+  .cp-bar .vl { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cp-bar .vl small { display: block; font-weight: 600; color: var(--muted); font-size: 11.5px; }
+  .cp-bar.win .vl { color: var(--good); }
+  @media (max-width: 560px) { .cp-bar { grid-template-columns: 1fr 110px; } .cp-bar .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; } }
+  .tc td, .tc th { white-space: nowrap; }
+  .tc tr.win td { background: var(--good-soft); }
+</style>
+</head>
+<body>
+<header class="top" data-page="rf"></header>
+<main>
+  <h1>Comparador de investimentos</h1>
+  <p class="lead">Quanto o mesmo dinheiro renderia em cada opção, já descontando o imposto de renda. Escolha os ativos, o tipo (pós, pré, IPCA+, Selic+ ou poupança), se é isento e a taxa.</p>
+
+  <div class="card">
+    <h2>1. Valor e prazo</h2>
+    <div class="prem">
+      <label class="f">Valor inicial (R$)<input id="cv_valor" inputmode="decimal" placeholder="100.000"></label>
+      <label class="f">Aporte mensal (R$) <small>opcional</small><input id="cv_aporte" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Prazo<div class="combo"><input id="cv_prazo" inputmode="decimal" placeholder="2"><select id="cv_un"><option value="12">anos</option><option value="1">meses</option></select></div></label>
+    </div>
+    <h2 style="margin-top:16px">Premissas <small style="font-weight:600;color:var(--muted);font-size:13px">ao ano, constantes no prazo</small></h2>
+    <div class="prem">
+      <label class="f">CDI <small>% a.a.</small><input id="cv_cdi" inputmode="decimal"></label>
+      <label class="f">Selic <small>% a.a.</small><input id="cv_selic" inputmode="decimal"></label>
+      <label class="f">IPCA <small>% a.a.</small><input id="cv_ipca" inputmode="decimal"></label>
+      <label class="f">Poupança <small>% ao mês</small><input id="cv_poup" inputmode="decimal"></label>
+    </div>
+    <p class="note" id="premNota" style="margin-top:6px"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>2. Ativos para comparar</h2><button class="sm secondary" type="button" id="restaurar">Voltar ao padrão</button></div>
+    <div class="presets" id="presets"></div>
+    <div id="lista"></div>
+    <p class="note" id="addInfo"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>3. Resultado</h2><button class="sm secondary no-print" type="button" id="msg">💬 Mensagem para o cliente</button></div>
+    <div id="out"><p class="note">Preencha o valor e o prazo.</p></div>
+  </div>
+</main>
+<script src="assets/common.js?v=202611281359"></script>
+<script src="assets/comparador.js?v=202611281359"></script>
+</body>
+</html>

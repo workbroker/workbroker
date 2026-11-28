@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Calculadoras de renda fixa · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611271455">
+<link rel="stylesheet" href="assets/style.css?v=202611281359">
 <style>
   .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
   .tabs::-webkit-scrollbar { display: none; }
@@ -74,7 +74,7 @@
           <label class="f">Valor (R$) <input id="i_valor" inputmode="decimal" placeholder="100.000"></label>
         </div>
       </div>
-      <div class="card"><h2>Resultado</h2><div id="out-isento"><p class="note">Preencha as taxas e o prazo.</p></div></div>
+      <div class="card"><div class="card-head"><h2>Resultado</h2><button class="sm secondary no-print" type="button" id="msg_isento">💬 Mensagem para o cliente</button></div><div id="out-isento"><p class="note">Preencha as taxas e o prazo.</p></div></div>
     </div>
   </section>
 
@@ -92,7 +92,7 @@
       </div>
       <p class="note">Em IPCA+, o principal é corrigido pela inflação projetada; os cupons pagam a taxa real sobre o principal corrigido (como NTN-B e debêntures IPCA+), e o principal corrigido volta no vencimento.</p>
     </div>
-    <div class="card"><h2>Fluxo de pagamentos</h2><div id="out-cupons"><p class="note">Preencha os campos acima.</p></div></div>
+    <div class="card"><div class="card-head"><h2>Fluxo de pagamentos</h2><button class="sm secondary no-print" type="button" id="msg_cupons">💬 Mensagem para o cliente</button></div><div id="out-cupons"><p class="note">Preencha os campos acima.</p></div></div>
   </section>
 
   <!-- Juros compostos -->
@@ -107,7 +107,7 @@
         <label class="check" style="align-self:end;padding-bottom:10px"><input id="j_real" type="checkbox"> Mostrar em valores de hoje (descontar IPCA)</label>
       </div>
     </div>
-    <div class="card"><h2>Evolução do patrimônio</h2><div id="out-compostos"><p class="note">Preencha os campos acima.</p></div></div>
+    <div class="card"><div class="card-head"><h2>Evolução do patrimônio</h2><button class="sm secondary no-print" type="button" id="msg_compostos">💬 Mensagem para o cliente</button></div><div id="out-compostos"><p class="note">Preencha os campos acima.</p></div></div>
   </section>
 
   <!-- Saldo parado x aplicado -->
@@ -121,10 +121,10 @@
       </div>
       <p class="note">Compara o saldo aplicado a um percentual do CDI (já descontado o IR) com o mesmo saldo parado, que perde poder de compra para a inflação (IPCA das premissas acima).</p>
     </div>
-    <div class="card"><div class="card-head"><h2>Aplicado × parado</h2><button class="sm secondary no-print" id="s_email">✉️ Enviar ao cliente</button></div><div id="out-parado"><p class="note">Preencha o saldo e o prazo.</p></div></div>
+    <div class="card"><div class="card-head"><h2>Aplicado × parado</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm secondary no-print" type="button" id="msg_parado">💬 Mensagem para o cliente</button><button class="sm secondary no-print" id="s_email">✉️ E-mail</button></span></div><div id="out-parado"><p class="note">Preencha o saldo e o prazo.</p></div></div>
 
     <div class="card" id="cardCurto">
-      <div class="card-head"><h2>⏱️ Prazo curto (até 30 dias): onde deixar o dinheiro?</h2></div>
+      <div class="card-head"><h2>⏱️ Prazo curto (até 30 dias): onde deixar o dinheiro?</h2><button class="sm secondary no-print" type="button" id="msg_curto">💬 Mensagem para o cliente</button></div>
       <div class="fields cp-campos">
         <label class="f">Valor (R$) <input id="cp_valor" inputmode="decimal" placeholder="100.000"></label>
         <label class="f">Prazo <small>dias corridos</small><input id="cp_dias" inputmode="numeric" placeholder="15"></label>
@@ -141,8 +141,8 @@
   </section>
 </main>
 
-<script src="assets/common.js?v=202611271455"></script>
-<script src="assets/email.js?v=202611271455"></script>
-<script src="assets/rfcalc.js?v=202611271455"></script>
+<script src="assets/common.js?v=202611281359"></script>
+<script src="assets/email.js?v=202611281359"></script>
+<script src="assets/rfcalc.js?v=202611281359"></script>
 </body>
 </html>

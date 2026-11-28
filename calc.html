@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Calculadoras financeiras · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202611281359">
+<style>
+  .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { text-decoration: none; padding: 9px 16px; border-radius: 99px; background: #eceef0; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .tabs a.on { background: var(--orange); color: #fff; }
+  .pane[hidden] { display: none; }
+  .alvo { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .alvo button { width: auto !important; font-size: 13.5px !important; padding: 8px 14px; border-radius: 99px; background: #f1f0f5; color: var(--ink); border: 0; font-weight: 700; height: auto; }
+  .alvo button.on { background: var(--indigo); color: #fff; }
+  .f.calculado input { background: var(--orange-soft, #fff1e8); font-weight: 800; color: var(--indigo); }
+  .big { font-size: 34px; font-weight: 800; color: var(--indigo); letter-spacing: -1px; line-height: 1.1; }
+  .hp { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f4f3f8; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.6; overflow-x: auto; }
+  .hp b { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-weight: 800; color: var(--indigo); }
+</style>
+</head>
+<body>
+<header class="top" data-page="rf"></header>
+<main>
+  <h1>Calculadoras financeiras</h1>
+  <p class="lead">As contas do dia a dia de uma HP 12C, sem decorar teclas: escolha o que quer descobrir, preencha o resto e copie a mensagem pronta para o cliente.</p>
+  <nav class="tabs" id="tabs">
+    <a href="#vf" data-t="vf">⏳ Valor futuro e presente</a>
+    <a href="#grossup" data-t="grossup">⚖️ Gross-up de taxa</a>
+    <a href="#taxas" data-t="taxas">🔁 Conversão de taxas</a>
+    <a href="hp12c.html">🧮 Calculadora 12C</a>
+  </nav>
+
+  <!-- Valor futuro / presente / taxa / prazo / parcela -->
+  <section class="pane" id="pane-vf">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>O que você quer descobrir?</h2>
+        <div class="alvo" id="vfAlvo">
+          <button type="button" data-a="fv" class="on">Quanto vai ter (valor futuro)</button>
+          <button type="button" data-a="pv">Quanto aplicar hoje (valor presente)</button>
+          <button type="button" data-a="pmt">Quanto guardar por mês</button>
+          <button type="button" data-a="i">Qual a taxa</button>
+          <button type="button" data-a="n">Quanto tempo</button>
+        </div>
+        <div class="fields">
+          <label class="f" data-c="pv">Valor hoje (R$) <small>valor presente · PV</small><input id="vf_pv" inputmode="decimal" placeholder="10.000"></label>
+          <label class="f" data-c="pmt">Aporte por período (R$) <small>parcela · PMT (opcional)</small><input id="vf_pmt" inputmode="decimal" placeholder="0"></label>
+          <label class="f" data-c="fv">Valor no futuro (R$) <small>valor futuro · FV</small><input id="vf_fv" inputmode="decimal" placeholder="20.000"></label>
+          <label class="f wide" data-c="i">Taxa <small>juros compostos · i</small><div class="combo"><input id="vf_i" inputmode="decimal" placeholder="1"><select id="vf_iun"><option value="m">% ao mês</option><option value="a">% ao ano</option></select></div></label>
+          <label class="f wide" data-c="n">Prazo <small>n</small><div class="combo"><input id="vf_n" inputmode="decimal" placeholder="24"><select id="vf_nun"><option value="m">meses</option><option value="a">anos</option></select></div></label>
+          <label class="check" style="align-self:end;padding-bottom:10px"><input id="vf_beg" type="checkbox"> Aportes no início de cada mês</label>
+        </div>
+        <p class="note">Os aportes são mensais. Taxa ao ano é convertida para ao mês por juros compostos. Conta bruta, sem IR (para IR e indexadores use o comparador de investimentos).</p>
+      </div>
+      <div class="card"><div class="card-head"><h2>Resultado</h2><button class="sm secondary no-print" type="button" id="msg_vf">💬 Mensagem para o cliente</button></div><div id="out-vf"><p class="note">Preencha os campos.</p></div></div>
+    </div>
+  </section>
+
+  <!-- Gross-up -->
+  <section class="pane" id="pane-grossup" hidden>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Gross-up de taxa</h2>
+        <div class="alvo" id="guSentido">
+          <button type="button" data-s="up" class="on">Isento → quanto um tributado precisa pagar</button>
+          <button type="button" data-s="down">Tributado → quanto vale um isento</button>
+        </div>
+        <div class="fields">
+          <label class="f wide">Taxa conhecida <div class="combo"><select id="gu_idx"></select><input id="gu_taxa" inputmode="decimal" placeholder="90"></div></label>
+          <label class="f">Prazo <small>dias corridos</small><input id="gu_dias" inputmode="numeric" placeholder="720"></label>
+          <label class="f">CDI <small>% a.a. (para pós)</small><input id="gu_cdi" inputmode="decimal"></label>
+          <label class="f">IPCA <small>% a.a. (para IPCA+)</small><input id="gu_ipca" inputmode="decimal"></label>
+        </div>
+        <p class="note">Gross-up = levar a taxa líquida (isenta) para a taxa bruta que, depois do IR do prazo, entrega o mesmo resultado. Regra de bolso para % do CDI: taxa isenta ÷ (1 − alíquota de IR).</p>
+      </div>
+      <div class="card"><div class="card-head"><h2>Resultado</h2><button class="sm secondary no-print" type="button" id="msg_gu">💬 Mensagem para o cliente</button></div><div id="out-gu"><p class="note">Preencha a taxa e o prazo.</p></div></div>
+    </div>
+  </section>
+
+  <!-- Conversão de taxas -->
+  <section class="pane" id="pane-taxas" hidden>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Converter uma taxa</h2>
+        <div class="fields">
+          <label class="f wide">Taxa <div class="combo"><input id="tx_taxa" inputmode="decimal" placeholder="14"><select id="tx_un"><option value="a">% ao ano</option><option value="s">% ao semestre</option><option value="m">% ao mês</option><option value="du">% ao dia útil</option></select></div></label>
+          <label class="f">Inflação <small>% a.a. (para taxa real)</small><input id="tx_ipca" inputmode="decimal"></label>
+          <label class="f">CDI <small>% a.a. (para % do CDI)</small><input id="tx_cdi" inputmode="decimal"></label>
+        </div>
+        <p class="note">Juros compostos: ano = 12 meses = 252 dias úteis. Taxa real pela fórmula de Fisher: (1 + nominal) ÷ (1 + inflação) − 1.</p>
+      </div>
+      <div class="card"><div class="card-head"><h2>Equivalências</h2><button class="sm secondary no-print" type="button" id="msg_tx">💬 Mensagem para o cliente</button></div><div id="out-tx"><p class="note">Digite uma taxa.</p></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/common.js?v=202611281359"></script>
+<script src="assets/calc.js?v=202611281359"></script>
+</body>
+</html>

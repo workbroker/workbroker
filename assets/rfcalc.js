@@ -8,6 +8,7 @@ $('i_idx').value = 'pctcdi'; $('t_idx').value = 'pctcdi'; $('c_idx').value = 'ip
 
 const CAMPOS = ['p_cdi', 'p_ipca', 'i_idx', 'i_taxa', 't_idx', 't_taxa', 'i_dias', 'i_valor', 'c_valor', 'c_idx', 'c_taxa', 'c_per', 'c_ini', 'c_venc', 'c_isento', 'j_ini', 'j_aporte', 'j_prazo', 'j_un', 'j_idx', 'j_taxa', 'j_isento', 'j_real', 's_valor', 's_prazo', 's_un', 's_pct', 's_isento', 'cp_valor', 'cp_dias', 'cp_lca', 'cp_cdb', 'cp_fundo'];
 const prem = () => ({ cdi: n('p_cdi') || 0, ipca: n('p_ipca') || 0 });
+const MSG = {}; // última mensagem de cada calculadora (botão 💬)
 
 // ---------- Gráficos SVG simples ----------
 function svgBox(el) { const W = Math.max(300, Math.min(el.clientWidth || 640, 1100)); return { W, H: W < 520 ? 230 : 280 }; }
@@ -52,6 +53,7 @@ function linhas(el, rotulos, series, opt = {}) {
 function calcIsento() {
   const out = $('out-isento');
   const iT = n('i_taxa'), tT = n('t_taxa'), dias = parseInt($('i_dias').value, 10), V = n('i_valor') || 100000;
+  MSG.isento = '';
   if (!Number.isFinite(iT) || !Number.isFinite(tT) || !(dias > 0)) { out.innerHTML = '<p class="note">Preencha as duas taxas e o prazo em dias.</p>'; return; }
   const { cdi, ipca } = prem(), iIdx = $('i_idx').value, tIdx = $('t_idx').value;
   const t = dias / 365, a = aliquotaIR(dias);
@@ -81,6 +83,12 @@ function calcIsento() {
         return `<tr ${aliquotaIR(dias) === aa ? 'style="background:var(--orange-soft);font-weight:700"' : ''}><td>${l}</td><td class="n">${pct(aa * 100, 1)}</td><td class="n">${fmtIdx(tIdx, eq)}</td></tr>`;
       }).join('')}</tbody></table></div>
     <p class="note">Considera o mesmo prazo e o mesmo risco de crédito. Taxas pós-fixadas e IPCA+ convertidas com as premissas de CDI e IPCA acima.</p>`;
+  MSG.isento = ['Olá! Comparei as duas opções para você:', '', `💰 Valor: ${brl(V)} · 📅 Prazo: ${dias} dias`, '',
+    `🟢 Isento de IR (LCI/LCA/CRI/CRA) a ${fmtIdx(iIdx, iT)}: ${brl(vI)} no final`,
+    `🔵 Com IR (CDB/Tesouro) a ${fmtIdx(tIdx, tT)}: ${brl(vT)} no final (já descontado o IR de ${pct(a * 100, 1)})`, '',
+    ganha ? `✅ O ${ganha === 'isento' ? 'investimento isento' : 'investimento com IR'} rende ${brl(Math.abs(dif))} a mais.` : '✅ As duas opções praticamente empatam.',
+    `Para empatar com o isento, o investimento com IR precisaria pagar ${fmtIdx(tIdx, eqTrib)}.`, '',
+    `Premissas: CDI de ${pct(cdi)} e IPCA de ${pct(ipca)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 
 // ---------- 2. Juros recebidos no tempo (cupons) ----------
@@ -94,6 +102,7 @@ function addMeses(iso, m) {
 function calcCupons() {
   const out = $('out-cupons');
   const V = n('c_valor'), tx = n('c_taxa'), per = parseInt($('c_per').value, 10), ini = $('c_ini').value, venc = $('c_venc').value;
+  MSG.cupons = '';
   if (!(V > 0) || !Number.isFinite(tx) || !ini || !venc) { out.innerHTML = '<p class="note">Preencha valor, taxa, data da aplicação e vencimento.</p>'; return; }
   if (!(daysBetween(ini, venc) > 0)) { out.innerHTML = '<p class="note">O vencimento precisa ser depois da aplicação.</p>'; return; }
   const { cdi, ipca } = prem(), idx = $('c_idx').value, isento = $('c_isento').checked;
@@ -131,6 +140,13 @@ function calcCupons() {
     </table></div>
     <p class="note">IR de cada cupom pela tabela regressiva, contando o prazo desde a aplicação. Valores projetados com as premissas acima; não é garantia de rentabilidade.</p>`;
   barras($('chCupons'), linhasT.map(l => ({ l: fmtDate(l.d).slice(3), v: l.liq })));
+  const perTxt = { 1: 'mensais', 3: 'trimestrais', 6: 'semestrais', 12: 'anuais' }[per];
+  MSG.cupons = ['Olá! Segue a simulação dos juros que você vai receber:', '',
+    `💰 Valor aplicado: ${brl(V)} a ${fmtIdx(idx, tx)}${isento ? ' (isento de IR)' : ''}`, `📅 De ${fmtDate(ini)} até ${fmtDate(venc)}, com pagamentos ${perTxt}`, '',
+    `💸 Primeiro pagamento: ${fmtDate(linhasT[0].d)}, cerca de ${brl(linhasT[0].liq)} líquidos`,
+    `📊 Ao todo: ${linhasT.length} pagamentos, somando ${brl(liqTot)} líquidos (média de ${brl(liqTot / meses)} por mês)`,
+    `🏁 No vencimento você recebe de volta ${brl(princ - irCorr)}${real ? ' (o valor aplicado corrigido pela inflação)' : ''}.`, '',
+    `${real ? `Inflação projetada de ${pct(ipca)} ao ano. ` : idx !== 'pre' ? `CDI projetado de ${pct(cdi)} ao ano. ` : ''}${AVISO_SIMULACAO}`].join('\n');
 }
 
 // ---------- 3. Juros compostos ----------
@@ -138,6 +154,7 @@ function calcCompostos() {
   const out = $('out-compostos');
   const V0 = n('j_ini') || 0, ap = n('j_aporte') || 0, prazo = parseInt($('j_prazo').value, 10), un = parseInt($('j_un').value, 10), tx = n('j_taxa');
   const N = prazo * un;
+  MSG.compostos = '';
   if (!(N > 0) || !Number.isFinite(tx) || !(V0 + ap > 0)) { out.innerHTML = '<p class="note">Preencha valor inicial ou aporte, prazo e taxa.</p>'; return; }
   if (N > 720) { out.innerHTML = '<p class="note">Use um prazo de até 60 anos.</p>'; return; }
   const { cdi, ipca } = prem(), idx = $('j_idx').value, isento = $('j_isento').checked, realM = $('j_real').checked;
@@ -188,6 +205,13 @@ function calcCompostos() {
     { v: sBru, cor: '#ff5a00' },
     { v: sLiq, cor: '#129b5a', dash: true, w: 2.5 },
   ]);
+  const prazoTxt = un === 12 ? `${prazo} ${prazo === 1 ? 'ano' : 'anos'}` : `${prazo} ${prazo === 1 ? 'mês' : 'meses'}`;
+  MSG.compostos = ['Olá! Fiz uma simulação do seu patrimônio:', '',
+    `💰 Valor inicial: ${brl(V0)}`, ...(ap ? [`📥 Aporte mensal: ${brl(ap)}`] : []), `📈 Rentabilidade: ${fmtIdx(idx, tx)} (${pct(r * 100)} ao ano)${isento ? ', isento de IR' : ''}`, `📅 Prazo: ${prazoTxt}`, '',
+    `✅ Patrimônio no final: ${brl(fim.liq / f)}${realM ? ' (em valores de hoje, descontada a inflação)' : ''}, já descontado o IR`,
+    `Sendo ${brl(fim.inv / f)} aplicados por você e ${brl((fim.liq - fim.inv) / f)} de juros líquidos.`,
+    `💡 No final, o patrimônio renderia cerca de ${brl(fim.bruto * rm * (isento ? 1 : 0.85) / f)} por mês.`, '',
+    AVISO_SIMULACAO].join('\n');
 }
 
 // ---------- 4. Saldo parado x aplicado ----------
@@ -196,7 +220,7 @@ function calcParado() {
   const out = $('out-parado');
   const V = n('s_valor'), prazo = parseInt($('s_prazo').value, 10), un = parseInt($('s_un').value, 10), pc = Number.isFinite(n('s_pct')) ? n('s_pct') : 100;
   const N = prazo * un;
-  PARADO = null;
+  PARADO = null; MSG.parado = '';
   if (!(V > 0) || !(N > 0)) { out.innerHTML = '<p class="note">Preencha o saldo e o prazo.</p>'; return; }
   if (N > 600) { out.innerHTML = '<p class="note">Use um prazo de até 50 anos.</p>'; return; }
   const { cdi, ipca } = prem(), isento = $('s_isento').checked;
@@ -227,6 +251,12 @@ function calcParado() {
     <div class="chart-box" id="chParado"></div>
     <p class="note">CDI de ${pct(cdi)} a.a. e IPCA de ${pct(ipca)} a.a. (premissas acima). Rendimento de ${pct(r * 100)} a.a.; IR pela tabela regressiva no resgate. A linha vermelha mostra quanto o saldo parado compraria, em valores de hoje. Simulação, não é garantia de rentabilidade.</p>`;
   linhas($('chParado'), rot, [{ v: sA, cor: '#129b5a' }, { v: sP, cor: '#e2403a' }], { zoom: true, eixo: true });
+  MSG.parado = ['Olá! Fiz uma conta rápida com o seu saldo parado:', '',
+    `💰 Saldo: ${brl(V)} · 📅 Prazo: ${prazoTxt}`, '',
+    `🟢 Aplicado a ${pct(pc, 0)} do CDI: vira ${brl(fim.liq)} (rendimento de ${brl(rend)} já descontado o IR${isento ? ' — isento' : ''})`,
+    `🔴 Parado: perde ${brl(perda)} de poder de compra para a inflação`, '',
+    `✅ Diferença entre aplicar e deixar parado: ${brl(dif)}.`, 'Posso te ajudar a escolher a melhor aplicação para esse valor?', '',
+    `Premissas: CDI de ${pct(cdi)} e inflação de ${pct(ipca)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 $('s_email').onclick = () => {
   if (!PARADO) { toast('Preencha o saldo e o prazo'); return; }
@@ -254,6 +284,7 @@ function calcCurto() {
   const out = $('out-curto');
   const V = n('cp_valor'), d = parseInt($('cp_dias').value, 10);
   if (Number.isFinite(d)) $('cp_slider').value = Math.min(30, Math.max(1, d));
+  MSG.curto = '';
   if (!(V > 0) || !(d >= 1)) { out.innerHTML = '<p class="note">Preencha o valor e o prazo.</p>'; return; }
   if (d > 30) { out.innerHTML = '<p class="note">Este simulador é para até 30 dias. Para prazos maiores use a aba "Isento × tributado".</p>'; return; }
   const { cdi } = prem();
@@ -295,8 +326,13 @@ function calcCurto() {
     ord.map(x => `<tr class="${x === win ? 'win' : ''}"><td><b>${x.nome}</b></td><td class="n">${NUM2.format(x.b)}</td><td class="n ${x.iof ? 'bad' : ''}">${x.iof ? '−' + NUM2.format(x.iof) : 'isento'}</td><td class="n ${x.ir ? 'bad' : ''}">${x.ir ? '−' + NUM2.format(x.ir) : 'isento'}</td><td class="n"><b>${NUM2.format(x.liq)}</b></td></tr>`).join('') +
     `</tbody></table></div>
     <p class="note">CDI de ${pct(cdi)} a.a. (premissa acima), ${du} ${du === 1 ? 'dia útil' : 'dias úteis'} em ${diaTxt} corridos. IOF regressivo sobre o rendimento para resgates antes de 30 dias (${pct(IOF[d], 0)} em ${diaTxt}); IR de 22,5% (até 180 dias) sobre o rendimento após o IOF. LCA isenta de IR e IOF para pessoa física. Tesouro Selic considerado a 100% do CDI, sem taxa de custódia. Simulação, não é garantia de rentabilidade.</p>`;
+  MSG.curto = ['Olá! Vi onde deixar o seu dinheiro por pouco tempo:', '', `💰 Valor: ${brl(V)} · 📅 Prazo: ${diaTxt}`, '',
+    ...ord.map((x, i) => `${i === 0 ? '🥇' : `${i + 1}º`} ${x.nome} (${x.sub}): ${brl(x.liq)} líquidos`), '',
+    `✅ A melhor opção é ${win.nome}.${iofP ? ` Em menos de 30 dias, os investimentos com IR também pagam IOF (${pct(IOF[d], 0)} do rendimento nesse prazo), e a LCA é isenta dos dois.` : ''}`, '',
+    `CDI de ${pct(cdi)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 $('cp_slider').addEventListener('input', e => { $('cp_dias').value = e.target.value; calcular(); });
+['isento', 'cupons', 'compostos', 'parado', 'curto'].forEach(k => ligarMensagem('msg_' + k, () => MSG[k]));
 
 // ---------- Abas, premissas e persistência ----------
 function aba() {
