@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Emissão de DARF · Tributação · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611291308">
+<link rel="stylesheet" href="assets/style.css?v=202611291322">
 <style>
   .grp { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); margin: 14px 0 6px; }
   .grp:first-child { margin-top: 0; }
@@ -40,13 +40,28 @@
   .aviso { color: var(--bad); font-size: 12.5px; font-weight: 700; }
   @media (max-width: 760px) { .fields.three { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 460px) { .fields.three, .fields { grid-template-columns: 1fr; } }
+  .op { display: grid; grid-template-columns: 118px 138px minmax(90px, 1fr) 128px 100px 112px 84px 30px; gap: 8px; align-items: end; padding: 10px 12px 8px; border-radius: 14px; background: #f7f6fb; margin-bottom: 8px; border-left: 4px solid #b9b5c9; }
+  .op.tC { border-left-color: #2f7de1; } .op.tV { border-left-color: var(--orange); } .op.tS { border-left-color: #8a86a0; background: #f1f0f5; }
+  .op .c-tot { grid-column: 1 / -2; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .op .c-tot:empty { display: none; }
+  .op .rm { width: 30px !important; height: 30px; padding: 0 !important; font-size: 18px; line-height: 1; border-radius: 50%; background: #e9e7f0; color: var(--muted); border: 0; align-self: end; margin-bottom: 6px; grid-column: -2; grid-row: 1; }
+  .op input[data-k="tk"] { text-transform: uppercase; font-weight: 800; }
+  @media (max-width: 900px) { .op { grid-template-columns: 1fr 1fr 1fr 30px; } .op .c-tipo, .op .c-tk, .op .c-q { grid-column: 1; } .op .c-data, .op .c-cls { grid-column: 2 / 4; } .op .c-p { grid-column: 2; } .op .c-tx { grid-column: 3; } .op .c-tot { grid-column: 1 / 4; } }
+  @media (max-width: 560px) { .op { grid-template-columns: 1fr 1fr .8fr 30px; gap: 6px; padding: 8px 10px 6px; } .op label.f { font-size: 11.5px; gap: 2px; } .op .c-tipo, .op .c-tk, .op .c-q { grid-column: 1; } .op .c-data, .op .c-cls { grid-column: 2 / 4; } .op .c-p { grid-column: 2; } .op .c-tx { grid-column: 3; } .op .c-tot { grid-column: 1 / -1; } .op.tS .c-data { display: none; } .op.tS .c-tipo { grid-column: 1 / 4; } }
+  .op.tS .c-data { visibility: hidden; }
+  .addbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .addbar button { width: auto !important; }
+  #papeis:not(:empty) { margin: 6px 0 4px; }
+  .resumo { display: grid; gap: 10px; }
+  .resumo details ul { margin: 10px 0 2px; padding-left: 18px; display: grid; gap: 7px; }
+  .resumo details li { font-size: 14px; line-height: 1.5; color: #2b2838; }
 </style>
 </head>
 <body>
 <header class="top" data-page="trib"></header>
 <main>
   <h1>Emissão de DARF · bolsa</h1>
-  <p class="lead">Calcula o imposto do mês sobre ações, ETFs, BDRs, opções, day trade e FIIs, gera o DARF preenchido em PDF (código 6015) e o passo a passo para o cliente pagar. É uma simulação de apoio: não substitui o contador.</p>
+  <p class="lead">A partir das compras e vendas do mês (ações, ETFs, BDRs, opções e FIIs), calcula preço médio, day trade e o imposto, gera o DARF preenchido em PDF (código 6015) e o passo a passo para o cliente pagar. É uma simulação de apoio: não substitui o contador.</p>
 
   <div class="card">
     <div class="card-head"><h2>1. Cliente e mês</h2><span class="acoes"><button class="sm secondary" type="button" id="exemplo">Ver exemplo</button><button class="sm secondary" type="button" id="limpar">Limpar</button></span></div>
@@ -61,33 +76,25 @@
   </div>
 
   <div class="card" style="margin-top:14px">
-    <h2>2. Resultado do mês</h2>
-    <p class="note" style="margin-top:0">Use o lucro ou prejuízo líquido do mês (já com custos e preço médio), da nota de corretagem ou do relatório de IR da corretora.</p>
-    <div class="grp">Operações comuns (15%)</div>
+    <h2>2. Operações</h2>
+    <p class="note" style="margin-top:0">Lance cada compra e venda como está na nota de corretagem: papel, quantidade e preço. Vale para vários papéis e para venda antes da compra (a descoberto). Papel comprado em outro mês: lance a compra antiga com a data, ou "Posição anterior" com a quantidade e o preço médio. Compra e venda do mesmo papel no mesmo dia viram day trade sozinhas.</p>
+    <div id="ops"></div>
+    <div class="addbar"><button type="button" class="sm" id="addC">+ Compra</button><button type="button" class="sm" id="addV">+ Venda</button><button type="button" class="sm secondary" id="addS">+ Posição anterior</button></div>
+    <p class="note">Opções: o tipo é reconhecido pelo código (ex.: PETRL380). Opção que virou pó: lance a venda (se o cliente comprou) ou a recompra (se lançou) a R$ 0,00 na data do vencimento. Exercício: lance a ação pelo preço de exercício e some o prêmio ao custo (veja o resumo no fim da página).</p>
+    <div id="papeis"></div>
+    <div class="grp">Saldos de meses anteriores</div>
     <div class="fields three">
-      <label class="f">Ações: total vendido no mês (R$) <small>até R$ 20 mil, o lucro com ações é isento</small><input id="d_av" inputmode="decimal" placeholder="48.500"></label>
-      <label class="f wide">Ações: resultado <div class="combo res"><select id="d_ars" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="d_ar" inputmode="decimal" placeholder="3.200"></div></label>
-      <label class="f wide">ETFs, BDRs, opções e futuros <small>sem isenção</small><div class="combo res"><select id="d_ors" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="d_or" inputmode="decimal" placeholder="0"></div></label>
-    </div>
-    <div class="grp">Day trade (20%) e fundos imobiliários (20%)</div>
-    <div class="fields three">
-      <label class="f wide">Day trade: resultado <small>compra e venda no mesmo dia</small><div class="combo res"><select id="d_dts" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="d_dt" inputmode="decimal" placeholder="0"></div></label>
-      <label class="f wide">FIIs e Fiagros: resultado <small>vendas de cotas</small><div class="combo res"><select id="d_fiis" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="d_fii" inputmode="decimal" placeholder="0"></div></label>
-    </div>
-    <div class="grp">Prejuízos de meses anteriores ainda não compensados</div>
-    <div class="fields three">
-      <label class="f">Operações comuns (R$) <input id="d_pc" inputmode="decimal" placeholder="0"></label>
-      <label class="f">Day trade (R$) <input id="d_pd" inputmode="decimal" placeholder="0"></label>
-      <label class="f">FIIs (R$) <input id="d_pf" inputmode="decimal" placeholder="0"></label>
-    </div>
-    <div class="grp">IR retido na fonte e saldos</div>
-    <div class="fields three">
-      <label class="f">IR retido 0,005% no mês (R$) <small>"dedo-duro" das vendas, na nota</small><input id="d_ic" inputmode="decimal" placeholder="0"></label>
-      <label class="f">IR retido 1% day trade (R$) <small>na nota de corretagem</small><input id="d_id" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Prejuízo a compensar: operações comuns (R$) <input id="d_pc" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Prejuízo a compensar: day trade (R$) <input id="d_pd" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Prejuízo a compensar: FIIs (R$) <input id="d_pf" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Imposto abaixo de R$ 10 ainda não pago (R$) <input id="d_pend" inputmode="decimal" placeholder="0"></label>
       <label class="f">IR retido de meses anteriores (R$) <small>ainda não usado, mesmo ano</small><input id="d_ia" inputmode="decimal" placeholder="0"></label>
-      <label class="f">Imposto abaixo de R$ 10 de meses anteriores (R$) <small>não pago ainda</small><input id="d_pend" inputmode="decimal" placeholder="0"></label>
     </div>
-    <p class="note">Prejuízo só abate lucro do mesmo tipo: comum com comum, day trade com day trade, FII com FII. Prejuízo com ações em mês isento também pode ser compensado depois.</p>
+    <div class="grp">IR retido na fonte no mês <small style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">· em branco = estimado pelo site</small></div>
+    <div class="fields three">
+      <label class="f">0,005% das vendas ("dedo-duro") (R$) <input id="d_ic" inputmode="decimal" placeholder="estimado"></label>
+      <label class="f">1% do day trade (R$) <input id="d_id" inputmode="decimal" placeholder="estimado"></label>
+    </div>
   </div>
 
   <div class="card" style="margin-top:14px">
@@ -106,10 +113,69 @@
     <div id="passos"></div>
   </div>
 
-  <p class="note" style="margin-top:14px">Código 6015 (IRPF, ganhos líquidos em bolsa). Vencimento: último dia útil do mês seguinte. Em atraso: multa de 0,33% ao dia, até 20%, e juros pela Selic acumulada desde o mês seguinte ao vencimento até o mês anterior ao pagamento, mais 1% no mês do pagamento. Day trade de FII entra em FIIs. Não cobre aluguel de ações, ouro, criptoativos nem ganhos no exterior.</p>
+  <h2 style="font-size:20px;margin:28px 0 6px;color:#2b2838">Como funciona a tributação na renda variável</h2>
+  <p class="note" style="margin:0 0 12px">Resumo das regras para pessoa física em vigor em 2026. Toque em cada tema para abrir.</p>
+  <div class="resumo">
+    <details class="card fold" data-fold="trib-geral"><summary><h2>Regras gerais</h2><span class="fold-prev">15% comum · 20% day trade · DARF 6015 até o último dia útil do mês seguinte</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>Quem paga:</b> o próprio investidor apura o resultado do mês e paga o DARF (código 6015). A corretora só retém um pequeno "dedo-duro" na fonte.</li>
+        <li><b>Operações comuns</b> (compra num dia, venda em outro): 15% sobre o lucro líquido do mês. <b>Day trade</b> (compra e venda do mesmo papel no mesmo dia): 20%.</li>
+        <li><b>Lucro líquido</b> = valor de venda − custo de aquisição (preço médio ponderado, com corretagem e emolumentos). O preço médio só muda nas compras.</li>
+        <li><b>Prazo:</b> último dia útil do mês seguinte ao da venda. DARF abaixo de R$ 10 não pode ser pago: o valor se soma ao do próximo mês.</li>
+        <li><b>Atraso:</b> multa de 0,33% ao dia (até 20%) e juros pela Selic acumulada desde o mês seguinte ao vencimento + 1% no mês do pagamento.</li>
+        <li><b>Prejuízo</b> não vence e só abate lucro do mesmo tipo: comum com comum (ações, ETFs, BDRs, opções e futuros juntos), day trade com day trade, FII com FII.</li>
+        <li><b>IR retido na fonte:</b> 0,005% sobre as vendas comuns (dispensado até R$ 1) e 1% sobre o lucro de day trade do dia. É antecipação: desconta do DARF do mês; a sobra vale nos meses seguintes do mesmo ano e o que restar entra na declaração.</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-acoes"><summary><h2>Ações e units</h2><span class="fold-prev">Isenção para vendas de até R$ 20 mil no mês (só operações comuns)</span><span class="chev">▾</span></summary>
+      <ul>
+        <li>Se o total <b>vendido</b> em ações no mercado à vista no mês for de até R$ 20 mil, o lucro com ações nesse mês é isento. Conta o valor vendido, não o lucro.</li>
+        <li>A isenção é só para ações em operações comuns: não vale para day trade, ETFs, BDRs, FIIs, opções nem futuros.</li>
+        <li>Passou de R$ 20 mil (mesmo por R$ 1), todo o lucro do mês com ações é tributado a 15%.</li>
+        <li>Prejuízo com ações em mês isento continua podendo abater lucros futuros.</li>
+        <li>Na declaração, lucro isento vai em Rendimentos isentos (código 20); o tributável, na ficha Renda variável, mês a mês.</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-opcoes"><summary><h2>Opções</h2><span class="fold-prev">15% comum · 20% day trade · prêmio, vencimento e exercício</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>Compra e venda de opções</b> (sem exercício): o lucro é a diferença entre os prêmios de venda e de compra. 15% em operação comum, 20% em day trade. Não há isenção de R$ 20 mil.</li>
+        <li><b>Lançamento</b> (vender a opção primeiro): o resultado sai quando a posição é zerada, na recompra ou no vencimento.</li>
+        <li><b>Virou pó</b> (venceu sem exercício): quem comprou tem prejuízo do prêmio pago; quem lançou tem lucro do prêmio recebido, tributado no mês do vencimento.</li>
+        <li><b>Exercício de compra (call), titular:</b> o custo das ações recebidas é o preço de exercício mais o prêmio pago. O imposto só vem quando vender as ações.</li>
+        <li><b>Exercício, lançador coberto:</b> ganho = preço de exercício + prêmio recebido − custo médio das ações entregues. Lançador descoberto: o custo é o preço pago pelas ações entregues.</li>
+        <li>Opções entram no mesmo grupo das operações comuns (ou do day trade) para compensar prejuízos.</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-fundos"><summary><h2>FIIs, Fiagros, ETFs e fundos de ações</h2><span class="fold-prev">FII: venda a 20% e rendimento isento · ETF de ações a 15%</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>FIIs e Fiagros, venda de cotas:</b> 20% sobre o lucro, em operação comum ou day trade, sem isenção. Prejuízo só abate lucro com FII.</li>
+        <li><b>Rendimentos mensais de FII/Fiagro:</b> isentos para pessoa física quando o fundo é negociado só em bolsa ou balcão, tem pelo menos 100 cotistas e o investidor tem menos de 10% das cotas.</li>
+        <li><b>ETFs de ações</b> (BOVA11, IVVB11…): 15% em operação comum e 20% em day trade, sem isenção de R$ 20 mil, pagos por DARF.</li>
+        <li><b>ETFs de renda fixa:</b> o imposto é retido na fonte (15% a 25%, conforme o prazo médio da carteira) e não vai para o DARF.</li>
+        <li><b>Fundos de ações não listados:</b> 15% no resgate, retido pelo administrador. Não vai para o DARF.</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-bdr"><summary><h2>BDRs, futuros e termo</h2><span class="fold-prev">15% comum · 20% day trade · sem isenção</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>BDRs:</b> mesma regra de ações (15% comum, 20% day trade), mas sem a isenção de R$ 20 mil. Dividendos de BDR não são isentos: entram no carnê-leão mensal, pela tabela progressiva.</li>
+        <li><b>Mercado futuro</b> (mini índice, mini dólar etc.): o resultado é a soma dos ajustes diários do mês. 15% em operação comum, 20% em day trade.</li>
+        <li><b>Termo:</b> o ganho é apurado na liquidação do contrato, a 15%.</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-proventos"><summary><h2>Dividendos, JCP e aluguel</h2><span class="fold-prev">JCP 17,5% na fonte · dividendo isento até R$ 50 mil por mês por empresa</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>Dividendos:</b> isentos até R$ 50 mil por mês da mesma empresa. Acima disso, desde janeiro de 2026 a empresa retém 10% sobre o total pago no mês. Quem tem renda acima de R$ 600 mil no ano pode ter imposto mínimo no ajuste anual.</li>
+        <li><b>Juros sobre capital próprio (JCP):</b> 17,5% retido na fonte desde 2026 (antes, 15%). É tributação definitiva: não vai para o DARF.</li>
+        <li><b>Aluguel de ações (doador):</b> a remuneração tem IR retido na fonte pela tabela da renda fixa (22,5% a 15%, conforme o prazo).</li>
+      </ul></details>
+    <details class="card fold" data-fold="trib-decl"><summary><h2>Declaração anual</h2><span class="fold-prev">Ficha Renda variável mês a mês · bens pelo custo</span><span class="chev">▾</span></summary>
+      <ul>
+        <li>Ficha <b>Renda variável</b>: resultado de cada mês (comum e day trade), imposto pago e IR retido. FIIs e Fiagros têm ficha própria.</li>
+        <li><b>Bens e direitos:</b> os papéis em carteira em 31/12, pelo custo de aquisição (preço médio), nunca pelo valor de mercado.</li>
+        <li><b>Rendimentos isentos:</b> lucro com ações em meses isentos (código 20), dividendos e rendimentos de FII.</li>
+        <li><b>Tributação exclusiva:</b> JCP e as demais retenções definitivas.</li>
+        <li>Ferramenta gratuita: o ReVar (Receita e B3) apura o imposto com os dados da B3 e gera o DARF no e-CAC.</li>
+      </ul></details>
+  </div>
+  <p class="note" style="margin-top:14px">Resumo informativo; não substitui a orientação de um contador. Não cobre criptoativos, investimentos diretos no exterior, carnê-leão nem ganho de capital fora da bolsa.</p>
 </main>
-<script src="assets/common.js?v=202611291308"></script>
-<script src="assets/pdfmini.js?v=202611291308"></script>
-<script src="assets/darf.js?v=202611291308"></script>
+<script src="assets/common.js?v=202611291322"></script>
+<script src="assets/pdfmini.js?v=202611291322"></script>
+<script src="assets/darf.js?v=202611291322"></script>
 </body>
 </html>
