@@ -59,7 +59,7 @@ function simular(a, P) {
   if (!Number.isFinite(r)) return null;
   const rm = Math.pow(1 + r, 1 / 12) - 1, isento = a.isento || a.tipo === 'poup';
   const lotes = [{ m: 0, v: P.V }];
-  for (let m = 1; m < P.N; m++) if (P.ap) lotes.push({ m, v: P.ap });
+  for (let m = 1; m <= P.N; m++) if (P.ap) lotes.push({ m, v: P.ap });
   const em = mes => {
     let bruto = 0, inv = 0, ir = 0;
     lotes.forEach(l => {
@@ -123,7 +123,7 @@ function calcular() {
         <td class="n ${x.fim.ir ? 'bad' : ''}">${x.isento ? 'isento' : '−' + brl(x.fim.ir)}</td><td class="n"><b>${brl(x.fim.liq)}</b></td><td class="n good">${brl(x.ganho)}</td><td class="n">${num2(x.rentPer * 100)}%</td>
         ${ap ? '' : `<td class="n">${num2(x.liqAno * 100)}%</td><td class="n">${num2(x.pcCdi, 0)}%</td><td class="n ${x.real < 0 ? 'bad' : ''}">${num2(x.real * 100)}% a.a.</td>`}</tr>`).join('')}</tbody>
     </table></div>
-    <p class="note">Premissas constantes no prazo: CDI ${pct(P.cdi)}, Selic ${pct(P.selic)}, IPCA ${pct(P.ipca)} ao ano e poupança ${num2(P.poup, 2)}% ao mês. IR pela tabela regressiva no resgate${ap ? ', calculado para cada aporte conforme o tempo de cada um (aportes no fim de cada mês)' : ''}. "Custo" desconta taxa de administração ou de custódia ao ano. Não considera risco de crédito, liquidez ou marcação a mercado. ${AVISO_SIMULACAO}</p>`;
+    <p class="note">Premissas constantes no prazo: CDI ${pct(P.cdi)}, Selic ${pct(P.selic)}, IPCA ${pct(P.ipca)} ao ano e poupança ${num2(P.poup, 2)}% ao mês. IR pela tabela regressiva no resgate${ap ? `, calculado para cada aporte conforme o tempo de cada um (${P.N} aportes, no fim de cada mês)` : ''}. "Custo" desconta taxa de administração ou de custódia ao ano. Não considera risco de crédito, liquidez ou marcação a mercado. ${AVISO_SIMULACAO}</p>`;
   grafico($('chart'), R, N);
 }
 

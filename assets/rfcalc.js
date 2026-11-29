@@ -6,7 +6,7 @@ const n = id => parseNum($(id).value);
 ['c_idx', 'j_idx'].forEach(id => $(id).innerHTML = IDX_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''));
 $('c_idx').value = 'ipcamais'; $('j_idx').value = 'pctcdi';
 
-const CAMPOS = ['p_cdi', 'p_ipca', 'c_valor', 'c_idx', 'c_taxa', 'c_per', 'c_ini', 'c_venc', 'c_isento', 'j_ini', 'j_aporte', 'j_prazo', 'j_un', 'j_idx', 'j_taxa', 'j_isento', 'j_real', 's_valor', 's_prazo', 's_un', 's_pct', 's_isento', 'cp_valor', 'cp_dias', 'cp_lca', 'cp_cdb', 'cp_fundo'];
+const CAMPOS = ['p_cdi', 'p_ipca', 'c_valor', 'c_idx', 'c_taxa', 'c_per', 'c_ini', 'c_venc', 'c_isento', 'j_ini', 'j_freq', 'j_aporte', 'j_corr', 'j_prazo', 'j_un', 'j_idx', 'j_taxa', 'j_isento', 'j_real', 's_valor', 's_prazo', 's_un', 's_pct', 's_isento', 'cp_valor', 'cp_dias', 'cp_lca', 'cp_cdb', 'cp_fundo'];
 const prem = () => ({ cdi: n('p_cdi') || 0, ipca: n('p_ipca') || 0 });
 const MSG = {}; // última mensagem de cada calculadora (botão 💬)
 
@@ -112,54 +112,63 @@ function calcCupons() {
 // ---------- 3. Juros compostos ----------
 function calcCompostos() {
   const out = $('out-compostos');
-  const V0 = n('j_ini') || 0, ap = n('j_aporte') || 0, prazo = parseInt($('j_prazo').value, 10), un = parseInt($('j_un').value, 10), tx = n('j_taxa');
+  const freq = parseInt($('j_freq').value, 10) || 0;
+  $('j_aporte').disabled = !freq; $('j_corrL').style.display = freq ? '' : 'none';
+  const V0 = n('j_ini') || 0, ap = freq ? (n('j_aporte') || 0) : 0, prazo = parseInt($('j_prazo').value, 10), un = parseInt($('j_un').value, 10), tx = n('j_taxa');
   const N = prazo * un;
   MSG.compostos = '';
-  if (!(N > 0) || !Number.isFinite(tx) || !(V0 + ap > 0)) { out.innerHTML = '<p class="note">Preencha valor inicial ou aporte, prazo e taxa.</p>'; return; }
+  if (!(N > 0) || !Number.isFinite(tx) || !(V0 + ap > 0)) { out.innerHTML = `<p class="note">Preencha ${freq ? 'o valor inicial ou o aporte' : 'o valor inicial'}, o prazo e a taxa.</p>`; return; }
   if (N > 720) { out.innerHTML = '<p class="note">Use um prazo de até 60 anos.</p>'; return; }
-  const { cdi, ipca } = prem(), idx = $('j_idx').value, isento = $('j_isento').checked, realM = $('j_real').checked;
+  const { cdi, ipca } = prem(), idx = $('j_idx').value, isento = $('j_isento').checked, realM = $('j_real').checked, corr = freq && $('j_corr').checked;
   const r = taxaEfetiva(idx, tx, cdi, ipca), rm = Math.pow(1 + r, 1 / 12) - 1;
   const defl = m => realM ? Math.pow(1 + ipca / 100, m / 12) : 1;
-  // cada aporte é um "lote" com seu próprio prazo para a alíquota de IR
+  // cada aporte é um "lote" com seu próprio prazo para a alíquota de IR; aportes no fim de cada período (mês, semestre ou ano)
   const lotes = [{ m: 0, v: V0 }];
-  for (let m = 1; m < N; m++) if (ap) lotes.push({ m, v: ap });
+  if (freq && ap) for (let m = freq; m <= N; m += freq) lotes.push({ m, v: ap * (corr ? Math.pow(1 + ipca / 100, Math.floor((m - 1) / 12)) : 1) });
+  const nAp = lotes.length - 1;
+  if (!V0 && !nAp) { out.innerHTML = `<p class="note">Com aporte ${{ 1: 'mensal', 6: 'semestral', 12: 'anual' }[freq]}, o primeiro aporte só acontece depois de ${{ 1: '1 mês', 6: '6 meses', 12: '1 ano' }[freq]}. Aumente o prazo ou informe um valor inicial.</p>`; return; }
+  // valores de hoje: cada aporte é descontado pela inflação da data em que foi feito; o saldo, pela data do mês m
   const em = m => {
-    let bruto = 0, inv = 0, ir = 0;
+    let bruto = 0, inv = 0, invR = 0, ir = 0;
     lotes.forEach(l => {
       if (l.m > m || !l.v) return;
       const g = l.v * Math.pow(1 + rm, m - l.m);
-      bruto += g; inv += l.v;
+      bruto += g; inv += l.v; invR += l.v / defl(l.m);
       if (!isento) ir += aliquotaIR(Math.round((m - l.m) * 30.4375)) * (g - l.v);
     });
-    return { bruto, inv, liq: bruto - ir, ir };
+    const f = defl(m);
+    return { bruto: bruto / f, inv: realM ? invR : inv, invNom: inv, liq: (bruto - ir) / f, ir: ir / f };
   };
   const rot = [], sInv = [], sBru = [], sLiq = [], anos = [];
   const passo = N > 120 ? 12 : 1;
   for (let m = 0; m <= N; m += passo) {
-    const e = em(m), f = defl(m);
+    const e = em(m);
     rot.push(N > 24 ? `${Math.round(m / 12)}a` : `${m}m`);
-    sInv.push(e.inv / f); sBru.push(e.bruto / f); sLiq.push(e.liq / f);
+    sInv.push(e.inv); sBru.push(e.bruto); sLiq.push(e.liq);
   }
-  if ((N % passo) !== 0) { const e = em(N), f = defl(N); rot.push(`${(N / 12).toFixed(1)}a`); sInv.push(e.inv / f); sBru.push(e.bruto / f); sLiq.push(e.liq / f); }
+  if ((N % passo) !== 0) { const e = em(N); rot.push(`${(N / 12).toFixed(1)}a`); sInv.push(e.inv); sBru.push(e.bruto); sLiq.push(e.liq); }
   for (let y = 1; y <= Math.ceil(N / 12); y++) {
-    const m = Math.min(y * 12, N), e = em(m), e0 = em(Math.min((y - 1) * 12, N)), f = defl(m);
-    anos.push({ y, inv: e.inv / f, bruto: e.bruto / f, liq: e.liq / f, juros: (e.bruto - e0.bruto - (e.inv - e0.inv)) / f });
+    const m = Math.min(y * 12, N), e = em(m), e0 = em(Math.min((y - 1) * 12, N));
+    anos.push({ y, inv: e.inv, bruto: e.bruto, liq: e.liq, aportes: e.inv - e0.inv, juros: (e.bruto - e.inv) - (e0.bruto - e0.inv) });
   }
-  const fim = em(N), f = defl(N);
+  const fim = em(N), jurosB = fim.bruto - fim.inv, jurosL = fim.liq - fim.inv;
+  const nomeF = { 1: 'mensal', 6: 'semestral', 12: 'anual' }[freq], nomeFp = { 1: 'mensais', 6: 'semestrais', 12: 'anuais' }[freq];
+  const rendaMes = fim.bruto * rm * (isento ? 1 : 0.85);
+  const descAp = nAp ? `${V0 ? brl(V0) + ' + ' : ''}${nAp} aportes ${nomeFp} de ${brl(ap)}${corr ? ' (corrigidos pela inflação)' : ''}` : 'só o valor inicial, sem aportes';
   out.innerHTML = `
     <div class="kpis">
-      <div class="kpi orange"><div class="l">Saldo líquido no fim</div><div class="v">${brl(fim.liq / f)}</div><div class="s">${realM ? 'em valores de hoje' : 'valor nominal'}</div></div>
-      <div class="kpi"><div class="l">Total investido</div><div class="v">${brl(fim.inv / f)}</div><div class="s">${ap ? `${V0 ? brl(V0) + ' + ' : ''}${N - 1} aportes de ${brl(ap)}` : 'só o valor inicial, sem aportes'}</div></div>
-      <div class="kpi"><div class="l">Juros ganhos</div><div class="v good">${brl((fim.bruto - fim.inv) / f)}</div><div class="s">IR: ${isento ? 'isento' : brl(fim.ir / f)}</div></div>
-      <div class="kpi"><div class="l">Renda mensal no fim</div><div class="v">${brl(fim.bruto * rm * (isento ? 1 : 0.85) / f)}</div><div class="s">juros de 1 mês sobre o saldo${isento ? '' : ', líquido a 15%'}</div></div>
+      <div class="kpi orange"><div class="l">Saldo líquido no fim</div><div class="v">${brl(fim.liq)}</div><div class="s">${realM ? 'em valores de hoje' : 'valor nominal'} · já descontado o IR</div></div>
+      <div class="kpi"><div class="l">Total investido</div><div class="v">${brl(fim.inv)}</div><div class="s">${descAp}${realM && nAp ? ` · ${brl(fim.invNom)} sem descontar a inflação` : ''}</div></div>
+      <div class="kpi"><div class="l">Juros ganhos</div><div class="v good">${brl(jurosB)}</div><div class="s">${isento ? 'isento de IR' : `IR de ${brl(fim.ir)} · líquido ${brl(jurosL)}`}</div></div>
+      <div class="kpi"><div class="l">Renda mensal no fim</div><div class="v">${brl(rendaMes)}</div><div class="s">juros de 1 mês sobre o saldo${isento ? '' : ', líquido a 15%'}</div></div>
     </div>
     <div class="legend" style="margin-top:14px"><span><i style="background:#22105a"></i>Total investido</span><span><i style="background:#ff5a00"></i>Saldo bruto</span><span><i style="background:repeating-linear-gradient(90deg,#129b5a 0 5px,transparent 5px 9px)"></i>Saldo líquido</span></div>
     <div class="chart-box" id="chComp"></div>
     <div class="table-wrap" style="margin-top:12px"><table>
-      <thead><tr><th>Ano</th><th class="n">Investido</th><th class="n">Juros no ano</th><th class="n">Saldo bruto</th><th class="n">Saldo líquido</th></tr></thead>
-      <tbody>${anos.map(a => `<tr><td>${a.y}</td><td class="n">${brl(a.inv)}</td><td class="n good">${brl(a.juros)}</td><td class="n">${brl(a.bruto)}</td><td class="n"><b>${brl(a.liq)}</b></td></tr>`).join('')}</tbody>
+      <thead><tr><th>Ano</th>${nAp ? '<th class="n">Aportes no ano</th>' : ''}<th class="n">Total investido</th><th class="n">Juros no ano</th><th class="n">Saldo bruto</th><th class="n">Saldo líquido</th></tr></thead>
+      <tbody>${anos.map(a => `<tr><td>${a.y}</td>${nAp ? `<td class="n">${brl(a.aportes)}</td>` : ''}<td class="n">${brl(a.inv)}</td><td class="n good">${brl(a.juros)}</td><td class="n">${brl(a.bruto)}</td><td class="n"><b>${brl(a.liq)}</b></td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="note">Taxa efetiva de ${pct(r * 100)} a.a. (${pct(rm * 100, 3)} a.m.). IR calculado por aporte, conforme o tempo de cada um. Aportes no fim de cada mês.</p>`;
+    <p class="note">Taxa efetiva de ${pct(r * 100)} a.a. (${pct(rm * 100, 3)} a.m.). IR calculado por aporte, conforme o tempo de cada um. ${nAp ? `Aportes no fim de cada ${{ 1: 'mês', 6: 'semestre', 12: 'ano' }[freq]}.` : ''}${realM ? ' Em valores de hoje: cada aporte e o saldo são descontados pela inflação projetada até a data deles.' : ''}</p>`;
   linhas($('chComp'), rot, [
     { v: sInv, cor: '#22105a', area: true, w: 2.5 },
     { v: sBru, cor: '#ff5a00' },
@@ -167,10 +176,11 @@ function calcCompostos() {
   ]);
   const prazoTxt = un === 12 ? `${prazo} ${prazo === 1 ? 'ano' : 'anos'}` : `${prazo} ${prazo === 1 ? 'mês' : 'meses'}`;
   MSG.compostos = ['Olá! Fiz uma simulação do seu patrimônio:', '',
-    `💰 Valor inicial: ${brl(V0)}`, ...(ap ? [`📥 Aporte mensal: ${brl(ap)}`] : []), `📈 Rentabilidade: ${fmtIdx(idx, tx)} (${pct(r * 100)} ao ano)${isento ? ', isento de IR' : ''}`, `📅 Prazo: ${prazoTxt}`, '',
-    `✅ Patrimônio no final: ${brl(fim.liq / f)}${realM ? ' (em valores de hoje, descontada a inflação)' : ''}, já descontado o IR`,
-    `Sendo ${brl(fim.inv / f)} aplicados por você e ${brl((fim.liq - fim.inv) / f)} de juros líquidos.`,
-    `💡 No final, o patrimônio renderia cerca de ${brl(fim.bruto * rm * (isento ? 1 : 0.85) / f)} por mês.`, '',
+    ...(V0 ? [`💰 Valor inicial: ${brl(V0)}`] : []), ...(nAp ? [`📥 Aporte ${nomeF}: ${brl(ap)}${corr ? ' (aumentando com a inflação todo ano)' : ''}`] : []),
+    `📈 Rentabilidade: ${fmtIdx(idx, tx)} (${pct(r * 100)} ao ano)${isento ? ', isento de IR' : ''}`, `📅 Prazo: ${prazoTxt}`, '',
+    `✅ Patrimônio no final: ${brl(fim.liq)}${realM ? ' (em valores de hoje, descontada a inflação)' : ''}, já descontado o IR`,
+    `Sendo ${brl(fim.inv)} aplicados por você e ${brl(jurosL)} de juros líquidos.`,
+    `💡 No final, o patrimônio renderia cerca de ${brl(rendaMes)} por mês.`, '',
     AVISO_SIMULACAO].join('\n');
 }
 
@@ -188,26 +198,28 @@ function calcParado() {
   const rm = Math.pow(1 + r, 1 / 12) - 1, im = Math.pow(1 + ipca / 100, 1 / 12) - 1;
   const ponto = m => {
     const bruto = V * Math.pow(1 + rm, m), ganho = bruto - V, ir = isento ? 0 : ganho * aliquotaIR(Math.round(m * 30.4375));
-    return { liq: bruto - ir, ir, parado: V / Math.pow(1 + im, m) };
+    const d = Math.pow(1 + im, m);
+    return { liq: bruto - ir, ir, liqR: (bruto - ir) / d, parado: V / d };   // liqR e parado em valores de hoje
   };
   const passo = N > 120 ? 12 : N > 36 ? 3 : 1, rot = [], sA = [], sP = [];
   const lab = m => N > 24 ? (m % 12 === 0 ? `${m / 12}a` : `${(m / 12).toFixed(1).replace('.', ',')}a`) : `${m}m`;
-  for (let m = 0; m <= N; m += passo) { const p = ponto(m); rot.push(lab(m)); sA.push(p.liq); sP.push(p.parado); }
-  if (N % passo) { const p = ponto(N); rot.push(lab(N)); sA.push(p.liq); sP.push(p.parado); }
-  const fim = ponto(N), rend = fim.liq - V, perda = V - fim.parado, dif = fim.liq - fim.parado;
-  const real = fim.liq / Math.pow(1 + im, N) - V;
+  for (let m = 0; m <= N; m += passo) { const p = ponto(m); rot.push(lab(m)); sA.push(p.liqR); sP.push(p.parado); }
+  if (N % passo) { const p = ponto(N); rot.push(lab(N)); sA.push(p.liqR); sP.push(p.parado); }
+  // comparação justa: os dois cenários em valores de hoje (o dinheiro aplicado também sofre a inflação)
+  const fim = ponto(N), rend = fim.liq - V, perda = V - fim.parado, dif = fim.liqR - fim.parado;
+  const real = fim.liqR - V;
   const prazoTxt = un === 12 ? `${prazo} ${prazo === 1 ? 'ano' : 'anos'}` : `${prazo} ${prazo === 1 ? 'mês' : 'meses'}`;
   PARADO = { V, N, prazoTxt, pc, cdi, ipca, isento, fim, rend, perda, dif, real };
   out.innerHTML = `
     <div class="verdict good">Aplicado, o saldo rende ${brl(rend)} líquidos em ${prazoTxt}. Parado, perde ${brl(perda)} de poder de compra.
-      <small>Diferença entre os dois cenários no fim do prazo: ${brl(dif)} (o rendimento líquido mais a perda de poder de compra que o cliente evita).</small></div>
+      <small>Em valores de hoje, aplicado vale ${brl(fim.liqR)} e parado vale ${brl(fim.parado)}: diferença de ${brl(dif)} a favor de aplicar.</small></div>
     <div class="kpis">
       <div class="kpi"><div class="l">Se aplicar a ${pct(pc, 0)} do CDI</div><div class="v good">${brl(fim.liq)}</div><div class="s">+${brl(rend)} líquidos${isento ? ' (isento)' : ` · IR ${brl(fim.ir)}`}</div></div>
       <div class="kpi"><div class="l">Se ficar parado</div><div class="v bad">${brl(fim.parado)}</div><div class="s">poder de compra em valores de hoje · −${brl(perda)}</div></div>
-      <div class="kpi orange"><div class="l">Diferença</div><div class="v">${brl(dif)}</div><div class="s">aplicado − parado</div></div>
+      <div class="kpi orange"><div class="l">Diferença</div><div class="v">${brl(dif)}</div><div class="s">aplicado − parado, em valores de hoje</div></div>
       <div class="kpi"><div class="l">Ganho real se aplicar</div><div class="v ${real >= 0 ? 'good' : 'bad'}">${brl(real)}</div><div class="s">acima da inflação, em valores de hoje</div></div>
     </div>
-    <div class="legend" style="margin-top:14px"><span><i style="background:#129b5a"></i>Aplicado a ${pct(pc, 0)} do CDI (líquido)</span><span><i style="background:#e2403a"></i>Parado: poder de compra com a inflação</span></div>
+    <div class="legend" style="margin-top:14px"><span><i style="background:#129b5a"></i>Aplicado a ${pct(pc, 0)} do CDI (líquido, em valores de hoje)</span><span><i style="background:#e2403a"></i>Parado: poder de compra com a inflação</span></div>
     <div class="chart-box" id="chParado"></div>
     <p class="note">CDI de ${pct(cdi)} a.a. e IPCA de ${pct(ipca)} a.a. (premissas acima). Rendimento de ${pct(r * 100)} a.a.; IR pela tabela regressiva no resgate. A linha vermelha mostra quanto o saldo parado compraria, em valores de hoje. Simulação, não é garantia de rentabilidade.</p>`;
   linhas($('chParado'), rot, [{ v: sA, cor: '#129b5a' }, { v: sP, cor: '#e2403a' }], { zoom: true, eixo: true });
@@ -215,13 +227,13 @@ function calcParado() {
     `💰 Saldo: ${brl(V)} · 📅 Prazo: ${prazoTxt}`, '',
     `🟢 Aplicado a ${pct(pc, 0)} do CDI: vira ${brl(fim.liq)} (rendimento de ${brl(rend)} já descontado o IR${isento ? ' — isento' : ''})`,
     `🔴 Parado: perde ${brl(perda)} de poder de compra para a inflação`, '',
-    `✅ Diferença entre aplicar e deixar parado: ${brl(dif)}.`, 'Posso te ajudar a escolher a melhor aplicação para esse valor?', '',
+    `✅ Em valores de hoje, aplicar deixa você ${brl(dif)} à frente de deixar parado.`, 'Posso te ajudar a escolher a melhor aplicação para esse valor?', '',
     `Premissas: CDI de ${pct(cdi)} e inflação de ${pct(ipca)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 $('s_email').onclick = () => {
   if (!PARADO) { toast('Preencha o saldo e o prazo'); return; }
   const P = PARADO, h = Email.h;
-  const linhasTxt = [`Se aplicado a ${pct(P.pc, 0)} do CDI: ${brl(P.fim.liq)} (rendimento líquido de ${brl(P.rend)})`, `Se ficar parado: o poder de compra cai para ${brl(P.fim.parado)} (perda de ${brl(P.perda)} para a inflação)`, `Diferença: ${brl(P.dif)}`];
+  const linhasTxt = [`Se aplicado a ${pct(P.pc, 0)} do CDI: ${brl(P.fim.liq)} (rendimento líquido de ${brl(P.rend)})`, `Se ficar parado: o poder de compra cai para ${brl(P.fim.parado)} (perda de ${brl(P.perda)} para a inflação)`, `Diferença em valores de hoje: ${brl(P.dif)}`];
   Email.abrir({
     assunto: 'Seu saldo parado: quanto ele poderia render', nome: '',
     texto: (nome, ass) => [Email.saudacaoTexto(nome), '', `Fiz uma simulação com o seu saldo de ${brl(P.V)} para os próximos ${P.prazoTxt}:`, '', ...linhasTxt, '',
@@ -231,7 +243,7 @@ $('s_email').onclick = () => {
       h.tabela(['', 'Valor no fim', 'Resultado'], [
         [`<b>Aplicado a ${pct(P.pc, 0)} do CDI</b>`, `<b style="color:${h.cor.bom}">${brl(P.fim.liq)}</b>`, `+${brl(P.rend)} líquidos`],
         ['<b>Parado</b> (poder de compra)', `<b style="color:${h.cor.ruim}">${brl(P.fim.parado)}</b>`, `−${brl(P.perda)} para a inflação`]], ['left', 'right', 'right']) +
-      h.destaque(`Diferença entre aplicar e deixar parado: ${brl(P.dif)}`, 'bom') +
+      h.destaque(`Diferença entre aplicar e deixar parado, em valores de hoje: ${brl(P.dif)}`, 'bom') +
       h.p('Posso te ajudar a escolher a melhor aplicação para esse valor?') + h.p('Abraço,') + h.assinatura(ass) +
       h.rodape(`Premissas: CDI de ${pct(P.cdi)} a.a. e IPCA de ${pct(P.ipca)} a.a.${P.isento ? '' : '; IR pela tabela regressiva'}. Simulação, não é garantia de rentabilidade.`)),
   });
@@ -246,7 +258,7 @@ function calcCurto() {
   if (Number.isFinite(d)) $('cp_slider').value = Math.min(30, Math.max(1, d));
   MSG.curto = '';
   if (!(V > 0) || !(d >= 1)) { out.innerHTML = '<p class="note">Preencha o valor e o prazo.</p>'; return; }
-  if (d > 30) { out.innerHTML = '<p class="note">Este simulador é para até 30 dias. Para prazos maiores use a aba "Isento × tributado".</p>'; return; }
+  if (d > 30) { out.innerHTML = '<p class="note">Este simulador é para até 30 dias. Para prazos maiores use o <a href="calc.html#grossup">gross-up</a> ou o <a href="comparador.html">comparador</a>.</p>'; return; }
   const { cdi } = prem();
   if (!(cdi > 0)) { out.innerHTML = '<p class="note">Preencha o CDI nas premissas acima.</p>'; return; }
   const du = Math.max(1, Math.round(d * 252 / 365)), fd = Math.pow(1 + cdi / 100, 1 / 252) - 1;
@@ -310,6 +322,7 @@ function calcular() {
 (async function init() {
   const s = store.get('rw_rfcalc', null);
   if (s) CAMPOS.forEach(c => { if (s[c] === undefined) return; const el = $(c); if (el.type === 'checkbox') el.checked = s[c]; else el.value = s[c]; });
+  if (s && s.j_freq === undefined) $('j_freq').value = parseNum(s.j_aporte) > 0 ? '1' : '0';
   if (!$('c_ini').value) $('c_ini').value = todayISO();
   if (!$('c_venc').value) $('c_venc').value = addMeses(todayISO(), 60);
   // premissas: usa CDI e IPCA 12m do Banco Central se o usuário não definiu

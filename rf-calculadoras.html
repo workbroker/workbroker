@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Calculadoras de renda fixa · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611291222">
+<link rel="stylesheet" href="assets/style.css?v=202611291229">
 <style>
   .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
   .tabs::-webkit-scrollbar { display: none; }
@@ -16,7 +16,7 @@
   .chart-box { margin-top: 12px; }
   .prem { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
   .prem label.f { width: 120px; }
-  @media (max-width: 520px) { #out-parado .kpi .v { font-size: 18px; } }
+  @media (max-width: 520px) { #out-parado .kpi .v, #out-compostos .kpi .v { font-size: 18px; overflow-wrap: anywhere; } }
   .cp-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-taxas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   @media (max-width: 640px) { .cp-taxas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -79,10 +79,11 @@
     <div class="card">
       <div class="fields three">
         <label class="f">Valor inicial (R$) <input id="j_ini" inputmode="decimal" placeholder="50.000"></label>
-        <label class="f">Aporte mensal (R$) <input id="j_aporte" inputmode="decimal" placeholder="2.000"></label>
+        <label class="f wide">Aportes <div class="combo"><select id="j_freq"><option value="0">Sem aporte</option><option value="1">Mensal</option><option value="6">Semestral</option><option value="12">Anual</option></select><input id="j_aporte" inputmode="decimal" placeholder="2.000"></div></label>
         <label class="f wide">Prazo <div class="combo"><input id="j_prazo" inputmode="numeric" placeholder="10"><select id="j_un"><option value="12">anos</option><option value="1">meses</option></select></div></label>
         <label class="f wide">Taxa <div class="combo"><select id="j_idx"></select><input id="j_taxa" inputmode="decimal" placeholder="100"></div></label>
         <label class="check" style="align-self:end;padding-bottom:10px"><input id="j_isento" type="checkbox"> Isento de IR</label>
+        <label class="check" style="align-self:end;padding-bottom:10px" id="j_corrL"><input id="j_corr" type="checkbox"> Aumentar o aporte pela inflação todo ano</label>
         <label class="check" style="align-self:end;padding-bottom:10px"><input id="j_real" type="checkbox"> Mostrar em valores de hoje (descontar IPCA)</label>
       </div>
     </div>
@@ -120,8 +121,8 @@
   </section>
 </main>
 
-<script src="assets/common.js?v=202611291222"></script>
-<script src="assets/email.js?v=202611291222"></script>
-<script src="assets/rfcalc.js?v=202611291222"></script>
+<script src="assets/common.js?v=202611291229"></script>
+<script src="assets/email.js?v=202611291229"></script>
+<script src="assets/rfcalc.js?v=202611291229"></script>
 </body>
 </html>
