@@ -1,12 +1,12 @@
-// Calculadoras de renda fixa: isento x tributado, fluxo de cupons, juros compostos
+// Calculadoras de renda fixa: fluxo de cupons, juros compostos
 const $ = id => document.getElementById(id);
 const brl0 = x => Number.isFinite(x) ? 'R$ ' + Math.round(x).toLocaleString('pt-BR') : '—';
 const n = id => parseNum($(id).value);
 
-['i_idx', 't_idx', 'c_idx', 'j_idx'].forEach(id => $(id).innerHTML = IDX_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''));
-$('i_idx').value = 'pctcdi'; $('t_idx').value = 'pctcdi'; $('c_idx').value = 'ipcamais'; $('j_idx').value = 'pctcdi';
+['c_idx', 'j_idx'].forEach(id => $(id).innerHTML = IDX_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''));
+$('c_idx').value = 'ipcamais'; $('j_idx').value = 'pctcdi';
 
-const CAMPOS = ['p_cdi', 'p_ipca', 'i_idx', 'i_taxa', 't_idx', 't_taxa', 'i_dias', 'i_valor', 'c_valor', 'c_idx', 'c_taxa', 'c_per', 'c_ini', 'c_venc', 'c_isento', 'j_ini', 'j_aporte', 'j_prazo', 'j_un', 'j_idx', 'j_taxa', 'j_isento', 'j_real', 's_valor', 's_prazo', 's_un', 's_pct', 's_isento', 'cp_valor', 'cp_dias', 'cp_lca', 'cp_cdb', 'cp_fundo'];
+const CAMPOS = ['p_cdi', 'p_ipca', 'c_valor', 'c_idx', 'c_taxa', 'c_per', 'c_ini', 'c_venc', 'c_isento', 'j_ini', 'j_aporte', 'j_prazo', 'j_un', 'j_idx', 'j_taxa', 'j_isento', 'j_real', 's_valor', 's_prazo', 's_un', 's_pct', 's_isento', 'cp_valor', 'cp_dias', 'cp_lca', 'cp_cdb', 'cp_fundo'];
 const prem = () => ({ cdi: n('p_cdi') || 0, ipca: n('p_ipca') || 0 });
 const MSG = {}; // última mensagem de cada calculadora (botão 💬)
 
@@ -50,46 +50,6 @@ function linhas(el, rotulos, series, opt = {}) {
 }
 
 // ---------- 1. Isento x tributado ----------
-function calcIsento() {
-  const out = $('out-isento');
-  const iT = n('i_taxa'), tT = n('t_taxa'), dias = parseInt($('i_dias').value, 10), V = n('i_valor') || 100000;
-  MSG.isento = '';
-  if (!Number.isFinite(iT) || !Number.isFinite(tT) || !(dias > 0)) { out.innerHTML = '<p class="note">Preencha as duas taxas e o prazo em dias.</p>'; return; }
-  const { cdi, ipca } = prem(), iIdx = $('i_idx').value, tIdx = $('t_idx').value;
-  const t = dias / 365, a = aliquotaIR(dias);
-  const rI = taxaEfetiva(iIdx, iT, cdi, ipca), rT = taxaEfetiva(tIdx, tT, cdi, ipca);
-  const liqI = Math.pow(1 + rI, t) - 1, liqT = (Math.pow(1 + rT, t) - 1) * (1 - a);
-  const eqTrib = taxaNoIdx(tIdx, Math.pow(1 + liqI / (1 - a), 1 / t) - 1, cdi, ipca); // taxa que o tributado precisa
-  const eqIsento = taxaNoIdx(iIdx, Math.pow(1 + liqT, 1 / t) - 1, cdi, ipca);       // isento equivalente ao tributado
-  const vI = V * (1 + liqI), vT = V * (1 + liqT), dif = vI - vT;
-  const ganha = Math.abs(dif) < V * 0.0005 ? null : dif > 0 ? 'isento' : 'tributado';
-  const faixas = [[180, 'Até 180 dias', 0.225], [360, '181 a 360 dias', 0.20], [720, '361 a 720 dias', 0.175], [1080, 'Acima de 720 dias', 0.15]];
-  out.innerHTML = `
-    <div class="verdict ${ganha === 'isento' ? 'good' : ganha === 'tributado' ? 'neutral' : 'neutral'}">
-      ${ganha ? `O ${ganha} rende mais: ${brl(Math.abs(dif))} a mais em ${dias} dias` : 'Praticamente empate'}
-      <small>IR do tributado nesse prazo: ${pct(a * 100, 1)}. Para empatar com o isento, o tributado precisaria pagar ${fmtIdx(tIdx, eqTrib)}.</small></div>
-    <div class="kpis">
-      <div class="kpi"><div class="l">Isento · ${fmtIdx(iIdx, iT)}</div><div class="v">${brl(vI)}</div><div class="s">líquido · ${pct(liqI * 100)} no período</div></div>
-      <div class="kpi"><div class="l">Tributado · ${fmtIdx(tIdx, tT)}</div><div class="v">${brl(vT)}</div><div class="s">líquido · ${pct(liqT * 100)} no período</div></div>
-      <div class="kpi orange"><div class="l">Tributado equivalente ao isento</div><div class="v" style="font-size:17px">${fmtIdx(tIdx, eqTrib)}</div><div class="s">gross-up do isento</div></div>
-      <div class="kpi"><div class="l">Isento equivalente ao tributado</div><div class="v" style="font-size:17px">${fmtIdx(iIdx, eqIsento)}</div><div class="s">líquido do tributado</div></div>
-    </div>
-    <h3 style="margin-top:16px">Equivalência por prazo</h3>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Prazo</th><th class="n">IR</th><th class="n">Tributado equivalente a ${esc(fmtIdx(iIdx, iT))}</th></tr></thead>
-      <tbody>${faixas.map(([d, l, aa]) => {
-        const tt = d / 365, li = Math.pow(1 + rI, tt) - 1;
-        const eq = taxaNoIdx(tIdx, Math.pow(1 + li / (1 - aa), 1 / tt) - 1, cdi, ipca);
-        return `<tr ${aliquotaIR(dias) === aa ? 'style="background:var(--orange-soft);font-weight:700"' : ''}><td>${l}</td><td class="n">${pct(aa * 100, 1)}</td><td class="n">${fmtIdx(tIdx, eq)}</td></tr>`;
-      }).join('')}</tbody></table></div>
-    <p class="note">Considera o mesmo prazo e o mesmo risco de crédito. Taxas pós-fixadas e IPCA+ convertidas com as premissas de CDI e IPCA acima.</p>`;
-  MSG.isento = ['Olá! Comparei as duas opções para você:', '', `💰 Valor: ${brl(V)} · 📅 Prazo: ${dias} dias`, '',
-    `🟢 Isento de IR (LCI/LCA/CRI/CRA) a ${fmtIdx(iIdx, iT)}: ${brl(vI)} no final`,
-    `🔵 Com IR (CDB/Tesouro) a ${fmtIdx(tIdx, tT)}: ${brl(vT)} no final (já descontado o IR de ${pct(a * 100, 1)})`, '',
-    ganha ? `✅ O ${ganha === 'isento' ? 'investimento isento' : 'investimento com IR'} rende ${brl(Math.abs(dif))} a mais.` : '✅ As duas opções praticamente empatam.',
-    `Para empatar com o isento, o investimento com IR precisaria pagar ${fmtIdx(tIdx, eqTrib)}.`, '',
-    `Premissas: CDI de ${pct(cdi)} e IPCA de ${pct(ipca)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
-}
 
 // ---------- 2. Juros recebidos no tempo (cupons) ----------
 function addMeses(iso, m) {
@@ -332,19 +292,20 @@ function calcCurto() {
     `CDI de ${pct(cdi)} ao ano. ${AVISO_SIMULACAO}`].join('\n');
 }
 $('cp_slider').addEventListener('input', e => { $('cp_dias').value = e.target.value; calcular(); });
-['isento', 'cupons', 'compostos', 'parado', 'curto'].forEach(k => ligarMensagem('msg_' + k, () => MSG[k]));
+['cupons', 'compostos', 'parado', 'curto'].forEach(k => ligarMensagem('msg_' + k, () => MSG[k]));
 
 // ---------- Abas, premissas e persistência ----------
 function aba() {
-  const t = (location.hash || '#isento').slice(1);
+  if (location.hash === '#isento') { location.replace('calc.html#grossup'); return; }  // foi para Calculadoras › Gross-up
+  const t = (location.hash || '#cupons').slice(1);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
-  ['isento', 'cupons', 'compostos', 'parado'].forEach(k => $('pane-' + k).hidden = k !== t);
+  ['cupons', 'compostos', 'parado'].forEach(k => $('pane-' + k).hidden = k !== t);
   calcular();
 }
 function calcular() {
   const s = {}; CAMPOS.forEach(c => { const el = $(c); s[c] = el.type === 'checkbox' ? el.checked : el.value; }); store.set('rw_rfcalc', s);
-  const t = (location.hash || '#isento').slice(1);
-  if (t === 'isento') calcIsento(); else if (t === 'cupons') calcCupons(); else if (t === 'parado') { calcParado(); calcCurto(); } else calcCompostos();
+  const t = (location.hash || '#cupons').slice(1);
+  if (t === 'cupons') calcCupons(); else if (t === 'parado') { calcParado(); calcCurto(); } else calcCompostos();
 }
 (async function init() {
   const s = store.get('rw_rfcalc', null);

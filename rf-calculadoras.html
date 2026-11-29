@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Calculadoras de renda fixa · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611281359">
+<link rel="stylesheet" href="assets/style.css?v=202611291211">
 <style>
   .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
   .tabs::-webkit-scrollbar { display: none; }
@@ -45,7 +45,6 @@
   <p class="lead">Simulações rápidas para explicar ao cliente. Todas consideram a tabela regressiva de IR.</p>
 
   <nav class="tabs" id="tabs">
-    <a href="#isento" data-t="isento">⚖️ Isento × tributado</a>
     <a href="#cupons" data-t="cupons">💸 Juros recebidos no tempo</a>
     <a href="#compostos" data-t="compostos">📈 Juros compostos</a>
     <a href="#parado" data-t="parado">💤 Saldo parado × aplicado</a>
@@ -57,26 +56,6 @@
     <span class="note" id="premNota" style="padding-bottom:10px"></span>
   </div>
 
-  <!-- Isento x tributado -->
-  <section class="pane" id="pane-isento">
-    <div class="grid cols-2">
-      <div class="card">
-        <h2>Ativo isento <span class="pill good">LCI · LCA · CRI · CRA · Deb. incentivada</span></h2>
-        <div class="fields">
-          <label class="f full">Taxa <div class="combo"><select id="i_idx"></select><input id="i_taxa" inputmode="decimal" placeholder="92"></div></label>
-        </div>
-        <h2 style="margin-top:16px">Ativo tributado <span class="pill">CDB · LC · debênture · Tesouro</span></h2>
-        <div class="fields">
-          <label class="f full">Taxa <div class="combo"><select id="t_idx"></select><input id="t_taxa" inputmode="decimal" placeholder="110"></div></label>
-        </div>
-        <div class="fields" style="margin-top:12px">
-          <label class="f">Prazo <small>dias corridos</small><input id="i_dias" inputmode="numeric" placeholder="720"></label>
-          <label class="f">Valor (R$) <input id="i_valor" inputmode="decimal" placeholder="100.000"></label>
-        </div>
-      </div>
-      <div class="card"><div class="card-head"><h2>Resultado</h2><button class="sm secondary no-print" type="button" id="msg_isento">💬 Mensagem para o cliente</button></div><div id="out-isento"><p class="note">Preencha as taxas e o prazo.</p></div></div>
-    </div>
-  </section>
 
   <!-- Cupons -->
   <section class="pane" id="pane-cupons" hidden>
@@ -141,8 +120,8 @@
   </section>
 </main>
 
-<script src="assets/common.js?v=202611281359"></script>
-<script src="assets/email.js?v=202611281359"></script>
-<script src="assets/rfcalc.js?v=202611281359"></script>
+<script src="assets/common.js?v=202611291211"></script>
+<script src="assets/email.js?v=202611291211"></script>
+<script src="assets/rfcalc.js?v=202611291211"></script>
 </body>
 </html>
