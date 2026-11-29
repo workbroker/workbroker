@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Emissão de DARF · Tributação · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611291322">
+<link rel="stylesheet" href="assets/style.css?v=202611291336">
 <style>
   .grp { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); margin: 14px 0 6px; }
   .grp:first-child { margin-top: 0; }
@@ -55,11 +55,16 @@
   .resumo { display: grid; gap: 10px; }
   .resumo details ul { margin: 10px 0 2px; padding-left: 18px; display: grid; gap: 7px; }
   .resumo details li { font-size: 14px; line-height: 1.5; color: #2b2838; }
+  .trib-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; }
+  .trib-tabs::-webkit-scrollbar { display: none; }
+  .trib-tabs a { text-decoration: none; padding: 9px 16px; border-radius: 99px; background: #eceef0; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .trib-tabs a.on { background: var(--orange); color: #fff; }
 </style>
 </head>
 <body>
 <header class="top" data-page="trib"></header>
 <main>
+  <nav class="trib-tabs"><a href="darf.html" class="on">🧾 DARF de bolsa</a><a href="pgbl.html">🐷 PGBL: economia no IR</a></nav>
   <h1>Emissão de DARF · bolsa</h1>
   <p class="lead">A partir das compras e vendas do mês (ações, ETFs, BDRs, opções e FIIs), calcula preço médio, day trade e o imposto, gera o DARF preenchido em PDF (código 6015) e o passo a passo para o cliente pagar. É uma simulação de apoio: não substitui o contador.</p>
 
@@ -174,8 +179,8 @@
   </div>
   <p class="note" style="margin-top:14px">Resumo informativo; não substitui a orientação de um contador. Não cobre criptoativos, investimentos diretos no exterior, carnê-leão nem ganho de capital fora da bolsa.</p>
 </main>
-<script src="assets/common.js?v=202611291322"></script>
-<script src="assets/pdfmini.js?v=202611291322"></script>
-<script src="assets/darf.js?v=202611291322"></script>
+<script src="assets/common.js?v=202611291336"></script>
+<script src="assets/pdfmini.js?v=202611291336"></script>
+<script src="assets/darf.js?v=202611291336"></script>
 </body>
 </html>

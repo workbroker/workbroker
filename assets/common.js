@@ -173,7 +173,8 @@ const MENU = [
     { t: 'Calculadoras', itens: [['Todas as calculadoras', 'rf.html'], ['Valor futuro e presente', 'calc.html#vf'], ['Gross-up de taxa', 'calc.html#grossup'], ['Conversão de taxas', 'calc.html#taxas'], ['Calculadora 12C', 'hp12c.html'], ['Comparador de investimentos', 'comparador.html']] },
     { t: 'Renda fixa', itens: [['Troca de ativos', 'rolagem.html'], ['Juros recebidos no tempo', 'rf-calculadoras.html#cupons'], ['Juros compostos', 'rf-calculadoras.html#compostos'], ['Saldo parado × aplicado', 'rf-calculadoras.html#parado']] }] },
   { id: 'rv', label: 'Renda variável', href: 'rv-boleta.html', ic: 'trend' },
-  { id: 'trib', label: 'Tributação', href: 'darf.html', ic: 'receipt' },
+  { id: 'trib', label: 'Tributação', ic: 'receipt', paginas: ['trib'], grupos: [
+    { t: 'Tributação', itens: [['Emissão de DARF (bolsa)', 'darf.html'], ['PGBL: economia no IR', 'pgbl.html']] }] },
   { id: 'carteira', label: 'Carteira', href: 'carteira.html', ic: 'pie' },
   { id: 'relatorio', label: 'Relatório mensal', href: 'relatorio.html', ic: 'slides' },
   { id: 'mercado', label: 'Mercado', href: 'mercado.html', ic: 'news' },
@@ -200,6 +201,7 @@ const PAGINAS = [
   ['Conversão de taxas', 'calc.html#taxas', 'converter taxa anual mensal diaria dia util taxa real fisher equivalente cdi'],
   ['Calculadora 12C', 'hp12c.html', 'hp 12c hp12c calculadora financeira rpn simulador npv irr tir vpl'],
   ['Comparador de investimentos', 'comparador.html', 'comparador comparar investimentos tesouro selic lca lci cdb poupanca ipca prefixado rende mais'],
+  ['PGBL: economia no IR', 'pgbl.html', 'pgbl previdencia privada vgbl deducao 12% imposto de renda economia restituicao declaracao completa tributacao'],
   ['Emissão de DARF (tributação)', 'darf.html', 'tributacao darf imposto de renda ir bolsa acoes day trade swing fii 6015 receita sicalc prejuizo isencao 20 mil dedo duro'],
   ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email'],
   ['Carteira e rebalanceamento', 'carteira.html', ' alocacao over under recomendada'],

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Simulador de PGBL · Tributação · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202611291336">
+<style>
+  .trib-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; }
+  .trib-tabs::-webkit-scrollbar { display: none; }
+  .trib-tabs a { text-decoration: none; padding: 9px 16px; border-radius: 99px; background: #eceef0; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .trib-tabs a.on { background: var(--orange); color: #fff; }
+  .conta { margin-top: 12px; border-radius: 14px; background: #f7f6fb; padding: 6px 14px; }
+  .conta > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .conta > div:last-child { border-bottom: 0; }
+  .conta > div b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .conta > div small { color: var(--muted); font-weight: 600; }
+  .conta > div.t { font-size: 16px; color: var(--indigo); font-weight: 800; }
+  .conta b.good { color: var(--good); } .conta b.bad { color: var(--bad); }
+  table.memo td small { color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+  table.memo tr.win td { background: var(--good-soft); font-weight: 700; }
+  .memo-det { margin-top: 12px; }
+  .memo-det summary { cursor: pointer; font-weight: 800; color: var(--indigo); font-size: 14px; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .acoes button { width: auto !important; }
+  .hint { font-weight: 600; color: var(--orange); font-size: 11.5px; }
+  .avisoResp { margin-top: 12px; border-left: 4px solid var(--orange); background: var(--orange-soft, #fff1e8); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: #5a3a1e; }
+  .resumo { display: grid; gap: 10px; }
+  .resumo details ul { margin: 10px 0 2px; padding-left: 18px; display: grid; gap: 7px; }
+  .resumo details li, .resumo details p { font-size: 14px; line-height: 1.5; color: #2b2838; }
+  table.rend { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  table.rend th { background: #22105a; color: #fff; text-align: left; padding: 9px 10px; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+  table.rend td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  table.rend tr:nth-child(even) td { background: #f7f6fb; }
+  table.rend td.c { text-align: center; width: 70px; }
+  .sim, .nao { display: inline-block; min-width: 46px; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 11.5px; text-align: center; }
+  .sim { background: #129b5a; color: #fff; } .nao { background: #e9e7f0; color: var(--muted); }
+  table.reg { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+  table.reg td, table.reg th { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.reg th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  @media (max-width: 760px) { .fields.three { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { #out .kpi .v { font-size: 18px; overflow-wrap: anywhere; } table.memo th:nth-child(3), table.memo td:nth-child(3) { display: none; } table.memo td small { display: block; margin-left: 0; } .fields.three { grid-template-columns: 1fr 1fr; } .fields.three label.f small { display: none; } }
+  @media (max-width: 460px) { .fields.three, .fields { grid-template-columns: 1fr; } table.rend td:nth-child(2), table.rend th:nth-child(2) { display: none; } }
+</style>
+</head>
+<body>
+<header class="top" data-page="trib"></header>
+<main>
+  <nav class="trib-tabs"><a href="darf.html">🧾 DARF de bolsa</a><a href="pgbl.html" class="on">🐷 PGBL: economia no IR</a></nav>
+  <h1>PGBL: quanto o cliente economiza no IR</h1>
+  <p class="lead">Simule quanto o cliente pode aportar em PGBL até 31/12 para deduzir até 12% da renda tributável e quanto isso reduz o imposto da declaração do ano que vem. Depois, mande pelo WhatsApp, por e-mail ou em PDF.</p>
+
+  <div class="card">
+    <div class="card-head"><h2>1. Renda do cliente</h2><span class="acoes"><button class="sm secondary" type="button" id="exemplo">Ver exemplo</button></span></div>
+    <div class="fields three">
+      <label class="f">Nome do cliente <small>opcional, não fica salvo</small><input id="p_nome" autocomplete="off" placeholder="Nome"></label>
+      <label class="f">Como informar a renda
+        <select id="p_modo"><option value="mensal">Salário bruto mensal (CLT)</option><option value="anual">Renda tributável no ano</option></select></label>
+      <div id="boxMensal" style="display:contents">
+        <label class="f">Salário bruto mensal (R$) <input id="p_sal" inputmode="decimal" placeholder="15.000"></label>
+        <label class="check" style="align-self:end;padding-bottom:10px"><input id="p_ferias" type="checkbox" checked> Somar 1/3 de férias</label>
+      </div>
+      <div id="boxAnual" style="display:none">
+        <label class="f">Renda tributável no ano (R$) <small>sem 13º, PLR e dividendos</small><input id="p_anual" inputmode="decimal" placeholder="200.000"></label>
+      </div>
+      <label class="f">Outras rendas tributáveis no ano (R$) <small>aluguéis, pró-labore, autônomo</small><input id="p_outras" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Contribui para INSS ou regime próprio?
+        <select id="p_contrib"><option value="sim">Sim</option><option value="apos">É aposentado</option><option value="nao">Não</option></select></label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>2. Deduções do ano <small style="font-weight:600;color:var(--muted);font-size:13px">· para comparar com a declaração simplificada</small></h2>
+    <div class="fields three">
+      <label class="f">INSS / previdência oficial no ano (R$) <span class="hint" id="inssEst"></span><input id="p_inss" inputmode="decimal" placeholder="em branco = estimado"></label>
+      <label class="f">Dependentes <input id="p_dep" inputmode="numeric" placeholder="0"></label>
+      <label class="f">Saúde no ano (R$) <small>plano, consultas</small><input id="p_saude" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Educação no ano (R$) <small>escola, faculdade</small><input id="p_educ" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Pensão alimentícia judicial (R$) <input id="p_pensao" inputmode="decimal" placeholder="0"></label>
+      <label class="f">IR retido no ano (R$) <small>opcional, para ver a restituição</small><input id="p_ret" inputmode="decimal" placeholder="0"></label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>3. Aporte no PGBL</h2>
+    <div class="fields three">
+      <label class="f">PGBL já aportado neste ano (R$) <input id="p_ja" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Aporte a simular (R$) <span class="hint" id="apMaxTxt"></span><input id="p_ap" inputmode="decimal"></label>
+    </div>
+    <p class="note">Em branco, o site simula o aporte que completa os 12% da renda tributável.</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>4. Resultado</h2><span class="acoes"><button class="sm secondary no-print" type="button" id="msg">💬 WhatsApp</button><button class="sm secondary no-print" type="button" id="btnMail">✉️ E-mail</button><button class="sm no-print" type="button" id="btnPdf">⬇️ PDF</button></span></div>
+    <div id="out"><p class="note">Informe a renda do cliente para simular.</p></div>
+    <div class="avisoResp"><b>⚠️ Vai na mensagem, no e-mail e no PDF:</b> simulação informativa com as regras do IR de 2026; não é consultoria contábil ou tributária, não substitui o contador, e o assessor e a corretora não se responsabilizam por diferenças em relação ao imposto efetivamente apurado.</div>
+  </div>
+
+  <h2 style="font-size:20px;margin:28px 0 6px;color:#2b2838">Regras para ter o benefício</h2>
+  <p class="note" style="margin:0 0 12px">Toque em cada tema para abrir.</p>
+  <div class="resumo">
+    <details class="card fold" data-fold="pgbl-req" open><summary><h2>Quem pode deduzir</h2><span class="fold-prev">Declaração completa · INSS ou regime próprio · até 12% da renda tributável</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>Declaração no modelo completo</b> (deduções legais). Quem usa o simplificado não abate o PGBL: o desconto padrão de 20% (até R$ 17.640 em 2026) substitui todas as deduções.</li>
+        <li><b>Contribuir para o INSS ou regime próprio</b> de servidor público. Aposentados por esses regimes podem deduzir mesmo sem contribuir.</li>
+        <li><b>Limite de 12% da renda bruta tributável</b> do ano. O que passar disso não reduz o imposto.</li>
+        <li><b>Aporte dentro do ano-calendário</b>: conta o que entrar no plano até 31/12 (muitas seguradoras fecham antes). Aportes de 2026 entram na declaração de 2027.</li>
+        <li>Também valem os aportes no PGBL de dependentes declarados (a partir de 16 anos, contribuindo para o INSS), somados no mesmo limite de 12%.</li>
+      </ul></details>
+    <details class="card fold" data-fold="pgbl-renda"><summary><h2>O que entra na conta dos 12%</h2><span class="fold-prev">Só rendimentos tributáveis: 13º, PLR, dividendos e aplicações ficam de fora</span><span class="chev">▾</span></summary>
+      <div class="table-wrap"><table class="rend"><thead><tr><th>Tipo de rendimento</th><th>Tipo de tributação</th><th class="c">Entra?</th></tr></thead><tbody><tr><td>Salários e ordenados</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Férias (com o adicional de 1/3)</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Aposentadoria e pensão do INSS (parte tributável)</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Aluguéis declarados</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Pró-labore</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Pensões recebidas</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Honorários (trabalho autônomo)</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Comissões e corretagens</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Direitos autorais</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>Royalties</td><td>Tributável compensável</td><td class="c"><span class="sim">SIM</span></td></tr><tr><td>13º salário</td><td>Exclusiva na fonte</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Participação nos lucros ou resultados (PLR)</td><td>Exclusiva na fonte</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Ganho de capital na venda de bens e direitos (e em bolsa)</td><td>Tributação definitiva</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Rendimentos de aplicações financeiras</td><td>Exclusiva na fonte</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Juros sobre capital próprio (JCP)</td><td>Exclusiva na fonte</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Lucros e dividendos distribuídos</td><td>Isento (até R$ 50 mil/mês por empresa)</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Indenização por rescisão de contrato de trabalho e FGTS</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Programas de demissão voluntária (PDV)</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Aposentadoria por doença grave</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Parcela isenta de aposentadoria de maiores de 65 anos</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Pecúlio por morte ou invalidez recebido de planos de previdência</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Capital de apólices de seguro ou pecúlio por morte</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr><tr><td>Herança, legado ou doação em adiantamento da legítima</td><td>Isento</td><td class="c"><span class="nao">NÃO</span></td></tr></tbody></table></div>
+      <p class="note">Por isso, para quem é CLT, a base costuma ser 12 salários + 1/3 de férias: o 13º é tributado à parte e não entra.</p></details>
+    <details class="card fold" data-fold="pgbl-como"><summary><h2>Como funciona o benefício</h2><span class="fold-prev">O imposto é adiado para o resgate e cobrado sobre o total</span><span class="chev">▾</span></summary>
+      <ul>
+        <li>O aporte reduz a base de cálculo do IR do ano. A economia é, no máximo, a alíquota marginal do cliente (até 27,5%) sobre o valor aportado.</li>
+        <li>Não é isenção: o imposto fica para o resgate e incide sobre <b>tudo</b> (aportes + rendimentos). Enquanto isso, o dinheiro que iria para o imposto fica investido.</li>
+        <li>A economia aparece na declaração do ano seguinte: restituição maior ou imposto a pagar menor.</li>
+        <li>Faz mais sentido para quem tem renda tributável alta, usa o modelo completo e pretende deixar o dinheiro por muitos anos.</li>
+      </ul></details>
+    <details class="card fold" data-fold="pgbl-resgate"><summary><h2>Imposto no resgate: progressiva × regressiva</h2><span class="fold-prev">Regressiva cai de 35% para 10% depois de 10 anos</span><span class="chev">▾</span></summary>
+      <p><b>Tabela regressiva</b> (definitiva, conta o tempo de cada aporte):</p>
+      <table class="reg"><thead><tr><th>Tempo de cada aporte</th><th>Alíquota</th></tr></thead><tbody>
+        <tr><td>Até 2 anos</td><td>35%</td></tr><tr><td>De 2 a 4 anos</td><td>30%</td></tr><tr><td>De 4 a 6 anos</td><td>25%</td></tr><tr><td>De 6 a 8 anos</td><td>20%</td></tr><tr><td>De 8 a 10 anos</td><td>15%</td></tr><tr><td>Acima de 10 anos</td><td>10%</td></tr></tbody></table>
+      <ul>
+        <li><b>Tabela progressiva</b>: retenção de 15% no resgate e ajuste na declaração pela tabela do IR (0% a 27,5%). Boa para quem terá renda tributável baixa no futuro.</li>
+        <li>A escolha entre as duas pode ser feita até o primeiro resgate ou recebimento do benefício.</li>
+        <li>Portabilidade entre planos do mesmo tipo não paga IR e mantém o prazo acumulado na regressiva.</li>
+      </ul></details>
+    <details class="card fold" data-fold="pgbl-vgbl"><summary><h2>PGBL × VGBL</h2><span class="fold-prev">PGBL deduz e tributa tudo no resgate · VGBL não deduz e tributa só o rendimento</span><span class="chev">▾</span></summary>
+      <ul>
+        <li><b>PGBL</b>: abate até 12% da renda tributável; no resgate, o IR incide sobre o valor total.</li>
+        <li><b>VGBL</b>: não abate nada no IR; no resgate, o imposto incide só sobre o rendimento.</li>
+        <li>Quem faz a declaração simplificada, é isento, não contribui para o INSS ou já usou os 12%: o VGBL costuma ser mais indicado.</li>
+        <li>Estratégia comum: PGBL até o limite de 12% e o que passar em VGBL.</li>
+      </ul></details>
+  </div>
+  <p class="note" style="margin-top:14px">Valores de 2026: tabela anual do IR, redutor da Lei 15.270/2025 (renda tributável até R$ 88.200), desconto simplificado de até R$ 17.640, dependente R$ 2.275,08, educação até R$ 3.561,50 por pessoa, INSS com teto de R$ 8.475,55. Simulação informativa; confirme com um contador.</p>
+</main>
+<script src="assets/common.js?v=202611291336"></script>
+<script src="assets/pdfmini.js?v=202611291336"></script>
+<script src="assets/pgbl.js?v=202611291336"></script>
+</body>
+</html>
