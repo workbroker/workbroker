@@ -6,6 +6,9 @@ const n = id => { const v = parseNum($(id).value); return Number.isFinite(v) ? v
 const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const CODIGO = '6015';
+// aviso de responsabilidade: vai no PDF, na mensagem e na página (pedido do usuário em 29/11/2026)
+const AVISO_TIT = 'Aviso importante: material apenas informativo';
+const AVISO_DARF = 'Este cálculo é uma simulação de apoio, feita com os valores informados, e não substitui o trabalho de um contador. A apuração do imposto, a emissão e o pagamento do DARF são responsabilidade exclusiva do investidor. O assessor de investimentos e a corretora não fazem a apuração do imposto de renda nem a emissão de DARF, não recomendam usar este material no lugar de um profissional especializado e não se responsabilizam por valores, prazos, multas ou qualquer resultado do seu uso. Antes de pagar, confira os valores com um contador ou na ferramenta oficial da Receita Federal (Sicalc ou ReVar).';
 const SICALC = 'https://sicalc.receita.fazenda.gov.br/sicalc/principal';
 const REVAR = 'https://www.gov.br/pt-br/servicos/apurar-imposto-sobre-renda-variavel';
 const CAMPOS = ['d_mes', 'd_av', 'd_ar', 'd_ars', 'd_or', 'd_ors', 'd_dt', 'd_dts', 'd_fii', 'd_fiis', 'd_pc', 'd_pd', 'd_pf', 'd_ic', 'd_id', 'd_ia', 'd_pend'];
@@ -234,7 +237,14 @@ function gerarPdf() {
   // linha de corte e orientações
   let y = y0 + H + 22;
   D.cor(0.55, 0.55, 0.6).linha(M, y, M + LW, y, 0.6, true).texto(M + LW, y - 4, 'destaque aqui', 6.5, false, 'r');
-  y += 26;
+  // aviso de responsabilidade em destaque
+  y += 16;
+  const avL = D.quebrar(AVISO_DARF, LW - 24, 8.3), avH = 30 + avL.length * 8.3 * 1.35;
+  D.cor(1, 0.95, 0.91).ret(M, y, LW, avH, 0, true);
+  D.cor(1, 0.35, 0).ret(M, y, 3.5, avH, 0, true);
+  D.cor(0.55, 0.2, 0).texto(M + 12, y + 15, AVISO_TIT.toUpperCase(), 8.8, true);
+  D.cor(0.25, 0.18, 0.12); avL.forEach((l, i) => D.texto(M + 12, y + 29 + i * 8.3 * 1.35, l, 8.3));
+  y += avH + 26;
   D.cor(0.13, 0.06, 0.35).texto(M, y, 'O que fazer agora', 14, true);
   y += 8;
   const passos = proximosPassos(R, true);
@@ -278,7 +288,7 @@ function gerarPdf() {
   });
   y += 30;
   if (y > D.H - 60) { D.novaPagina(); y = 50; }
-  D.cor(0.4, 0.39, 0.48).paragrafo(M, y, LW, `Cálculo feito em ${br(new Date())} com os valores informados (resultado do mês, prejuízos acumulados e IR retido na fonte da nota de corretagem). Código ${CODIGO}: IRPF sobre ganhos líquidos em operações de bolsa. Confira os valores antes de pagar; em caso de dúvida, gere o DARF também no Sicalc da Receita.`, 7.8, false, 1.35);
+  D.cor(0.4, 0.39, 0.48).paragrafo(M, y, LW, `Cálculo feito em ${br(new Date())} com os valores informados (resultado do mês, prejuízos acumulados e IR retido na fonte da nota de corretagem). Código ${CODIGO}: IRPF sobre ganhos líquidos em operações de bolsa. Simulação de apoio, sem responsabilidade do assessor ou da corretora pela apuração, pelos valores ou pelo pagamento; confira com um contador ou no Sicalc da Receita.`, 7.8, false, 1.35);
   D.baixar(`DARF-${CODIGO}-${R.mes}-${(nome.split(' ')[0] || 'cliente').normalize('NFD').replace(/[^\w]/g, '')}.pdf`);
 }
 
@@ -302,7 +312,7 @@ function mensagem() {
   }
   const prejs = [['operações comuns', R.comum.prejFim], ['day trade', R.dt.prejFim], ['FIIs', R.fii.prejFim]].filter(x => x[1] > 0.004);
   if (prejs.length) L.push('', `📉 Prejuízo para abater nos próximos meses: ${prejs.map(([t, v]) => `${brl(v)} (${t})`).join(', ')}.`);
-  L.push('', 'Cálculo com base nas notas de corretagem do mês. Qualquer dúvida, me chama!');
+  L.push('', `⚠️ ${AVISO_TIT}: ${AVISO_DARF}`);
   return L.join('\n');
 }
 

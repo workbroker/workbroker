@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Emissão de DARF · Tributação · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611291300">
+<link rel="stylesheet" href="assets/style.css?v=202611291308">
 <style>
   .grp { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); margin: 14px 0 6px; }
   .grp:first-child { margin-top: 0; }
@@ -36,6 +36,7 @@
   ol.passos li span { color: var(--muted); font-size: 14px; line-height: 1.45; }
   .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .acoes button { width: auto !important; }
+  .avisoResp { margin-top: 12px; border-left: 4px solid var(--orange); background: var(--orange-soft, #fff1e8); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: #5a3a1e; }
   .aviso { color: var(--bad); font-size: 12.5px; font-weight: 700; }
   @media (max-width: 760px) { .fields.three { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 460px) { .fields.three, .fields { grid-template-columns: 1fr; } }
@@ -45,7 +46,7 @@
 <header class="top" data-page="trib"></header>
 <main>
   <h1>Emissão de DARF · bolsa</h1>
-  <p class="lead">Calcula o imposto do mês sobre ações, ETFs, BDRs, opções, day trade e FIIs, gera o DARF preenchido em PDF (código 6015) e o passo a passo para o cliente pagar.</p>
+  <p class="lead">Calcula o imposto do mês sobre ações, ETFs, BDRs, opções, day trade e FIIs, gera o DARF preenchido em PDF (código 6015) e o passo a passo para o cliente pagar. É uma simulação de apoio: não substitui o contador.</p>
 
   <div class="card">
     <div class="card-head"><h2>1. Cliente e mês</h2><span class="acoes"><button class="sm secondary" type="button" id="exemplo">Ver exemplo</button><button class="sm secondary" type="button" id="limpar">Limpar</button></span></div>
@@ -97,6 +98,7 @@
   <div class="card" style="margin-top:14px">
     <div class="card-head"><h2>4. DARF preenchido</h2><span class="acoes"><span class="aviso" id="pdfAviso"></span><button type="button" id="btnPdf" disabled>⬇️ Baixar DARF em PDF</button></span></div>
     <div id="campos"></div>
+    <div class="avisoResp"><b>⚠️ Vai no PDF e na mensagem:</b> é só uma simulação de apoio. A apuração e o pagamento do imposto são responsabilidade do investidor; o assessor e a corretora não fazem a apuração nem a emissão de DARF, não recomendam usar o material no lugar de um contador e não se responsabilizam pelos valores, prazos ou resultados.</div>
   </div>
 
   <div class="card" style="margin-top:14px">
@@ -106,8 +108,8 @@
 
   <p class="note" style="margin-top:14px">Código 6015 (IRPF, ganhos líquidos em bolsa). Vencimento: último dia útil do mês seguinte. Em atraso: multa de 0,33% ao dia, até 20%, e juros pela Selic acumulada desde o mês seguinte ao vencimento até o mês anterior ao pagamento, mais 1% no mês do pagamento. Day trade de FII entra em FIIs. Não cobre aluguel de ações, ouro, criptoativos nem ganhos no exterior.</p>
 </main>
-<script src="assets/common.js?v=202611291300"></script>
-<script src="assets/pdfmini.js?v=202611291300"></script>
-<script src="assets/darf.js?v=202611291300"></script>
+<script src="assets/common.js?v=202611291308"></script>
+<script src="assets/pdfmini.js?v=202611291308"></script>
+<script src="assets/darf.js?v=202611291308"></script>
 </body>
 </html>
