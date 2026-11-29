@@ -74,6 +74,7 @@ SERIES = {
     "inadimplencia": (21082, "mensal", "Inadimplência do crédito", "%"),
     "juros_credito": (20714, "mensal", "Juro médio do crédito", "% a.a."),
     "credito": (20539, "var12", "Crédito total", "% em 12 meses"),
+    "selic_mes": (4390, "mensal", "Selic acumulada no mês", "% a.m."),  # juros de DARF em atraso (tributação)
 }
 
 

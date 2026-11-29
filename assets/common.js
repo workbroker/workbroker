@@ -137,6 +137,7 @@ const ICON = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   gauge: '<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13.5" r="1.3" fill="currentColor"/><path d="M7 17h10"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   radar: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
 };
 const svgI = (k, sz = 20) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -172,6 +173,7 @@ const MENU = [
     { t: 'Calculadoras', itens: [['Todas as calculadoras', 'rf.html'], ['Valor futuro e presente', 'calc.html#vf'], ['Gross-up de taxa', 'calc.html#grossup'], ['Conversão de taxas', 'calc.html#taxas'], ['Calculadora 12C', 'hp12c.html'], ['Comparador de investimentos', 'comparador.html']] },
     { t: 'Renda fixa', itens: [['Troca de ativos', 'rolagem.html'], ['Juros recebidos no tempo', 'rf-calculadoras.html#cupons'], ['Juros compostos', 'rf-calculadoras.html#compostos'], ['Saldo parado × aplicado', 'rf-calculadoras.html#parado']] }] },
   { id: 'rv', label: 'Renda variável', href: 'rv-boleta.html', ic: 'trend' },
+  { id: 'trib', label: 'Tributação', href: 'darf.html', ic: 'receipt' },
   { id: 'carteira', label: 'Carteira', href: 'carteira.html', ic: 'pie' },
   { id: 'relatorio', label: 'Relatório mensal', href: 'relatorio.html', ic: 'slides' },
   { id: 'mercado', label: 'Mercado', href: 'mercado.html', ic: 'news' },
@@ -198,6 +200,7 @@ const PAGINAS = [
   ['Conversão de taxas', 'calc.html#taxas', 'converter taxa anual mensal diaria dia util taxa real fisher equivalente cdi'],
   ['Calculadora 12C', 'hp12c.html', 'hp 12c hp12c calculadora financeira rpn simulador npv irr tir vpl'],
   ['Comparador de investimentos', 'comparador.html', 'comparador comparar investimentos tesouro selic lca lci cdb poupanca ipca prefixado rende mais'],
+  ['Emissão de DARF (tributação)', 'darf.html', 'tributacao darf imposto de renda ir bolsa acoes day trade swing fii 6015 receita sicalc prejuizo isencao 20 mil dedo duro'],
   ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email'],
   ['Carteira e rebalanceamento', 'carteira.html', ' alocacao over under recomendada'],
   ['Mercado ao vivo', 'mercado.html', 'noticias infomoney cotacoes'],
