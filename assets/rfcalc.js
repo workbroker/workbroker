@@ -149,7 +149,7 @@ function calcCompostos() {
   out.innerHTML = `
     <div class="kpis">
       <div class="kpi orange"><div class="l">Saldo líquido no fim</div><div class="v">${brl(fim.liq / f)}</div><div class="s">${realM ? 'em valores de hoje' : 'valor nominal'}</div></div>
-      <div class="kpi"><div class="l">Total investido</div><div class="v">${brl(fim.inv / f)}</div><div class="s">${brl(V0)} + ${N - 1} aportes de ${brl(ap)}</div></div>
+      <div class="kpi"><div class="l">Total investido</div><div class="v">${brl(fim.inv / f)}</div><div class="s">${ap ? `${V0 ? brl(V0) + ' + ' : ''}${N - 1} aportes de ${brl(ap)}` : 'só o valor inicial, sem aportes'}</div></div>
       <div class="kpi"><div class="l">Juros ganhos</div><div class="v good">${brl((fim.bruto - fim.inv) / f)}</div><div class="s">IR: ${isento ? 'isento' : brl(fim.ir / f)}</div></div>
       <div class="kpi"><div class="l">Renda mensal no fim</div><div class="v">${brl(fim.bruto * rm * (isento ? 1 : 0.85) / f)}</div><div class="s">juros de 1 mês sobre o saldo${isento ? '' : ', líquido a 15%'}</div></div>
     </div>
