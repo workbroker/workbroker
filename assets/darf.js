@@ -40,7 +40,7 @@ function ultimoDiaUtil(a, m) { // m de 0 a 11
 const ym = d => d.getFullYear() * 12 + d.getMonth();
 function selicDoMes(k) { // k = ano*12+mês; devolve [valor %, estimado?]
   const chave = `${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}`;
-  if (Number.isFinite(SELIC_MES[chave])) return [SELIC_MES[chave], false];
+  if (k < ym(new Date()) && Number.isFinite(SELIC_MES[chave])) return [SELIC_MES[chave], false]; // mês corrente ainda está incompleto
   return [(Math.pow(1 + SELIC_META / 100, 1 / 12) - 1) * 100, true];
 }
 
