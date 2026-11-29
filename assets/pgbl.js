@@ -9,7 +9,17 @@ const ANO = 2026;
 const FAIXAS = [[29145.60, 0, 0], [33919.80, 0.075, 2185.92], [45012.60, 0.15, 4729.91], [55976.16, 0.225, 8105.85], [Infinity, 0.275, 10904.66]];
 const SIMPL = 17640, DEP = 2275.08, EDUC = 3561.50, LIM = 0.12;
 const INSS = [[1621.00, 0.075], [2902.84, 0.09], [4354.27, 0.12], [8475.55, 0.14]]; // empregado, 2026 (teto R$ 8.475,55)
-const CAMPOS = ['p_modo', 'p_sal', 'p_ferias', 'p_anual', 'p_outras', 'p_contrib', 'p_inss', 'p_dep', 'p_saude', 'p_educ', 'p_pensao', 'p_ja', 'p_ap', 'p_ret'];
+// tipos de renda tributável (os que entram na conta dos 12%); cada linha: { id, tipo, v, per: 'mes' | 'ano', ferias }
+const TIPOS = {
+  clt: ['Salário (CLT)', 'Por mês: × 12 + 1/3 de férias. O 13º fica de fora.'],
+  prolabore: ['Pró-labore', 'Por mês: × 12.'],
+  aluguel: ['Aluguel recebido', 'Valor líquido, sem a taxa da imobiliária.'],
+  aposent: ['Aposentadoria / pensão do INSS', 'Só a parte tributável. O 13º fica de fora.'],
+  autonomo: ['Honorários / autônomo', 'Trabalho sem vínculo (carnê-leão).'],
+  outra: ['Outra renda tributável', 'Royalties, direitos autorais, pensão recebida…'],
+};
+let RENDAS = [];
+const CAMPOS = ['p_contrib', 'p_inss', 'p_dep', 'p_saude', 'p_educ', 'p_pensao', 'p_ja', 'p_ap', 'p_ret'];
 const AVISO_TIT = 'Aviso importante: simulação informativa';
 const AVISO_PGBL = 'Feita com as informações fornecidas e as regras do Imposto de Renda para o ano-calendário de 2026. Não é consultoria contábil ou tributária e não substitui um contador. A economia real depende da declaração completa do cliente. O assessor de investimentos e a corretora não se responsabilizam por diferenças entre esta simulação e o imposto efetivamente apurado.';
 let R = null;
@@ -35,11 +45,15 @@ function inssMes(sal) {
 const inssAno = sal => r2(inssMes(sal) * 11 + inssMes(sal * 4 / 3)); // 12 salários, um deles com 1/3 de férias (sem o 13º, que é tributado à parte)
 
 function calcularPGBL() {
-  const modo = $('p_modo').value, sal = n('p_sal'), comFerias = $('p_ferias').checked;
-  const rendaSal = modo === 'mensal' ? r2(sal * 12 + (comFerias ? sal / 3 : 0)) : n('p_anual');
-  const RT = r2(rendaSal + n('p_outras'));
+  const linhas = RENDAS.map(r => ({ ...r, val: parseNum(r.v) > 0 ? parseNum(r.v) : 0 })).filter(r => r.val > 0).map(r => ({ ...r, anual: anualDe(r) }));
+  const RT = r2(linhas.reduce((t, r) => t + r.anual, 0));
   if (!(RT > 0)) return null;
-  const inssEst = modo === 'mensal' && sal > 0 ? (comFerias ? inssAno(sal) : r2(inssMes(sal) * 12)) : 0;
+  // INSS estimado: salários CLT pela tabela do empregado (soma dos vínculos, até o teto); pró-labore 11% até completar o teto
+  const cltMes = linhas.filter(r => r.tipo === 'clt').reduce((t, r) => t + (r.per === 'mes' ? r.val : r.val / 12), 0);
+  const ferias = linhas.some(r => r.tipo === 'clt' && r.per === 'mes' && r.ferias);
+  const proMes = linhas.filter(r => r.tipo === 'prolabore').reduce((t, r) => t + (r.per === 'mes' ? r.val : r.val / 12), 0);
+  const tetoSal = INSS[INSS.length - 1][0];
+  const inssEst = r2((cltMes ? (ferias ? inssAno(cltMes) : inssMes(cltMes) * 12) : 0) + Math.min(proMes, Math.max(0, tetoSal - cltMes)) * 0.11 * 12);
   const inss = $('p_inss').value.trim() ? n('p_inss') : inssEst;
   const dep = Math.max(0, Math.floor(n('p_dep')));
   const educ = Math.min(n('p_educ'), EDUC * (1 + dep));
@@ -59,11 +73,33 @@ function calcularPGBL() {
   const pontos = [0.25, 0.5, 0.75, 1].map(f => { const a = r2(apMax * f); return { f, a, eco: r2(sem.ir - melhor(a).ir) }; });
   const ret = n('p_ret');
   return {
-    modo, sal, RT, rendaSal, outras: n('p_outras'), inss, inssEst, inssDigitado: !!$('p_inss').value.trim(), dep, educ, saude: n('p_saude'), pensao: n('p_pensao'), dedBase,
+    linhas, RT, inss, inssEst, inssDigitado: !!$('p_inss').value.trim(), dep, educ, saude: n('p_saude'), pensao: n('p_pensao'), dedBase,
     contrib, limite, ja, apMax, ap, apAcima: Math.max(0, r2(ja + ap - limite)), irS, irC0: irC(0), irCap: irC(ap), sem, com, economia,
     marg: aliqMarginal(Math.max(0, RT - dedBase - ded(0))), margCom: aliqMarginal(baseCom), pontos, ret,
     restSem: ret ? r2(ret - sem.ir) : null, restCom: ret ? r2(ret - com.ir) : null, isento: RT <= 60000,
   };
+}
+
+// ---------- Lista de rendas ----------
+const anualDe = r => r2(r.per === 'mes' ? r.val * 12 + (r.tipo === 'clt' && r.ferias ? r.val / 3 : 0) : r.val);
+const descRenda = r => `${TIPOS[r.tipo][0]}: ${r.per === 'mes' ? `${brl(r.val)} × 12${r.tipo === 'clt' && r.ferias ? ' + 1/3 de férias' : ''}` : 'valor do ano'}`;
+const novaRenda = (tipo = 'clt') => ({ id: uid(), tipo, v: '', per: 'mes', ferias: true });
+function renderRendas() {
+  $('rendas').innerHTML = RENDAS.map(r => `
+    <div class="renda" data-id="${r.id}">
+      <label class="f r-tipo">Tipo de renda<select data-k="tipo">${Object.entries(TIPOS).map(([k, [t]]) => `<option value="${k}"${r.tipo === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="f r-v">Valor (R$)<input data-k="v" inputmode="decimal" value="${esc(r.v)}" placeholder="${r.tipo === 'clt' ? '15.000' : '0'}"></label>
+      <label class="f r-per">Período<select data-k="per"><option value="mes"${r.per === 'mes' ? ' selected' : ''}>por mês</option><option value="ano"${r.per === 'ano' ? ' selected' : ''}>no ano</option></select></label>
+      ${r.tipo === 'clt' && r.per === 'mes' ? `<label class="check r-fer"><input type="checkbox" data-k="ferias"${r.ferias ? ' checked' : ''}> + 1/3 de férias</label>` : '<span class="r-fer"></span>'}
+      <button type="button" class="rm" data-rm title="Remover" aria-label="Remover renda"${RENDAS.length === 1 ? ' hidden' : ''}>×</button>
+      <div class="r-tot" data-tot></div>
+    </div>`).join('');
+  RENDAS.forEach(totRenda);
+}
+function totRenda(r) {
+  const el = document.querySelector(`.renda[data-id="${r.id}"] [data-tot]`); if (!el) return;
+  const val = parseNum(r.v) > 0 ? parseNum(r.v) : 0;
+  el.innerHTML = `${TIPOS[r.tipo][1]}${val ? ` <b>No ano: ${brl(anualDe({ ...r, val }))}</b>` : ''}`;
 }
 
 // ---------- Tela ----------
@@ -71,8 +107,6 @@ const pctTxt = (v, d = 1) => `${new Intl.NumberFormat('pt-BR', { maximumFraction
 function diasAteFimDoAno() { const h = new Date(), f = new Date(h.getFullYear(), 11, 31, 23, 59); return Math.max(0, Math.ceil((f - h) / 864e5)); }
 function calcular() {
   salvar();
-  const modo = $('p_modo').value;
-  $('boxMensal').style.display = modo === 'mensal' ? 'contents' : 'none'; $('boxAnual').style.display = modo === 'mensal' ? 'none' : 'contents';
   R = calcularPGBL();
   const out = $('out');
   $('inssEst').textContent = R && R.inssEst ? `estimado: ${brl(R.inssEst)}` : '';
@@ -88,7 +122,7 @@ function calcular() {
       <small>De cada R$ 100 aportados, cerca de ${brl(R.economia / R.ap * 100)} voltam como imposto a menos na declaração de ${ANO + 1}. Custo efetivo do aporte: ${brl(R.ap - R.economia)}.</small></div>`;
   out.innerHTML = verd + `
     <div class="kpis">
-      <div class="kpi"><div class="l">Renda tributável no ano</div><div class="v">${brl(R.RT)}</div><div class="s">${R.modo === 'mensal' ? `${brl(R.sal)} × 12${$('p_ferias').checked ? ' + 1/3 de férias' : ''}${R.outras ? ` + ${brl(R.outras)} de outras rendas` : ''} · sem o 13º` : 'informada'}</div></div>
+      <div class="kpi"><div class="l">Renda tributável no ano</div><div class="v">${brl(R.RT)}</div><div class="s">${R.linhas.length === 1 ? descRenda(R.linhas[0]) : `soma de ${R.linhas.length} rendas`} · sem o 13º</div></div>
       <div class="kpi"><div class="l">Limite do PGBL (12%)</div><div class="v">${brl(R.limite)}</div><div class="s">${R.ja ? `já aportado ${brl(R.ja)} · falta ${brl(R.apMax)}` : `aporte até 31/12/${ANO}`}</div></div>
       <div class="kpi orange"><div class="l">Economia no IR</div><div class="v">${brl(R.economia)}</div><div class="s">${R.ap ? `${pctTxt(R.economia / R.ap * 100)} do aporte de ${brl(R.ap)}` : 'informe o aporte'}</div></div>
       <div class="kpi"><div class="l">Alíquota marginal</div><div class="v">${pctTxt(R.marg * 100)}</div><div class="s">imposto sobre a última fatia da renda</div></div>
@@ -109,6 +143,7 @@ function calcular() {
     <details class="memo-det"><summary>Ver a conta completa</summary>
       <div class="conta">
         <div><span>Rendimentos tributáveis</span><b>${brl(R.RT)}</b></div>
+        ${R.linhas.length > 1 ? R.linhas.map(r => `<div class="sub"><span>· ${descRenda(r)}</span><b>${brl(r.anual)}</b></div>`).join('') : ''}
         <div><span>(−) INSS / previdência oficial${R.inssDigitado ? '' : ' (estimado)'}</span><b>−${brl(R.inss)}</b></div>
         ${R.dep ? `<div><span>(−) Dependentes (${R.dep} × ${brl(DEP)})</span><b>−${brl(R.dep * DEP)}</b></div>` : ''}
         ${R.educ ? `<div><span>(−) Educação (limite de ${brl(EDUC)} por pessoa)</span><b>−${brl(R.educ)}</b></div>` : ''}
@@ -197,7 +232,7 @@ function gerarPdf() {
   });
   // premissas
   y += 26; D.cor(0.13, 0.06, 0.35).texto(M, y, 'Premissas da simulação', 10.5, true); y += 14;
-  const prem = [`Rendimentos tributáveis: ${brl(R.RT)}`, `INSS/previdência oficial: ${brl(R.inss)}${R.inssDigitado ? '' : ' (estimado)'}`, R.dep ? `Dependentes: ${R.dep}` : '', R.educ ? `Educação: ${brl(R.educ)}` : '', R.saude ? `Saúde: ${brl(R.saude)}` : '', R.pensao ? `Pensão alimentícia: ${brl(R.pensao)}` : '', R.ja ? `PGBL já aportado no ano: ${brl(R.ja)}` : '', `IR sem aporte: ${brl(R.sem.ir)} (modelo ${R.sem.modelo}) · com aporte: ${brl(R.com.ir)} (modelo ${R.com.modelo})`].filter(Boolean).join(' · ');
+  const prem = [`Rendimentos tributáveis: ${brl(R.RT)} (${R.linhas.map(r => `${TIPOS[r.tipo][0]} ${brl(r.anual)}`).join(' + ')})`, `INSS/previdência oficial: ${brl(R.inss)}${R.inssDigitado ? '' : ' (estimado)'}`, R.dep ? `Dependentes: ${R.dep}` : '', R.educ ? `Educação: ${brl(R.educ)}` : '', R.saude ? `Saúde: ${brl(R.saude)}` : '', R.pensao ? `Pensão alimentícia: ${brl(R.pensao)}` : '', R.ja ? `PGBL já aportado no ano: ${brl(R.ja)}` : '', `IR sem aporte: ${brl(R.sem.ir)} (modelo ${R.sem.modelo}) · com aporte: ${brl(R.com.ir)} (modelo ${R.com.modelo})`].filter(Boolean).join(' · ');
   D.cor(0.3, 0.29, 0.38); y = D.paragrafo(M, y, LW, prem, 8.8, false, 1.4);
   // aviso
   y += 14;
@@ -211,16 +246,38 @@ function gerarPdf() {
 }
 
 // ---------- Estado e eventos ----------
-function salvar() { store.set('rw_pgbl', Object.fromEntries(CAMPOS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value]))); }
+function salvar() { store.set('rw_pgbl', { ...Object.fromEntries(CAMPOS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value])), rendas: RENDAS }); }
 function exemplo() {
-  const v = { p_modo: 'mensal', p_sal: '15.000', p_ferias: true, p_outras: '', p_contrib: 'sim', p_inss: '', p_dep: '1', p_saude: '6.000', p_educ: '12.000', p_pensao: '', p_ja: '', p_ap: '', p_ret: '' };
+  RENDAS = [{ ...novaRenda('clt'), v: '15.000' }]; renderRendas();
+  const v = { p_contrib: 'sim', p_inss: '', p_dep: '1', p_saude: '6.000', p_educ: '12.000', p_pensao: '', p_ja: '', p_ap: '', p_ret: '' };
   Object.entries(v).forEach(([k, x]) => { if ($(k).type === 'checkbox') $(k).checked = x; else $(k).value = x; });
   calcular();
 }
 (function init() {
   const s = store.get('rw_pgbl', null);
   if (s) CAMPOS.forEach(k => { if (s[k] === undefined) return; if ($(k).type === 'checkbox') $(k).checked = !!s[k]; else $(k).value = s[k]; });
-  document.querySelectorAll('main input, main select').forEach(el => el.addEventListener('input', calcular));
+  if (s && Array.isArray(s.rendas) && s.rendas.length) RENDAS = s.rendas;
+  else if (s && (s.p_sal || s.p_anual || s.p_outras)) { // formato antigo (salário/renda anual + outras rendas)
+    if (s.p_modo === 'anual' && s.p_anual) RENDAS.push({ ...novaRenda('clt'), v: s.p_anual, per: 'ano' });
+    else if (s.p_sal) RENDAS.push({ ...novaRenda('clt'), v: s.p_sal, ferias: s.p_ferias !== false });
+    if (s.p_outras) RENDAS.push({ ...novaRenda('outra'), v: s.p_outras, per: 'ano' });
+  }
+  if (!RENDAS.length) RENDAS = [novaRenda('clt')];
+  renderRendas();
+  document.querySelectorAll('main input, main select').forEach(el => { if (!el.closest('#rendas')) el.addEventListener('input', calcular); });
+  const L = $('rendas');
+  L.addEventListener('input', e => {
+    const row = e.target.closest('.renda'), k = e.target.dataset.k; if (!row || !k) return;
+    const r = RENDAS.find(x => x.id === row.dataset.id); if (!r) return;
+    r[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (k === 'tipo' || k === 'per') { renderRendas(); } else totRenda(r);
+    calcular();
+  });
+  L.addEventListener('click', e => { if (!e.target.closest('[data-rm]')) return; RENDAS = RENDAS.filter(x => x.id !== e.target.closest('.renda').dataset.id); renderRendas(); calcular(); });
+  $('addRenda').addEventListener('click', () => {
+    const tipo = $('novoTipo').value; RENDAS.push(novaRenda(tipo)); renderRendas(); calcular();
+    L.querySelector('.renda:last-child [data-k="v"]').focus();
+  });
   $('exemplo').addEventListener('click', exemplo);
   $('btnPdf').addEventListener('click', gerarPdf);
   $('btnMail').addEventListener('click', abrirEmail);
