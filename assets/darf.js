@@ -9,7 +9,8 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 const CODIGO = '6015';
 const SICALC = 'https://sicalc.receita.fazenda.gov.br/sicalc/principal';
 const REVAR = 'https://www.gov.br/pt-br/servicos/apurar-imposto-sobre-renda-variavel';
-const CAMPOS = ['d_mes', 'd_pc', 'd_pd', 'd_pf', 'd_ic', 'd_id', 'd_ia', 'd_pend'];
+const DIRETO = ['r_opc', 'r_opcdt', 'r_acao', 'r_etf', 'r_dt', 'r_fii']; // resultado já apurado, por categoria (com seletor de lucro/prejuízo r_xxx_s)
+const CAMPOS = ['d_mes', 'd_pc', 'd_pd', 'd_pf', 'd_ic', 'd_id', 'd_ia', 'd_pend', 'r_acaov', ...DIRETO, ...DIRETO.map(k => k + '_s')];
 const CLASSES = { acao: 'Ação / unit', etf: 'ETF', bdr: 'BDR', fii: 'FII / Fiagro', opcao: 'Opção' };
 // aviso de responsabilidade: vai no PDF, na mensagem e na página (pedido do usuário em 29/11/2026)
 const AVISO_TIT = 'Aviso importante: material apenas informativo';
@@ -59,26 +60,42 @@ function classeDe(tk) {
   return 'acao';
 }
 
+// ---------- Opções: série, vencimento e ativo-objeto ----------
+// Letra da série: A–L = call de janeiro a dezembro; M–X = put de janeiro a dezembro. Vencimento: 3ª sexta-feira do mês.
+const opInfo = tk => { const l = String(tk).toUpperCase()[4] || 'A'; const i = l.charCodeAt(0) - 65; return { call: i < 12, mes: i % 12 }; };
+const OBJETO = { PETR: 'PETR4', VALE: 'VALE3', BBAS: 'BBAS3', ITUB: 'ITUB4', BBDC: 'BBDC4', BOVA: 'BOVA11', ABEV: 'ABEV3', B3SA: 'B3SA3', PRIO: 'PRIO3', WEGE: 'WEGE3', SUZB: 'SUZB3', MGLU: 'MGLU3', GGBR: 'GGBR4', CSNA: 'CSNA3', USIM: 'USIM5', ELET: 'ELET3', RENT: 'RENT3', LREN: 'LREN3', COGN: 'COGN3', CMIG: 'CMIG4', HAPV: 'HAPV3', AZUL: 'AZUL4', EMBR: 'EMBR3', RADL: 'RADL3', JBSS: 'JBSS3', BRFS: 'BRFS3', CPLE: 'CPLE6', SBSP: 'SBSP3', EQTL: 'EQTL3', VIVT: 'VIVT3', TIMS: 'TIMS3', RAIL: 'RAIL3', CSAN: 'CSAN3', UGPA: 'UGPA3', NTCO: 'NTCO3', BPAC: 'BPAC11', SANB: 'SANB11', TAEE: 'TAEE11', KLBN: 'KLBN11', ENEV: 'ENEV3', RDOR: 'RDOR3', HYPE: 'HYPE3', CYRE: 'CYRE3', MRVE: 'MRVE3', YDUQ: 'YDUQ3', IRBR: 'IRBR3', SMAL: 'SMAL11' };
+function objetoDe(tk) {
+  const raiz = String(tk).toUpperCase().slice(0, 4);
+  const ja = OPS.map(o => String(o.tk || '').toUpperCase()).find(t => t.startsWith(raiz) && classeDe(t) !== 'opcao');
+  return ja || OBJETO[raiz] || raiz + '3';
+}
+function terceiraSexta(a, m) { const d = new Date(a, m, 1, 12); while (d.getDay() !== 5) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 14); while (!util(d)) d.setDate(d.getDate() - 1); return d; }
+function vencimentoOpcao(tk, desde) { // primeiro vencimento da série depois da data da operação
+  const { mes } = opInfo(tk), ini = desde ? dataDe(desde) : new Date();
+  for (let a = ini.getFullYear(); a <= ini.getFullYear() + 2; a++) { const v = terceiraSexta(a, mes); if (v >= ini) return iso(v); }
+  return iso(terceiraSexta(ini.getFullYear(), mes));
+}
+
 // ---------- Motor: preço médio, day trade, venda a descoberto ----------
 // Para cada papel, em ordem de data: no mesmo dia, a quantidade comprada e vendida que se casa é day trade
 // (preço médio de compra e de venda do dia); o que sobra mexe na posição (preço médio) e gera resultado comum.
 // Venda sem posição abre posição vendida (a descoberto); o resultado sai na recompra.
 function processar(ops, mes) {
   const fimMes = `${mes}-31`, papeis = {};
-  ops.filter(o => o.tk && o.q > 0 && Number.isFinite(o.p) && o.p >= 0 && (o.t === 'S' || (o.d && o.d <= fimMes)))
+  ops.filter(o => o.tk && o.q > 0 && (o.t === 'X' || (Number.isFinite(o.p) && o.p >= 0)) && (o.t === 'S' || (o.d && o.d <= fimMes)))
     .forEach(o => (papeis[o.tk] ||= []).push(o));
   const res = [], dias = {}; // dias: resultado de day trade por data (para o IR retido de 1%)
   Object.entries(papeis).forEach(([tk, lista]) => {
     const cls = lista.find(o => o.cls)?.cls || classeDe(tk);
     let q = 0, pm = 0; // q > 0 comprado, q < 0 vendido a descoberto; pm = custo (ou preço de venda) médio por unidade
-    const P = { tk, cls, vendas: 0, vendasDt: 0, comum: 0, dt: 0 };
+    const P = { tk, cls, vendas: 0, vendasDt: 0, comum: 0, dt: 0, d0: lista.filter(o => o.d).map(o => o.d).sort()[0] || '', d1: lista.filter(o => o.d).map(o => o.d).sort().pop() || '' };
     lista.filter(o => o.t === 'S').forEach(o => { pm = (q * pm + o.q * o.p) / (q + o.q); q += o.q; });
     const porDia = {};
     lista.filter(o => o.t !== 'S').forEach(o => (porDia[o.d] ||= []).push(o));
     Object.keys(porDia).sort().forEach(d => {
       const noMes = d.startsWith(mes);
       let bq = 0, bv = 0, sq = 0, sv = 0;
-      porDia[d].forEach(o => { const tx = o.tx || 0; if (o.t === 'C') { bq += o.q; bv += o.q * o.p + tx; } else { sq += o.q; sv += o.q * o.p - tx; } });
+      porDia[d].forEach(o => { if (o.t === 'X') return; const tx = o.tx || 0; if (o.t === 'C') { bq += o.q; bv += o.q * o.p + tx; } else { sq += o.q; sv += o.q * o.p - tx; } });
       const qdt = Math.min(bq, sq), pb = bq ? bv / bq : 0, ps = sq ? sv / sq : 0;
       if (qdt > 0 && noMes) { const r = qdt * (ps - pb); P.dt += r; P.vendasDt += qdt * ps; dias[d] = (dias[d] || 0) + r; }
       let rb = bq - qdt, rs = sq - qdt;
@@ -91,6 +108,8 @@ function processar(ops, mes) {
         if (q > 0) { const c = Math.min(rs, q); if (noMes) P.comum += c * (ps - pm); q -= c; rs -= c; if (Math.abs(q) < 1e-9) { q = 0; pm = 0; } }
         if (rs > 0) { pm = (-q * pm + rs * ps) / (-q + rs); q -= rs; }
       }
+      // exercício: encerra a posição na opção sem resultado (o prêmio vai para o preço da ação, na linha do ativo-objeto)
+      porDia[d].filter(o => o.t === 'X').forEach(o => { const c = Math.min(o.q, Math.abs(q)); q += q > 0 ? -c : c; if (Math.abs(q) < 1e-9) { q = 0; pm = 0; } });
     });
     P.q = q; P.pm = pm; P.comum = r2(P.comum); P.dt = r2(P.dt); P.vendas = r2(P.vendas);
     res.push(P);
@@ -111,17 +130,24 @@ function apurar(ops) {
   const [a, m] = mes.split('-').map(Number);
   const { papeis, dias } = processar(ops, mes);
   const soma = (f, filtro) => r2(papeis.filter(filtro).reduce((s, p) => s + p[f], 0));
-  const av = soma('vendas', p => p.cls === 'acao'), ar = soma('comum', p => p.cls === 'acao');
-  const isento = ar > 0 && av <= 20000;
   const porClasse = Object.fromEntries(Object.keys(CLASSES).map(k => [k, { comum: soma('comum', p => p.cls === k), dt: soma('dt', p => p.cls === k), vendas: soma('vendas', p => p.cls === k) }]));
+  // resultados já apurados (lançados direto, sem operação por operação)
+  const dv = k => { const v = n(k); return v ? r2(v * ($(k + '_s').value === '-' ? -1 : 1)) : 0; };
+  const D = { opc: dv('r_opc'), opcdt: dv('r_opcdt'), acao: dv('r_acao'), etf: dv('r_etf'), dt: dv('r_dt'), fii: dv('r_fii'), acaov: n('r_acaov') };
+  porClasse.opcao.comum = r2(porClasse.opcao.comum + D.opc); porClasse.opcao.dt = r2(porClasse.opcao.dt + D.opcdt);
+  porClasse.acao.comum = r2(porClasse.acao.comum + D.acao); porClasse.acao.vendas = r2(porClasse.acao.vendas + D.acaov); porClasse.acao.dt = r2(porClasse.acao.dt + D.dt);
+  porClasse.etf.comum = r2(porClasse.etf.comum + D.etf); porClasse.fii.comum = r2(porClasse.fii.comum + D.fii);
+  const temDireto = Object.values(D).some(Boolean);
+  const av = porClasse.acao.vendas, ar = porClasse.acao.comum;
+  const isento = ar > 0 && av <= 20000;
   const comum = bloco((isento ? 0 : ar) + porClasse.etf.comum + porClasse.bdr.comum + porClasse.opcao.comum, n('d_pc'), 0.15);
-  const dt = bloco(soma('dt', p => p.cls !== 'fii'), n('d_pd'), 0.20);
+  const dt = bloco(['acao', 'etf', 'bdr', 'opcao'].reduce((s, k) => s + porClasse[k].dt, 0), n('d_pd'), 0.20);
   const fii = bloco(porClasse.fii.comum + porClasse.fii.dt, n('d_pf'), 0.20);
   const irDevido = r2(comum.ir + dt.ir + fii.ir);
   // IR retido na fonte: com o campo vazio, usa a estimativa (0,005% das vendas comuns; 1% do resultado positivo de day trade de cada dia)
-  const vendasComuns = soma('vendas', () => true);
+  const vendasComuns = soma('vendas', () => true) + D.acaov;
   const estC = vendasComuns * 0.00005 > 1 ? r2(vendasComuns * 0.00005) : 0;
-  const estD = r2(Object.values(dias).reduce((s, v) => s + (v > 0 ? v * 0.01 : 0), 0));
+  const estD = r2(Object.values(dias).reduce((s, v) => s + (v > 0 ? v * 0.01 : 0), 0) + Math.max(0, D.dt + D.opcdt) * 0.01);
   const temC = $('d_ic').value.trim() !== '', temD = $('d_id').value.trim() !== '';
   const irrfC = temC ? n('d_ic') : estC, irrfD = temD ? n('d_id') : estD;
   const irrfEstimado = (!temC && estC > 0) || (!temD && estD > 0);
@@ -147,7 +173,8 @@ function apurar(ops) {
     a, m, mes, papeis, porClasse, posicoes: papeis.filter(p => Math.abs(p.q) > 1e-9), av, ar, isento, comum, dt, fii, irDevido,
     irrfC, irrfD, irrfMes, irrf, irrfUsado, irrfSobra, irrfEstimado, pend, principal,
     pa, venc, pag, dias: diasAtraso, multaP, jurosP, multa, juros, total: r2(principal + multa + juros), estimado, mesesSelic,
-    temDarf: principal >= 10, atrasado: principal >= 10 && pag > venc, temMov: papeis.some(p => p.comum || p.dt || p.vendas || p.vendasDt),
+    temDarf: principal >= 10, atrasado: principal >= 10 && pag > venc, temMov: temDireto || papeis.some(p => p.comum || p.dt || p.vendas || p.vendasDt), D, temDireto,
+    opAbertas: papeis.filter(p => p.cls === 'opcao' && Math.abs(p.q) > 1e-9).map(p => ({ ...p, venc: vencimentoOpcao(p.tk, p.d0), ...opInfo(p.tk) })),
     nomeMes: `${MESES[m - 1]} de ${a}`, nomeMesVenc: MESES[venc.getMonth()],
   };
 }
@@ -178,13 +205,13 @@ function renderOps() {
   if (!OPS.length) { L.innerHTML = '<p class="note" style="margin:6px 0 10px">Nenhuma operação ainda. Use os botões abaixo para lançar compras e vendas, ou toque em "Ver exemplo".</p>'; return; }
   L.innerHTML = OPS.map(o => `
     <div class="op t${o.t}" data-id="${o.id}">
-      <label class="f c-tipo">Operação<select data-k="t"><option value="C"${o.t === 'C' ? ' selected' : ''}>Compra</option><option value="V"${o.t === 'V' ? ' selected' : ''}>Venda</option><option value="S"${o.t === 'S' ? ' selected' : ''}>Posição anterior</option></select></label>
+      <label class="f c-tipo">Operação<select data-k="t"><option value="C"${o.t === 'C' ? ' selected' : ''}>Compra</option><option value="V"${o.t === 'V' ? ' selected' : ''}>Venda</option><option value="S"${o.t === 'S' ? ' selected' : ''}>Posição anterior</option><option value="X"${o.t === 'X' ? ' selected' : ''}>Exercício (opção)</option></select></label>
       <label class="f c-data">Data<input type="date" data-k="d" value="${esc(o.d)}"${o.t === 'S' ? ' disabled title="Posição de antes do mês: não precisa de data"' : ''}></label>
       <label class="f c-tk">Papel<input data-k="tk" value="${esc(o.tk)}" placeholder="PETR4" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
       <label class="f c-cls">Tipo<select data-k="cls">${Object.entries(CLASSES).map(([k, v]) => `<option value="${k}"${(o.auto ? classeDe(o.tk) : o.cls) === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label class="f c-q">Quantidade<input data-k="q" inputmode="decimal" value="${esc(o.q)}" placeholder="100"></label>
-      <label class="f c-p">${o.t === 'S' ? 'Preço médio' : 'Preço unitário'}<input data-k="p" inputmode="decimal" value="${esc(o.p)}" placeholder="32,50"></label>
-      <label class="f c-tx">Taxas (R$)<input data-k="tx" inputmode="decimal" value="${esc(o.tx)}" placeholder="0"${o.t === 'S' ? ' disabled' : ''}></label>
+      <label class="f c-p">${o.t === 'S' ? 'Preço médio' : o.prem || o.exOp ? 'Preço de exercício' : 'Preço unitário'}<input data-k="p" inputmode="decimal" value="${o.t === 'X' ? '' : esc(o.p)}" placeholder="${o.t === 'X' ? '—' : o.prem || o.exOp ? 'strike' : '32,50'}"${o.t === 'X' ? ' disabled' : ''}></label>
+      <label class="f c-tx">Taxas (R$)<input data-k="tx" inputmode="decimal" value="${esc(o.tx)}" placeholder="0"${o.t === 'S' || o.t === 'X' ? ' disabled' : ''}></label>
       <div class="c-tot" data-tot></div>
       <button type="button" class="rm" data-rm title="Remover" aria-label="Remover operação">×</button>
     </div>`).join('');
@@ -193,9 +220,16 @@ function renderOps() {
 function atualizarTotal(o) {
   const el = document.querySelector(`.op[data-id="${o.id}"] [data-tot]`); if (!el) return;
   const q = parseNum(o.q), p = parseNum(o.p);
-  el.textContent = q > 0 && p >= 0 ? `${o.t === 'S' ? 'Custo' : 'Total'}: ${brl(q * p)}` : '';
+  if (o.t === 'X') { el.textContent = 'Exercício: a opção sai da carteira sem resultado; o prêmio entra no preço da ação (linha do ativo-objeto).'; return; }
+  if (o.exOp && !o.prem) { el.textContent = `Exercício de ${o.exOp}: ${o.t === 'V' ? 'entrega' : 'recebe'} as ações pelo preço de exercício. O prêmio já entrou como resultado da opção.` + (q > 0 && p >= 0 ? ` Total: ${brl(q * p)}` : ''); return; }
+  const premTxt = o.prem ? ` · o prêmio de ${preco(o.prem)} por unidade é ${o.premS > 0 ? 'somado ao' : 'descontado do'} preço de exercício${q > 0 && p >= 0 ? ` (fica ${preco(Math.max(0, p + o.premS * o.prem))})` : ''}` : '';
+  el.textContent = (q > 0 && p >= 0 ? `${o.t === 'S' ? 'Custo' : 'Total'}: ${brl(q * p)}` : '') + premTxt;
 }
-const opsNum = () => OPS.map(o => ({ ...o, tk: String(o.tk || '').toUpperCase().trim(), q: parseNum(o.q), p: parseNum(o.p), tx: parseNum(o.tx) || 0, cls: o.auto ? '' : o.cls }));
+const opsNum = () => OPS.map(o => {
+  let p = parseNum(o.p);
+  if (Number.isFinite(p) && o.prem) p = Math.max(0, p + o.premS * o.prem); // preço de exercício ± prêmio (custo ou valor de venda da ação)
+  return { ...o, tk: String(o.tk || '').toUpperCase().trim(), q: parseNum(o.q), p, tx: parseNum(o.tx) || 0, cls: o.auto ? '' : o.cls };
+});
 
 // ---------- Tela ----------
 function linhaBloco(nome, b, extra = '') {
@@ -210,10 +244,15 @@ function calcular() {
   const out = $('out'), campos = $('campos'), passos = $('passos'), pap = $('papeis');
   $('btnPdf').disabled = true;
   if (!R) { out.innerHTML = '<p class="note">Escolha o mês das operações.</p>'; campos.innerHTML = passos.innerHTML = pap.innerHTML = ''; return; }
-  pap.innerHTML = R.papeis.length ? `<div class="table-wrap"><table class="memo">
+  pap.innerHTML = R.papeis.length || R.temDireto ? `<div class="table-wrap"><table class="memo">
       <thead><tr><th>Papel</th><th class="n">Vendas no mês</th><th class="n">Resultado comum</th><th class="n">Day trade</th><th class="n">Fica em carteira</th></tr></thead>
-      <tbody>${R.papeis.map(p => `<tr><td><b>${esc(p.tk)}</b><small>${CLASSES[p.cls]}</small></td><td class="n">${p.vendas ? brl(p.vendas) : '—'}</td><td class="n ${cor(p.comum)}">${p.comum ? brl(p.comum) : '—'}</td><td class="n ${cor(p.dt)}">${p.dt ? brl(p.dt) : '—'}</td><td class="n">${posTxt(p)}</td></tr>`).join('')}</tbody>
+      <tbody>${R.temDireto ? `<tr><td><b>Lançado direto</b><small>resultado já apurado</small></td><td class="n">${R.D.acaov ? brl(R.D.acaov) : '—'}</td><td class="n ${cor(R.D.opc + R.D.acao + R.D.etf + R.D.fii)}">${(R.D.opc + R.D.acao + R.D.etf + R.D.fii) ? brl(R.D.opc + R.D.acao + R.D.etf + R.D.fii) : '—'}</td><td class="n ${cor(R.D.opcdt + R.D.dt)}">${(R.D.opcdt + R.D.dt) ? brl(R.D.opcdt + R.D.dt) : '—'}</td><td class="n">—</td></tr>` : ''}${R.papeis.map(p => `<tr><td><b>${esc(p.tk)}</b><small>${CLASSES[p.cls]}</small></td><td class="n">${p.vendas ? brl(p.vendas) : '—'}</td><td class="n ${cor(p.comum)}">${p.comum ? brl(p.comum) : '—'}</td><td class="n ${cor(p.dt)}">${p.dt ? brl(p.dt) : '—'}</td><td class="n">${posTxt(p)}</td></tr>`).join('')}</tbody>
     </table></div>` : '';
+  pap.innerHTML += R.opAbertas.map(o => `<div class="opaberta">
+      <div><b>${esc(o.tk)}: ${o.q < 0 ? 'opção vendida (lançada)' : 'opção comprada'} em aberto</b> · ${qtdFmt(Math.abs(o.q))} a ${preco(o.pm)} (${o.call ? 'call' : 'put'}, vence em ${o.venc.split('-').reverse().join('/')})
+      <small>${o.q < 0 ? 'O lucro do lançador só entra no mês em que a posição é encerrada: recompra, vencimento sem exercício ou exercício.' : 'O resultado só entra quando a opção é vendida, vence ou é exercida.'} Se isso já aconteceu, marque abaixo.</small></div>
+      <div class="opbtns"><button type="button" class="sm" data-po="${esc(o.tk)}">Virou pó (venceu sem exercício)</button><button type="button" class="sm secondary" data-ex="${esc(o.tk)}">Foi exercida</button><button type="button" class="sm secondary" data-rc="${esc(o.tk)}">${o.q < 0 ? 'Recomprei' : 'Vendi'}</button></div>
+    </div>`).join('');
   if (!R.temMov && !R.pend) { out.innerHTML = '<p class="note">Lance as compras e vendas do mês. Para papéis comprados antes, lance a compra antiga (com a data) ou use "Posição anterior" com o preço médio.</p>'; campos.innerHTML = ''; passos.innerHTML = ''; return; }
 
   let verd;
@@ -282,6 +321,7 @@ function proximosPassos(R, texto = false) {
   } else {
     P.push(['Nada a pagar este mês', R.isento ? 'O lucro com ações ficou isento porque as vendas do mês não passaram de R$ 20 mil.' : '']);
   }
+  if (R.opAbertas.length) P.push(['Opções ainda em aberto', R.opAbertas.map(o => `${o.tk}: ${o.q < 0 ? 'vendida' : 'comprada'} ${qtdFmt(Math.abs(o.q))} a ${preco(o.pm)}`).join('; ') + '. O resultado entra no mês em que forem encerradas (recompra, vencimento ou exercício).']);
   if (prejs.length) P.push(['Anotar o prejuízo para os próximos meses', `${prejs.map(([t, v]) => `${brl(v)} em ${t}`).join('; ')}. Ele abate lucros futuros do mesmo tipo e não vence.`]);
   if (R.irrfSobra > 0) P.push(['Anotar o IR retido que sobrou', `${brl(R.irrfSobra)} — desconta do imposto dos próximos meses do mesmo ano.`]);
   if (R.posicoes.length) P.push(['Guardar o preço médio do que ficou em carteira', R.posicoes.map(p => `${p.tk}: ${posTxt(p)}`).join('; ') + '. Ele será usado nas próximas vendas.']);
@@ -378,6 +418,7 @@ function gerarPdf() {
     if (!b.res && !b.prej) return;
     linhas.push([t, `resultado ${brl(b.res)}${b.comp ? ` · prejuízo anterior compensado -${brl(b.comp)}` : ''} · base ${brl(b.base)}`, brl(b.ir)]);
   });
+  if (R.temDireto) linhas.push(['Resultados lançados direto', [['opções', R.D.opc], ['opções day trade', R.D.opcdt], ['ações', R.D.acao], ['ETFs/BDRs', R.D.etf], ['day trade', R.D.dt], ['FIIs', R.D.fii]].filter(x => x[1]).map(([t, v]) => `${t} ${brl(v)}`).join(' · ') || 'vendas de ações informadas', '']);
   if (R.isento) linhas.push(['Ações (isento)', `vendas de ${brl(R.av)} no mês, até R$ 20 mil: lucro de ${brl(R.ar)} não paga IR`, brl(0)]);
   linhas.push(['Imposto do mês', '', brl(R.irDevido)]);
   if (R.irrf) linhas.push(['(-) IR retido na fonte', [R.irrfEstimado ? 'estimado' : '', R.irrfSobra ? `sobra de ${brl(R.irrfSobra)} para os próximos meses` : ''].filter(Boolean).join('; '), '-' + brl(R.irrfUsado)]);
@@ -428,10 +469,36 @@ function mensagem() {
   return L.join('\n');
 }
 
+// ---------- Encerrar opção em aberto: virou pó, exercício ou recompra ----------
+function encerrarOpcao(tk, modo) {
+  const p = R && R.opAbertas.find(o => o.tk === tk); if (!p) return;
+  const q = String(Math.abs(p.q)), fimMes = `${R.mes}-31`, venc = p.venc, novas = [];
+  if (modo === 'po') novas.push({ ...novaOp(p.q < 0 ? 'C' : 'V'), d: venc, tk, q, p: '0', cls: 'opcao', auto: false });
+  if (modo === 'rc') novas.push({ ...novaOp(p.q < 0 ? 'C' : 'V'), d: p.d1 && p.d1 > `${R.mes}-01` ? p.d1 : `${R.mes}-01`, tk, q, p: '', cls: 'opcao', auto: false });
+  if (modo === 'ex') {
+    const tAcao = p.call === (p.q > 0) ? 'C' : 'V'; // call do titular ou put do lançador: compra a ação; call do lançador ou put do titular: vende
+    if (p.q < 0) {
+      // lançador: o prêmio recebido é ganho em opções (como no vencimento) e a ação é negociada pelo strike.
+      // Conservador: o prêmio não entra no preço da ação, para não cair na isenção de R$ 20 mil das ações.
+      novas.push({ ...novaOp('C'), d: venc, tk, q, p: '0', cls: 'opcao', auto: false });
+      novas.push({ ...novaOp(tAcao), d: venc, tk: objetoDe(tk), q, p: '', cls: '', auto: true, exOp: tk });
+    } else {
+      // titular: a opção sai sem resultado e o prêmio pago entra no preço da ação (call: custo = strike + prêmio; put: venda = strike − prêmio)
+      novas.push({ ...novaOp('X'), d: venc, tk, q, p: '', cls: 'opcao', auto: false });
+      novas.push({ ...novaOp(tAcao), d: venc, tk: objetoDe(tk), q, p: '', cls: '', auto: true, prem: p.pm, premS: p.call ? 1 : -1 });
+    }
+  }
+  OPS.push(...novas); renderOps(); calcular();
+  const ultima = $('ops').querySelector('.op:last-child [data-k="p"]:not([disabled])'); if (modo !== 'po' && ultima) ultima.focus();
+  if (venc > fimMes && modo !== 'rc') toast(`Vence em ${venc.split('-').reverse().join('/')}: o resultado entra no mês do vencimento. Confira a data.`);
+  else if (modo === 'po') toast(p.q < 0 ? `Lucro do prêmio de ${tk} incluído` : `Prejuízo do prêmio de ${tk} incluído`);
+  else if (modo === 'ex') toast('Digite o preço de exercício (strike) na linha da ação' + (p.call && p.q < 0 ? '. Se a ação era da carteira, lance também a posição anterior dela.' : ''));
+}
+
 // ---------- Estado, exemplo e eventos ----------
 function salvar() { store.set('rw_darf', { campos: Object.fromEntries(CAMPOS.map(k => [k, $(k).value])), ops: OPS }); }
 function mesAnterior() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
-const LIMPAR = ['d_pc', 'd_pd', 'd_pf', 'd_ic', 'd_id', 'd_ia', 'd_pend'];
+const LIMPAR = ['d_pc', 'd_pd', 'd_pf', 'd_ic', 'd_id', 'd_ia', 'd_pend', 'r_acaov', ...DIRETO];
 function exemplo() {
   const mes = $('d_mes').value || mesAnterior(), d = dd => `${mes}-${dd}`;
   const E = [
@@ -445,13 +512,14 @@ function exemplo() {
   LIMPAR.forEach(k => $(k).value = '');
   renderOps(); calcular();
 }
-function limpar() { OPS = []; LIMPAR.forEach(k => $(k).value = ''); renderOps(); calcular(); }
+function limpar() { OPS = []; LIMPAR.forEach(k => $(k).value = ''); DIRETO.forEach(k => $(k + '_s').value = '+'); renderOps(); calcular(); }
 
 (async function init() {
   const s = store.get('rw_darf', null);
   if (s && s.campos) { CAMPOS.forEach(k => { if (s.campos[k] !== undefined) $(k).value = s.campos[k]; }); OPS = Array.isArray(s.ops) ? s.ops : []; }
   if (!$('d_mes').value) $('d_mes').value = mesAnterior();
   $('d_pag').value = iso(new Date());
+  if (DIRETO.some(k => n(k)) || n('r_acaov')) $('blocoDireto').open = true;
   renderOps();
   document.querySelectorAll('main input, main select').forEach(el => { if (!el.closest('#ops')) el.addEventListener('input', calcular); });
   const opsEl = $('ops');
@@ -468,6 +536,10 @@ function limpar() { OPS = []; LIMPAR.forEach(k => $(k).value = ''); renderOps();
     if (e.target.dataset.k !== 'tk') return;
     e.target.value = e.target.value.toUpperCase().trim();
     const o = OPS.find(x => x.id === e.target.closest('.op').dataset.id); if (o) { o.tk = e.target.value; calcular(); }
+  });
+  $('papeis').addEventListener('click', e => {
+    const b = e.target.closest('[data-po],[data-ex],[data-rc]'); if (!b) return;
+    encerrarOpcao(b.dataset.po || b.dataset.ex || b.dataset.rc, b.dataset.po ? 'po' : b.dataset.ex ? 'ex' : 'rc');
   });
   opsEl.addEventListener('click', e => {
     if (!e.target.closest('[data-rm]')) return;

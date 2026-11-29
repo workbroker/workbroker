@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Emissão de DARF · Tributação · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611291336">
+<link rel="stylesheet" href="assets/style.css?v=202611291343">
 <style>
   .grp { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--indigo); margin: 14px 0 6px; }
   .grp:first-child { margin-top: 0; }
@@ -59,6 +59,12 @@
   .trib-tabs::-webkit-scrollbar { display: none; }
   .trib-tabs a { text-decoration: none; padding: 9px 16px; border-radius: 99px; background: #eceef0; color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
   .trib-tabs a.on { background: var(--orange); color: #fff; }
+  .opaberta { display: grid; gap: 8px; margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: #fff3ea; border-left: 4px solid var(--orange); font-size: 14px; color: #3b2a1a; }
+  .opaberta small { display: block; color: #6b4a2a; margin-top: 3px; font-size: 12.5px; line-height: 1.4; }
+  .opbtns { display: flex; gap: 6px; flex-wrap: wrap; } .opbtns button { width: auto !important; }
+  details.direto { margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; background: #f7f6fb; }
+  details.direto summary { cursor: pointer; font-weight: 800; color: var(--indigo); font-size: 14px; }
+  .combo.res { grid-template-columns: 110px minmax(0, 1fr); }
 </style>
 </head>
 <body>
@@ -85,8 +91,20 @@
     <p class="note" style="margin-top:0">Lance cada compra e venda como está na nota de corretagem: papel, quantidade e preço. Vale para vários papéis e para venda antes da compra (a descoberto). Papel comprado em outro mês: lance a compra antiga com a data, ou "Posição anterior" com a quantidade e o preço médio. Compra e venda do mesmo papel no mesmo dia viram day trade sozinhas.</p>
     <div id="ops"></div>
     <div class="addbar"><button type="button" class="sm" id="addC">+ Compra</button><button type="button" class="sm" id="addV">+ Venda</button><button type="button" class="sm secondary" id="addS">+ Posição anterior</button></div>
-    <p class="note">Opções: o tipo é reconhecido pelo código (ex.: PETRL380). Opção que virou pó: lance a venda (se o cliente comprou) ou a recompra (se lançou) a R$ 0,00 na data do vencimento. Exercício: lance a ação pelo preço de exercício e some o prêmio ao custo (veja o resumo no fim da página).</p>
+    <p class="note"><b>Opções:</b> lance a venda (lançamento) ou a compra da opção pelo prêmio, com o código da série (ex.: PETRL380). Enquanto a posição estiver aberta não há imposto; quando ela vencer, for exercida ou recomprada, use os botões que aparecem abaixo da tabela. Se você já sabe o lucro, use "Lançar o resultado direto".</p>
     <div id="papeis"></div>
+    <details class="direto" id="blocoDireto"><summary>Já sabe o lucro? Lançar o resultado direto (sem operação por operação)</summary>
+      <p class="note" style="margin:6px 0 8px">Use quando a corretora ou o cliente já informou o resultado do mês (ex.: lucro com venda de opções). Some ao que estiver lançado acima; não lance a mesma operação nos dois lugares.</p>
+      <div class="fields three">
+        <label class="f wide">Opções · operações comuns (15%)<div class="combo res"><select id="r_opc_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_opc" inputmode="decimal" placeholder="0"></div></label>
+        <label class="f wide">Opções · day trade (20%)<div class="combo res"><select id="r_opcdt_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_opcdt" inputmode="decimal" placeholder="0"></div></label>
+        <label class="f wide">Ações · operações comuns<div class="combo res"><select id="r_acao_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_acao" inputmode="decimal" placeholder="0"></div></label>
+        <label class="f">Ações · total vendido no mês (R$) <small>para a isenção de R$ 20 mil</small><input id="r_acaov" inputmode="decimal" placeholder="0"></label>
+        <label class="f wide">ETFs e BDRs · operações comuns<div class="combo res"><select id="r_etf_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_etf" inputmode="decimal" placeholder="0"></div></label>
+        <label class="f wide">Ações e ETFs · day trade (20%)<div class="combo res"><select id="r_dt_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_dt" inputmode="decimal" placeholder="0"></div></label>
+        <label class="f wide">FIIs e Fiagros (20%)<div class="combo res"><select id="r_fii_s" aria-label="Lucro ou prejuízo"><option value="+">Lucro</option><option value="-">Prejuízo</option></select><input id="r_fii" inputmode="decimal" placeholder="0"></div></label>
+      </div>
+    </details>
     <div class="grp">Saldos de meses anteriores</div>
     <div class="fields three">
       <label class="f">Prejuízo a compensar: operações comuns (R$) <input id="d_pc" inputmode="decimal" placeholder="0"></label>
@@ -179,8 +197,8 @@
   </div>
   <p class="note" style="margin-top:14px">Resumo informativo; não substitui a orientação de um contador. Não cobre criptoativos, investimentos diretos no exterior, carnê-leão nem ganho de capital fora da bolsa.</p>
 </main>
-<script src="assets/common.js?v=202611291336"></script>
-<script src="assets/pdfmini.js?v=202611291336"></script>
-<script src="assets/darf.js?v=202611291336"></script>
+<script src="assets/common.js?v=202611291343"></script>
+<script src="assets/pdfmini.js?v=202611291343"></script>
+<script src="assets/darf.js?v=202611291343"></script>
 </body>
 </html>
