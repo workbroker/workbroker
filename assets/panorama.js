@@ -443,6 +443,7 @@ function paginar() {
   m.className = 'note ' + (avisos.length ? 'erro' : 'ok');
   m.textContent = avisos.length ? `Atenção: não coube na página — ${avisos.join(', ')}.` : `O PDF tem ${paginas.length} páginas.`;
   escalar();
+  atualizarSaidas();
 }
 function escalar() {
   const pan = q('#pan'), box = q('#escala'), prev = q('.pan-previa');
@@ -499,7 +500,7 @@ function aplicarAssessor() {
 }
 function atualizar(campo, valor, repaginar) {
   assessor[campo] = valor; store.set(LS_A, assessor); aplicarAssessor();
-  if (repaginar) { clearTimeout(tRepag); tRepag = setTimeout(paginar, 300); }
+  if (repaginar) { clearTimeout(tRepag); tRepag = setTimeout(paginar, 300); } else atualizarSaidas();
 }
 function lerImagem(arquivo, max) {
   return new Promise((res, rej) => {
@@ -637,18 +638,288 @@ q('#btnPdf').addEventListener('click', async () => {
   paginar();
   window.print();
 });
-ligarMensagem('btnMsg', () => {
-  if (!edicao) return '';
-  const d = edicao.destaques, linha = n => { const x = d.find(i => i.nome === n); return x ? `• ${n}: ${x.variacao} (${x.valor})` : ''; };
-  const sel = d.find(i => i.nome === 'Selic');
-  return [`Olá! Segue o *Panorama Semanal* com o resumo da semana de ${edicao.periodoCurto} 📊`, '',
-    linha('Ibovespa'), linha('Dólar'), linha('S&P 500'), sel ? `• Selic: ${sel.valor} ao ano` : '', '',
-    `*Destaque da semana:* ${edicao.manchete}`, '',
-    'No PDF estão também o Boletim Focus, os gráficos, as projeções e as principais notícias do Brasil, da bolsa, do mundo e das empresas. Qualquer dúvida, fico à disposição!', '',
-    '_Material informativo; não é recomendação de investimento._'].filter((l, i, a) => l || (a[i - 1] && a[i - 1] !== '')).join('\n').replace(/\n{3,}/g, '\n\n');
-}, 'Mensagem para acompanhar o PDF');
+ligarMensagem('btnMsg', () => edicao ? preencher(textos.wa) : '', 'Mensagem para acompanhar o PDF');
 window.addEventListener('beforeprint', () => { const pan = q('#pan'); pan.style.transform = ''; });
 window.addEventListener('afterprint', escalar);
+
+
+/* ---------- textos padrão (WhatsApp e e-mail) ---------- */
+const LS_T = 'rw_pan_textos';
+const MODELOS = {
+  wa: `Olá! 👋 Saiu o *Panorama Semanal* com o resumo da semana de {periodo} 📊
+
+*Como fecharam os mercados*
+• Ibovespa: {ibovespa}
+• Dólar: {dolar}
+• S&P 500: {sp500}
+• Selic: {selic}
+
+*Destaque da semana:* {destaque}
+
+*Número da semana:* {numero}
+
+No material completo estão o Boletim Focus, os gráficos, as projeções e as principais notícias do Brasil, da bolsa, do mundo e das empresas. Qualquer dúvida, fico à disposição!
+
+{nome}
+_Material informativo; não é recomendação de investimento._`,
+  emAssunto: 'Panorama Semanal | {periodo}',
+  em: `Olá!
+
+Segue em anexo o Panorama Semanal, com o resumo da semana de {periodo}.
+
+Destaque da semana: {destaque}
+
+Como fecharam os mercados:
+• Ibovespa: {ibovespa}
+• Dólar: {dolar}
+• S&P 500: {sp500}
+• Nasdaq: {nasdaq}
+• Selic: {selic}
+
+A semana em resumo:
+{resumo}
+
+Número da semana: {numero}
+
+No PDF você encontra também o Boletim Focus, os gráficos do Ibovespa, do dólar e da Selic, as projeções e as principais notícias do Brasil, da bolsa, do mundo e das empresas.
+
+Fico à disposição para conversarmos.
+
+Abraço,
+{assinatura}
+
+Material informativo, elaborado com base em fontes públicas. Não constitui recomendação de investimento.`,
+};
+let textos = Object.assign({}, MODELOS, store.get(LS_T, {}));
+function campos() {
+  const e = edicao, d = n => e.destaques.find(x => x.nome === n);
+  const merc = (n, un) => { const x = d(n); return x ? `${x.variacao} na semana (${x.valor}${un || ''})` : '—'; };
+  const sel = d('Selic'), fem = assessor.tratamento === 'assessora';
+  const ass = [assessor.nome.trim(), assessor.nome.trim() ? (fem ? 'Assessora de Investimentos' : 'Assessor de Investimentos') : '', assessor.escritorio.trim(),
+    numeroWa(assessor.whatsapp) ? 'WhatsApp ' + formatarWa(numeroWa(assessor.whatsapp)) : ''].filter(Boolean).join('\n');
+  return {
+    periodo: e.periodoCurto, semana: String(e.numero), destaque: e.manchete,
+    ibovespa: merc('Ibovespa', ' pts'), dolar: merc('Dólar'), sp500: merc('S&P 500', ' pts'), nasdaq: merc('Nasdaq', ' pts'), brent: merc('Brent'),
+    selic: sel ? `${sel.valor} ao ano (${sel.variacao.toLowerCase()})` : '—',
+    numero: e.numeroSemana.valor ? `${e.numeroSemana.valor} — ${e.numeroSemana.texto}` : '',
+    resumo: e.resumo.map(t => '• ' + t).join('\n'),
+    nome: assessor.nome.trim(), assinatura: ass,
+  };
+}
+function preencher(modelo) {
+  const c = campos();
+  return String(modelo || '').replace(/\{(\w+)\}/g, (m, k) => k in c ? c[k] : m)
+    .replace(/^.*\*Número da semana:\*\s*$\n?/m, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+function atualizarTextos() {
+  if (!edicao) return;
+  q('#txtWaPronto').value = preencher(textos.wa);
+  q('#txtEmAssunto').value = preencher(textos.emAssunto);
+  q('#txtEmPronto').value = preencher(textos.em);
+}
+function modelosPainel() {
+  q('#txtWaModelo').value = textos.wa; q('#txtEmModelo').value = textos.em; q('#txtEmModeloAssunto').value = textos.emAssunto;
+}
+function salvarTextos() {
+  const dif = {}; ['wa', 'em', 'emAssunto'].forEach(k => { if (textos[k] !== MODELOS[k]) dif[k] = textos[k]; });
+  store.set(LS_T, dif); atualizarTextos();
+}
+q('#txtWaModelo').addEventListener('input', e => { textos.wa = e.target.value.slice(0, 3000); salvarTextos(); });
+q('#txtEmModelo').addEventListener('input', e => { textos.em = e.target.value.slice(0, 4000); salvarTextos(); });
+q('#txtEmModeloAssunto').addEventListener('input', e => { textos.emAssunto = e.target.value.slice(0, 200); salvarTextos(); });
+document.querySelectorAll('[data-restaurar]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.restaurar === 'wa') textos.wa = MODELOS.wa; else { textos.em = MODELOS.em; textos.emAssunto = MODELOS.emAssunto; }
+  modelosPainel(); salvarTextos(); toast('Modelo do site restaurado');
+}));
+q('#txtTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  q('#txtTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  q('#txtWa').hidden = b.dataset.t !== 'wa'; q('#txtEm').hidden = b.dataset.t !== 'em';
+});
+q('#btnWaCopiar').addEventListener('click', () => copyText(q('#txtWaPronto').value));
+q('#btnWaAbrir').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(q('#txtWaPronto').value), '_blank', 'noopener'));
+q('#btnEmCopiar').addEventListener('click', () => copyText(q('#txtEmPronto').value));
+const abrirEmail = onde => {
+  const su = encodeURIComponent(q('#txtEmAssunto').value), bo = encodeURIComponent(q('#txtEmPronto').value);
+  const url = onde === 'gmail' ? `https://mail.google.com/mail/?view=cm&fs=1&su=${su}&body=${bo}`
+    : onde === 'outlook' ? `https://outlook.office.com/mail/deeplink/compose?subject=${su}&body=${bo}` : `mailto:?subject=${su}&body=${bo}`;
+  if (onde === 'app') location.href = url; else window.open(url, '_blank', 'noopener');
+  toast('Lembre de anexar o PDF do Panorama');
+};
+q('#btnEmApp').addEventListener('click', () => abrirEmail('app'));
+q('#btnEmGmail').addEventListener('click', () => abrirEmail('gmail'));
+q('#btnEmOutlook').addEventListener('click', () => abrirEmail('outlook'));
+
+/* ---------- imagem única (canvas 1080 px de largura) ---------- */
+const COR = { azul: '#071441', laranja: '#FF5200', lt: '#C43E00', tinta: '#172033', suave: '#59627A', fraco: '#7A8297', linha: '#DCE1EA', painel: '#F4F6FA', alta: '#0B7A54', baixa: '#C93434' };
+const SERIF = "'Newsreader', Georgia, serif", SANS = "'DM Sans', Arial, sans-serif";
+function quebrar(ctx, txt, larg) {
+  const out = []; let lin = '';
+  String(txt || '').split(/\s+/).filter(Boolean).forEach(w => {
+    const t = lin ? lin + ' ' + w : w;
+    if (ctx.measureText(t).width <= larg || !lin) lin = t; else { out.push(lin); lin = w; }
+  });
+  if (lin) out.push(lin);
+  return out;
+}
+function cortar(ctx, linhas, max, larg) {
+  if (linhas.length <= max) return linhas;
+  const L = linhas.slice(0, max); let u = L[max - 1];
+  while (u && ctx.measureText(u + '…').width > larg) u = u.replace(/\s*\S+$/, '');
+  L[max - 1] = u + '…'; return L;
+}
+let fotoImg = null, fotoSrc = '';
+async function carregarFoto() {
+  if (!fotoValida(assessor.foto)) { fotoImg = null; fotoSrc = ''; return; }
+  if (fotoSrc === assessor.foto && fotoImg) return;
+  const im = new Image(); im.src = assessor.foto;
+  try { await im.decode(); fotoImg = im; fotoSrc = assessor.foto; } catch (_) { fotoImg = null; }
+}
+function desenhar(ctx, W, e, limiteH) {
+  const P = 64, fem = assessor.tratamento === 'assessora', nome = nomeExibido();
+  const txt = (t, x, y, font, cor, al = 'left') => { ctx.font = font; ctx.fillStyle = cor; ctx.textAlign = al; ctx.fillText(t, x, y); };
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 4000);
+  ctx.fillStyle = COR.azul; ctx.fillRect(0, 0, W, 14);
+  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 14, 110, 6);
+  // topo: marca e edição
+  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 62, 20, 20);
+  ctx.font = `700 36px ${SERIF}`; const nm = cortar(ctx, [nome], 1, 560)[0] === nome ? nome : cortar(ctx, quebrar(ctx, nome, 560), 1, 560)[0];
+  txt(nm, P + 34, 83, `700 36px ${SERIF}`, COR.azul);
+  txt(`Semana nº ${e.numero} · ${e.ano}`, W - P, 72, `700 26px ${SANS}`, COR.azul, 'right');
+  txt(e.periodo, W - P, 106, `400 23px ${SANS}`, COR.suave, 'right');
+  // título e assessor
+  txt('Resumo semanal de mercado', P, 172, `700 25px ${SANS}`, COR.lt);
+  txt('Panorama', P, 266, `600 106px ${SERIF}`, COR.azul);
+  txt('Semanal', P, 364, `600 106px ${SERIF}`, COR.azul);
+  const fx = 600, fy = 170, fd = 150;
+  ctx.save(); ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 7, 0, Math.PI * 2); ctx.fillStyle = COR.laranja; ctx.fill();
+  ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2, 0, Math.PI * 2); ctx.clip();
+  if (fotoImg) ctx.drawImage(fotoImg, fx, fy, fd, fd);
+  else { ctx.fillStyle = COR.azul; ctx.fillRect(fx, fy, fd, fd); txt(iniciais(nome).toUpperCase(), fx + fd / 2, fy + fd / 2 + 17, `600 50px ${SERIF}`, '#fff', 'center'); }
+  ctx.restore();
+  const ax = fx + fd + 26, aw = W - P - ax;
+  ctx.font = `600 32px ${SERIF}`; let ay = 222;
+  cortar(ctx, quebrar(ctx, nome, aw), 2, aw).forEach(l => { txt(l, ax, ay, `600 32px ${SERIF}`, COR.azul); ay += 36; });
+  txt(fem ? 'Assessora de Investimentos' : 'Assessor de Investimentos', ax, ay + 2, `400 19px ${SANS}`, COR.suave); ay += 28;
+  if (assessor.escritorio.trim()) { ctx.font = `400 18px ${SANS}`; txt(cortar(ctx, quebrar(ctx, assessor.escritorio.trim(), aw), 1, aw)[0], ax, ay, `400 18px ${SANS}`, COR.fraco); ay += 26; }
+  const wa = numeroWa(assessor.whatsapp); if (wa) txt('WhatsApp ' + formatarWa(wa), ax, ay + 2, `700 18px ${SANS}`, COR.azul);
+  let y = 408;
+  ctx.fillStyle = COR.azul; ctx.fillRect(P, y, W - 2 * P, 3);
+  // números da semana (3 x 2)
+  const cw = (W - 2 * P) / 3, rh = 126, ds = e.destaques.slice(0, 6);
+  ds.forEach((d, i) => {
+    const c = i % 3, r = Math.floor(i / 3), x = P + c * cw + (c ? 22 : 0), yy = y + 3 + r * rh;
+    if (c) { ctx.fillStyle = COR.linha; ctx.fillRect(P + c * cw, yy + 16, 1, rh - 30); }
+    txt(d.nome, x, yy + 40, `400 22px ${SANS}`, COR.suave);
+    txt(d.valor, x, yy + 80, `700 38px ${SANS}`, COR.azul);
+    const sn = sinal(d.variacao), cor = sn === 'pos' ? COR.alta : sn === 'neg' ? COR.baixa : COR.suave;
+    let vx = x;
+    if (sn !== 'neu') { ctx.fillStyle = cor; ctx.beginPath(); const ty = yy + 107; if (sn === 'pos') { ctx.moveTo(x, ty); ctx.lineTo(x + 14, ty); ctx.lineTo(x + 7, ty - 13); } else { ctx.moveTo(x, ty - 13); ctx.lineTo(x + 14, ty - 13); ctx.lineTo(x + 7, ty); } ctx.fill(); vx += 20; }
+    txt(d.variacao, vx, yy + 108, `700 23px ${SANS}`, cor);
+  });
+  y += 3 + Math.ceil(ds.length / 3) * rh;
+  ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
+  if (e.destaquesNota) { ctx.font = `400 17px ${SANS}`; txt(cortar(ctx, quebrar(ctx, e.destaquesNota, W - 2 * P), 1, W - 2 * P)[0], P, y + 30, `400 17px ${SANS}`, COR.fraco); }
+  y += 84;
+  // destaque
+  txt('Destaque da semana', P, y, `700 23px ${SANS}`, COR.lt); y += 14;
+  ctx.font = `600 50px ${SERIF}`;
+  cortar(ctx, quebrar(ctx, e.manchete, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 56; txt(l, P, y, `600 50px ${SERIF}`, COR.azul); });
+  if (e.linhaFina) {
+    ctx.font = `400 24px ${SANS}`; y += 12;
+    cortar(ctx, quebrar(ctx, e.linhaFina, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 34; txt(l, P, y, `400 24px ${SANS}`, COR.suave); });
+  }
+  y += 36; ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
+  // resumo
+  y += 54; txt('A semana em resumo', P, y, `600 36px ${SERIF}`, COR.azul); y += 10;
+  const rodapeH = 290 + (assessor.comentario.trim() ? 150 : 0) + 90;
+  ctx.font = `400 25px ${SANS}`;
+  for (const t of e.resumo) {
+    const L = quebrar(ctx, t, W - 2 * P - 30);
+    if (limiteH && y + 18 + L.length * 36 + rodapeH > limiteH) break;
+    y += 18;
+    ctx.fillStyle = COR.laranja; ctx.fillRect(P, y + 12, 11, 11);
+    L.forEach(l => { y += 36; txt(l, P + 30, y, `400 25px ${SANS}`, COR.tinta); });
+  }
+  // comentário do assessor
+  if (assessor.comentario.trim()) {
+    y += 30; ctx.font = `italic 400 25px ${SERIF}`;
+    const L = cortar(ctx, quebrar(ctx, assessor.comentario.trim(), W - 2 * P - 50), 3, W - 2 * P - 50), h = 40 + L.length * 34 + 34;
+    ctx.fillStyle = COR.painel; ctx.fillRect(P, y, W - 2 * P, h); ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, 5, h);
+    let yy = y + 14; L.forEach(l => { yy += 34; txt(l, P + 26, yy, `italic 400 25px ${SERIF}`, COR.tinta); });
+    txt(nome, P + 26, yy + 34, `700 19px ${SANS}`, COR.azul); y += h;
+  }
+  // número da semana + Focus
+  y += 34; const by = y, bh = 262;
+  ctx.fillStyle = COR.painel; ctx.fillRect(P, by, W - 2 * P, bh);
+  const meio = P + 430;
+  if (e.numeroSemana.valor) {
+    txt('Número da semana', P + 26, by + 46, `700 21px ${SANS}`, COR.lt);
+    txt(e.numeroSemana.valor, P + 26, by + 118, `600 72px ${SERIF}`, COR.lt);
+    ctx.font = `400 20px ${SANS}`; let yy = by + 150;
+    cortar(ctx, quebrar(ctx, e.numeroSemana.texto, meio - P - 50), 3, meio - P - 50).forEach(l => { txt(l, P + 26, yy, `400 20px ${SANS}`, COR.tinta); yy += 26; });
+  }
+  ctx.fillStyle = COR.linha; ctx.fillRect(meio, by + 24, 1, bh - 48);
+  const fc = e.mercados.focus;
+  if (fc) {
+    const fx0 = meio + 30, fx1 = W - P - 26;
+    txt('Boletim Focus', fx0, by + 46, `600 27px ${SERIF}`, COR.azul);
+    fc.anos.forEach((a, i) => txt(a, fx1 - (fc.anos.length - 1 - i) * 110, by + 46, `700 19px ${SANS}`, COR.suave, 'right'));
+    fc.linhas.forEach((r, k) => {
+      const yy = by + 90 + k * 38;
+      txt(r.indicador, fx0, yy, `700 21px ${SANS}`, COR.azul);
+      r.a.forEach(([, at], i) => txt(at, fx1 - (r.a.length - 1 - i) * 110, yy, `700 21px ${SANS}`, COR.tinta, 'right'));
+      if (k < fc.linhas.length - 1) { ctx.fillStyle = COR.linha; ctx.fillRect(fx0, yy + 13, fx1 - fx0, 1); }
+    });
+    txt(`Mediana do mercado, coleta até ${fc.data}`, fx0, by + bh - 14, `400 16px ${SANS}`, COR.fraco);
+  }
+  y = by + bh + 44;
+  ctx.fillStyle = COR.linha; ctx.fillRect(P, y - 20, W - 2 * P, 1);
+  txt('Material informativo. Não constitui recomendação de investimento.', P, y + 12, `400 17px ${SANS}`, COR.fraco);
+  txt('Fontes: Banco Central, Yahoo Finance e InfoMoney', W - P, y + 12, `400 17px ${SANS}`, COR.fraco, 'right');
+  return y + 44;
+}
+let imgBlob = null, tImg;
+async function gerarImagem() {
+  if (!edicao) return null;
+  try { await Promise.all([`600 50px ${SERIF}`, `700 36px ${SERIF}`, `italic 400 25px ${SERIF}`, `400 25px ${SANS}`, `700 25px ${SANS}`].map(f => document.fonts.load(f))); } catch (_) {}
+  await carregarFoto();
+  const W = 1080, MAXH = 1920;
+  const rasc = document.createElement('canvas'); rasc.width = W; rasc.height = 4000;
+  const h = Math.max(1350, Math.min(MAXH, desenhar(rasc.getContext('2d'), W, edicao, MAXH)));
+  const c = document.createElement('canvas'); c.width = W; c.height = h;
+  desenhar(c.getContext('2d'), W, edicao, h);
+  imgBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const img = q('#imgPrev'); if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.dataset.url = URL.createObjectURL(imgBlob); img.src = img.dataset.url;
+  return imgBlob;
+}
+const nomeImagem = () => `Panorama-Semanal-${semana.fim}.png`;
+function atualizarSaidas() {
+  atualizarTextos();
+  clearTimeout(tImg);
+  if (q('details[data-fold="pan-imagem"]').open) tImg = setTimeout(gerarImagem, 200);
+}
+q('details[data-fold="pan-imagem"]').addEventListener('toggle', e => { if (e.target.open) gerarImagem(); });
+q('#btnImgBaixar').addEventListener('click', async () => {
+  const b = await gerarImagem(); if (!b) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nomeImagem();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+(() => {
+  try {
+    const f = new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) q('#btnImgShare').hidden = false;
+  } catch (_) {}
+})();
+q('#btnImgShare').addEventListener('click', async () => {
+  const b = await gerarImagem(); if (!b) return;
+  try { await navigator.share({ files: [new File([b], nomeImagem(), { type: 'image/png' })], text: q('#txtWaPronto').value }); }
+  catch (err) { if (err && err.name !== 'AbortError') toast('Não deu para compartilhar daqui: baixe a imagem e envie pelo WhatsApp'); }
+});
+modelosPainel();
 
 /* ---------- início ---------- */
 (async () => {

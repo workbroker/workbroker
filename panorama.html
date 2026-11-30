@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#22105a">
 <title>Panorama semanal · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611301742">
-<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301742">
-<link rel="stylesheet" href="assets/panorama.css?v=202611301742">
+<link rel="stylesheet" href="assets/style.css?v=202611301755">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301755">
+<link rel="stylesheet" href="assets/panorama.css?v=202611301755">
 </head>
 <body data-ticker="off">
 <header class="top" data-page="panorama"></header>
@@ -74,13 +74,55 @@
       </details>
 
       <div class="card pan-acoes">
-        <div class="card-head"><h2>5. Gerar</h2>
+        <div class="card-head"><h2>5. PDF para os clientes</h2>
           <span class="acoes"><button type="button" class="sm secondary" id="btnMsg">💬 Mensagem para o cliente</button></span></div>
         <button type="button" class="pan-pdf" id="btnPdf">⬇️ Salvar PDF</button>
         <p class="note" id="msgPag" role="status"></p>
         <p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b> (no celular: Imprimir → compartilhar → salvar PDF). Você também pode clicar em qualquer texto do PDF abaixo para ajustar antes de salvar; esses ajustes se perdem se você mudar algo no painel.</p>
         <div class="avisoResp"><b>⚠️ Vai no PDF:</b> material informativo, com fontes públicas; não é recomendação de investimento. Projeções de terceiros refletem a visão das fontes.</div>
       </div>
+
+      <details class="card fold" data-fold="pan-imagem">
+        <summary><h2>6. Imagem para grupos e comunidade</h2><span class="fold-prev">O resumo da semana numa imagem só, para o WhatsApp</span><span class="chev">▾</span></summary>
+        <p class="note">Uma imagem vertical com a capa do Panorama: números da semana, destaque, resumo, número da semana e Boletim Focus. Ela acompanha o que estiver no painel.</p>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="sm" id="btnImgBaixar">⬇️ Baixar imagem</button>
+          <button type="button" class="sm secondary" id="btnImgShare" hidden>📤 Compartilhar imagem + texto</button>
+        </div>
+        <div class="img-prev"><img id="imgPrev" alt="Prévia da imagem do Panorama semanal"></div>
+      </details>
+
+      <details class="card fold" data-fold="pan-textos">
+        <summary><h2>7. Texto padrão para WhatsApp e e-mail</h2><span class="fold-prev">Seu modelo fica salvo e é preenchido toda semana</span><span class="chev">▾</span></summary>
+        <div class="seg" id="txtTabs" style="margin-top:4px"><button type="button" data-t="wa" class="on">🟢 WhatsApp</button><button type="button" data-t="em">✉️ E-mail</button></div>
+        <div id="txtWa">
+          <label class="f">Texto pronto desta semana <small>pode ajustar antes de enviar</small><textarea id="txtWaPronto" rows="12"></textarea></label>
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="sm" id="btnWaCopiar">📋 Copiar</button>
+            <button type="button" class="sm secondary" id="btnWaAbrir">Abrir no WhatsApp</button>
+          </div>
+          <details class="sub-modelo"><summary>✏️ Editar o meu modelo de WhatsApp</summary>
+            <textarea id="txtWaModelo" rows="12"></textarea>
+            <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-restaurar="wa">↺ Voltar ao modelo do site</button></div>
+          </details>
+        </div>
+        <div id="txtEm" hidden>
+          <label class="f">Assunto<input id="txtEmAssunto"></label>
+          <label class="f">Texto pronto desta semana <small>anexe o PDF salvo no passo 5</small><textarea id="txtEmPronto" rows="14"></textarea></label>
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="sm" id="btnEmApp">Abrir no app de e-mail</button>
+            <button type="button" class="sm secondary" id="btnEmGmail">Gmail</button>
+            <button type="button" class="sm secondary" id="btnEmOutlook">Outlook</button>
+            <button type="button" class="sm ghost" id="btnEmCopiar">📋 Copiar</button>
+          </div>
+          <details class="sub-modelo"><summary>✏️ Editar o meu modelo de e-mail</summary>
+            <label class="f">Assunto<input id="txtEmModeloAssunto"></label>
+            <textarea id="txtEmModelo" rows="14"></textarea>
+            <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-restaurar="em">↺ Voltar ao modelo do site</button></div>
+          </details>
+        </div>
+        <p class="note">No modelo, estes códigos viram os dados da semana: <code>{periodo}</code> <code>{destaque}</code> <code>{ibovespa}</code> <code>{dolar}</code> <code>{sp500}</code> <code>{nasdaq}</code> <code>{selic}</code> <code>{brent}</code> <code>{numero}</code> <code>{resumo}</code> <code>{nome}</code> <code>{assinatura}</code>. O site não envia nada: você escolhe os destinatários no seu WhatsApp ou e-mail.</p>
+      </details>
     </div>
 
     <div class="pan-previa">
@@ -94,7 +136,7 @@
   </div>
   <input type="file" id="fileFoto" accept="image/*" hidden>
 </main>
-<script src="assets/common.js?v=202611301742"></script>
-<script src="assets/panorama.js?v=202611301742"></script>
+<script src="assets/common.js?v=202611301755"></script>
+<script src="assets/panorama.js?v=202611301755"></script>
 </body>
 </html>
