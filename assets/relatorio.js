@@ -11,10 +11,12 @@ const CORES = ['#ff7a1a', '#8f7cff', '#3ee08f', '#ffd166', '#4cc9f0', '#f72585',
 
 const ESTRATEGIAS = ['Pós Fixado', 'Inflação', 'Pré Fixado', 'Multimercado', 'Renda Variável Brasil', 'Fundos Listados', 'Renda Fixa Internacional', 'Renda Variável Internacional', 'Alternativo', 'Previdência', 'Caixa'];
 const REFS = [['CDI', 'CDI'], ['Ibovespa', 'Ibovespa'], ['IPCA', 'IPCA (inflação)'], ['Dolar', 'Dólar']];
-const mVazio = () => ({ mes: '', conta: '', assessor: '', perfil: 'moderada', patrimonio: '', rentMes: '', ganhoMes: '', irMes: '', rentAno: '', ganhoAno: '', irAno: '', rent12: '', ganho12: '', ir12: '',
+const mVazio = () => ({ mes: '', assessor: '', perfil: 'moderada', patrimonio: '', rentMes: '', ganhoMes: '', irMes: '', rentAno: '', ganhoAno: '', irAno: '', rent12: '', ganho12: '', ir12: '',
   aportes: '', resgates: '', proventos: '', custos: '', est: [], atv: [], prov: [], hist: [] });
 const PASSOS_PADRAO = 'Revisar a carteira em relação à carteira recomendada para o seu perfil\nAvaliar a parcela internacional (15% do patrimônio em dólar)\nAgendar nossa próxima conversa';
-let REL = Object.assign({ m: null, cliente: '', email: '', usd: '', cot: '', news: [], coment: '', passos: PASSOS_PADRAO, off: [] }, store.get('rw_relatorio', {}));
+let REL = Object.assign({ m: null, usd: '', cot: '', news: [], coment: '', passos: PASSOS_PADRAO, off: [] }, store.get('rw_relatorio', {}));
+// o site é público: sem nome, e-mail ou conta do cliente (apaga o que tiver ficado de versões antigas)
+delete REL.cliente; delete REL.email; if (REL.m) delete REL.m.conta; store.set('rw_relatorio', REL);
 delete REL.dados;   // versão antiga (lia arquivo); não é mais usada
 REL.m = Object.assign(mVazio(), REL.m || {});
 delete REL.m.refs; // referências agora vêm automáticas
@@ -59,7 +61,7 @@ function dadosDoForm() {
   const hist = M.hist.filter(h => h.mes && Number.isFinite(nn(h.rent))).sort((a, b) => b.mes.localeCompare(a.mes))
     .map(h => ({ mes: rotMes(h.mes), rent: nn(h.rent), cdi: nn(h.cdi) ? nn(h.rent) / nn(h.cdi) * 100 : NaN, mov: Number.isFinite(nn(h.mov)) ? nn(h.mov) : 0 }));
   return {
-    dataRef: ultimoDia(M.mes), conta: M.conta, assessor: M.assessor, patrimonio,
+    dataRef: ultimoDia(M.mes), assessor: M.assessor, patrimonio,
     estrategias: est.map(e => ({ nome: e.nome, saldo: nn(e.saldo), pct: totEst ? nn(e.saldo) / totEst * 100 : NaN, rentMes: nn(e.rent) })),
     ativos: M.atv.filter(a => a.nome && Number.isFinite(nn(a.rent))).map(a => ({ nome: a.nome, saldo: nn(a.saldo) > 0 ? nn(a.saldo) : 1, rentMes: nn(a.rent) })),
     resumo: {
@@ -104,14 +106,14 @@ function fluxo() {
 }
 
 // ---------- Slides ----------
-const foot = C => `<div class="foot"><span>${esc(REL.cliente || 'Cliente')} · ${esc(mesRef(C.D.dataRef))}</span><span>${esc(C.D.assessor || '')}</span></div>`;
+const foot = C => `<div class="foot"><span>Relatório de investimentos · ${esc(mesRef(C.D.dataRef))}</span><span>${esc(C.D.assessor || '')}</span></div>`;
 
 function sCapa(C) {
   return `<div style="position:absolute;left:64px;bottom:90px;right:64px">
     <div class="lbl">Relatório mensal de investimentos</div>
-    <div class="cover-name">${esc(REL.cliente || 'Cliente')}</div>
+    <div class="cover-name">Sua carteira</div>
     <div style="font-size:30px;color:rgba(255,255,255,.8);font-weight:700">${esc(mesRef(C.D.dataRef))}</div>
-    <div style="margin-top:46px;font-size:18px;color:rgba(255,255,255,.6)">${esc(C.D.assessor || '')}${C.D.assessor ? ' · Assessor de investimentos' : ''}${C.D.conta ? ' · Conta ' + esc(C.D.conta) : ''}</div>
+    <div style="margin-top:46px;font-size:18px;color:rgba(255,255,255,.6)">${esc(C.D.assessor || '')}${C.D.assessor ? ' · Assessor de investimentos' : ''}</div>
   </div>`;
 }
 
@@ -150,7 +152,7 @@ function sMacro(C) {
   const P = hist12('selic', ym);
   return `<div class="st">Cenário macro Brasil</div><div class="ss">Valores de hoje (${new Date(MACRO?.atualizado || Date.now()).toLocaleDateString('pt-BR')}) e evolução nos últimos 12 meses${P.length ? ` (${rotMes(P[0][0])} a ${rotMes(P[P.length - 1][0])}, fechamento de cada mês)` : ''}</div>
     <div class="mtiles">${tile('selic', 'Selic (meta)')}${tile('cdi', 'CDI')}${tile('ipca_12m', 'IPCA 12 meses')}${tile('ipca_mes', 'IPCA do mês')}${tile('dolar', 'Dólar')}${tile('ibov', 'Ibovespa')}${tile('incc', 'INCC-M')}${tile('brent', 'Petróleo Brent')}${tile('ouro', 'Ouro')}</div>
-    <div class="foot"><span>Fontes: Banco Central e Yahoo Finance</span><span>${esc(REL.cliente || '')} · ${esc(mesRef(C.D.dataRef))}</span></div>`;
+    <div class="foot"><span>Fontes: Banco Central e Yahoo Finance</span><span>${esc(mesRef(C.D.dataRef))}</span></div>`;
 }
 
 function sNoticias(C) {
@@ -158,7 +160,7 @@ function sNoticias(C) {
   if (!sel.length) return null;
   return `<div class="st">O que movimentou o mercado</div><div class="ss">Notícias selecionadas</div>
     <div class="news">${sel.map(n => `<div class="it"><div class="bar"></div><div><div class="cat">${esc(n.categoria || 'Mercado')} · ${n.data ? new Date(n.data).toLocaleDateString('pt-BR') : ''}</div><div class="tt">${esc(n.titulo)}</div></div></div>`).join('')}</div>
-    <div class="foot"><span>Fonte: InfoMoney</span><span>${esc(REL.cliente || '')} · ${esc(mesRef(C.D.dataRef))}</span></div>`;
+    <div class="foot"><span>Fonte: InfoMoney</span><span>${esc(mesRef(C.D.dataRef))}</span></div>`;
 }
 
 function sRentab(C) {
@@ -369,9 +371,9 @@ $('newsPick').addEventListener('change', e => {
 
 // ---------- Campos ----------
 function preencher() {
-  $('cliente').value = REL.cliente || ''; $('email').value = REL.email || ''; $('usd').value = REL.usd || ''; $('cot').value = REL.cot || ''; $('coment').value = REL.coment || ''; $('passos').value = REL.passos || '';
+  $('usd').value = REL.usd || ''; $('cot').value = REL.cot || ''; $('coment').value = REL.coment || ''; $('passos').value = REL.passos || '';
   const M = REL.m;
-  $('mes').value = M.mes || ''; $('conta').value = M.conta || ''; $('assessor').value = M.assessor || ''; $('perfil').value = M.perfil || 'moderada';
+  $('mes').value = M.mes || ''; $('assessor').value = M.assessor || ''; $('perfil').value = M.perfil || 'moderada';
   document.querySelectorAll('[data-m]').forEach(el => { el.value = M[el.dataset.m] ?? ''; });
   TABS.forEach(desenharTab);
 }
@@ -415,19 +417,19 @@ $('btnMeses').onclick = () => {
 };
 $('btnLimpar').onclick = () => {
   if (!confirm('Apagar os dados deste relatório para começar outro cliente? (O assessor e o mês ficam.)')) return;
-  const { mes, assessor } = REL.m; REL.m = Object.assign(mVazio(), { mes, assessor }); REL.cliente = ''; REL.email = ''; REL.usd = ''; REL.coment = ''; REL.passos = PASSOS_PADRAO;
+  const { mes, assessor } = REL.m; REL.m = Object.assign(mVazio(), { mes, assessor }); REL.usd = ''; REL.coment = ''; REL.passos = PASSOS_PADRAO;
   salvar(); preencher(); render();
 };
 let ag; const agendar = () => { clearTimeout(ag); ag = setTimeout(render, 300); };
 document.querySelector('main').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.m) { REL.m[t.dataset.m] = t.value; salvar(); agendar(); }
-  else if (['mes', 'conta', 'assessor', 'perfil'].includes(t.id)) { REL.m[t.id] = t.value; salvar(); agendar(); }
+  else if (['mes', 'assessor', 'perfil'].includes(t.id)) { REL.m[t.id] = t.value; salvar(); agendar(); }
 });
 let rt;
 $('perfil').innerHTML = Object.entries(CARTEIRA_PERFIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 $('perfil').addEventListener('change', e => { REL.m.perfil = e.target.value; salvar(); render(); });
-['cliente', 'email', 'usd', 'cot', 'coment', 'passos'].forEach(k => $(k).addEventListener('input', e => { REL[k] = e.target.value; if (k === 'cot') REL.cotManual = !!e.target.value; salvar(); clearTimeout(rt); rt = setTimeout(render, 250); }));
+['usd', 'cot', 'coment', 'passos'].forEach(k => $(k).addEventListener('input', e => { REL[k] = e.target.value; if (k === 'cot') REL.cotManual = !!e.target.value; salvar(); clearTimeout(rt); rt = setTimeout(render, 250); }));
 $('slidesPick').addEventListener('change', e => { const id = e.target.dataset.s; if (!id) return; REL.off = e.target.checked ? REL.off.filter(x => x !== id) : [...REL.off, id]; salvar(); render(); });
 window.addEventListener('resize', () => { escala(); if ($('show').classList.contains('on')) mostrar(); });
 
@@ -548,7 +550,7 @@ $('btnEmail').onclick = async () => {
   const passos = (REL.passos || '').split('\n').map(x => x.trim()).filter(Boolean);
   Email.abrir({
     assunto: `Relatório de investimentos · ${mes}`,
-    nome: REL.cliente, para: REL.email, preferirCopiar: true,
+    preferirCopiar: true,
     texto: (nome, ass) => [
       Email.saudacaoTexto(nome), '',
       `Segue o resumo da sua carteira em ${mes.toLowerCase()}.`, '',
@@ -592,7 +594,6 @@ $('btnEmail').onclick = async () => {
       (passos.length ? h.titulo('Próximos passos') + h.p(passos.map((x, i) => `<b style="color:${h.cor.ora}">${i + 1}.</b> ${esc(x)}`).join('<br>')) : '') +
       h.p('Fico à disposição para conversarmos.') + h.p('Abraço,') + h.assinatura(ass) +
       h.rodape(`Rentabilidade passada não é garantia de rentabilidade futura. Dados da carteira em ${C.D.dataRef}; ganho líquido = ganho bruto menos IR e IOF pagos no período.`)),
-    aoSalvarCliente: (nome, para) => { REL.cliente = nome || REL.cliente; REL.email = para; preencher(); salvar(); },
   });
 };
 

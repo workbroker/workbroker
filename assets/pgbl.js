@@ -1,6 +1,6 @@
 // Tributação · Simulador de PGBL (ano-calendário 2026, declaração de 2027)
 // Quanto o cliente pode aportar para deduzir até 12% da renda tributável e quanto economiza de IR.
-// Compara sempre o melhor modelo (completo × simplificado), com e sem o aporte. O nome do cliente não é salvo.
+// Compara sempre o melhor modelo (completo × simplificado), com e sem o aporte. O site é público: não pede nome nem dados do cliente.
 const $ = id => document.getElementById(id);
 const n = id => { const v = parseNum($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
 const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -161,7 +161,7 @@ function calcular() {
 // ---------- Mensagem, e-mail e PDF ----------
 function textoCliente(email = false) {
   if (!R) return '';
-  const nome = ($('p_nome').value.trim().split(' ')[0]) || '';
+  const nome = '';
   const L = [`Olá${nome ? ', ' + nome : ''}! Fiz uma simulação de quanto você pode economizar no Imposto de Renda com um aporte em previdência PGBL:`, ''];
   if (!R.contrib) {
     L.push('Para deduzir o PGBL é preciso contribuir para o INSS (ou regime próprio) ou ser aposentado. No seu caso, o VGBL tende a ser mais indicado. Posso te explicar?');
@@ -189,12 +189,11 @@ function abrirEmail() {
 }
 function gerarPdf() {
   if (!R) return;
-  const nome = $('p_nome').value.trim();
   const D = PDFMini.novo(), M = 44, LW = D.W - 2 * M;
   let y = 58;
   D.cor(1, 0.35, 0).ret(M, y - 26, 4, 34, 0, true);
   D.cor(0.13, 0.06, 0.35).texto(M + 14, y - 6, 'Simulação de economia de IR com PGBL', 18, true);
-  D.cor(0.4, 0.39, 0.48).texto(M + 14, y + 10, `${nome ? nome + ' · ' : ''}ano-calendário ${ANO} (declaração de ${ANO + 1}) · feita em ${new Date().toLocaleDateString('pt-BR')}`, 9.5);
+  D.cor(0.4, 0.39, 0.48).texto(M + 14, y + 10, `Ano-calendário ${ANO} (declaração de ${ANO + 1}) · feita em ${new Date().toLocaleDateString('pt-BR')}`, 9.5);
   y += 40;
   // cartões
   const cards = [['Renda tributável no ano', brl(R.RT)], ['Limite do PGBL (12%)', brl(R.limite)], ['Aporte simulado', brl(R.ap)], ['Economia no IR', brl(R.economia)]];
@@ -242,7 +241,7 @@ function gerarPdf() {
   D.cor(1, 0.35, 0).ret(M, y, 3.5, avH, 0, true);
   D.cor(0.55, 0.2, 0).texto(M + 12, y + 15, AVISO_TIT.toUpperCase(), 8.8, true);
   D.cor(0.25, 0.18, 0.12); avL.forEach((l, i) => D.texto(M + 12, y + 29 + i * 8.3 * 1.35, l, 8.3));
-  D.baixar(`Simulacao-PGBL-${ANO}${nome ? '-' + nome.split(' ')[0].normalize('NFD').replace(/[^\w]/g, '') : ''}.pdf`);
+  D.baixar(`Simulacao-PGBL-${ANO}.pdf`);
 }
 
 // ---------- Estado e eventos ----------

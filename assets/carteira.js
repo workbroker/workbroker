@@ -10,12 +10,13 @@ const STATUS = ['Pendente', 'Reservado', 'Concluído'];
 let REC = carteiraRecomendada();
 
 function estadoVazio() {
-  return { cliente: '', conta: '', perfil: 'moderada', tol: '2', patrimonio: '', pct: {}, vendas: [], compras: [], saldoConta: '', aporte: '', considerar: 'todas' };
+  return { cliente: '', perfil: 'moderada', tol: '2', patrimonio: '', pct: {}, vendas: [], compras: [], saldoConta: '', aporte: '', considerar: 'todas' };
 }
 const v = x => { const n = parseNum(x); return Number.isFinite(n) ? n : 0; };
 // carteiras salvas no formato antigo (ativo por ativo) viram percentuais por classe
 function migrar(x) {
   x = Object.assign(estadoVazio(), x || {});
+  delete x.conta; delete x.email; // site público: sem conta nem e-mail do cliente (S.cliente agora é só o apelido da carteira)
   if ((x.ativos || []).length && !Object.keys(x.pct || {}).length) {
     const tot = x.ativos.reduce((s, a) => s + v(a.saldo), 0), por = {};
     x.ativos.forEach(a => { por[a.classe] = (por[a.classe] || 0) + v(a.saldo); });
@@ -83,7 +84,6 @@ const optsStatus = sel => STATUS.map(s => `<option ${s === sel ? 'selected' : ''
 
 function renderCliente() {
   $('cliente').value = S.cliente || '';
-  $('conta').value = S.conta || '';
   $('perfil').value = S.perfil;
   $('tol').value = S.tol;
   document.querySelectorAll('#segConsiderar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.considerar));
@@ -257,7 +257,7 @@ function renderTudo() {
 }
 
 // ================= Eventos =================
-['cliente', 'conta'].forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; salvarAtual(); }));
+['cliente'].forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; salvarAtual(); }));
 $('perfil').onchange = e => { S.perfil = e.target.value; renderAlocacao(); recalcular(); renderMov(); };
 $('tol').oninput = e => { S.tol = e.target.value; recalcular(); atualizarMovNumeros(); };
 $('saldoConta').oninput = e => { S.saldoConta = e.target.value; recalcular(); atualizarMovNumeros(); };
@@ -340,8 +340,8 @@ function renderSalvas() {
     Object.keys(l).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
 }
 $('btnSalvar').onclick = () => {
-  const nome = (S.cliente || '').trim() || (S.conta || '').trim();
-  if (!nome) { toast('Digite o nome do cliente para salvar'); $('cliente').focus(); return; }
+  const nome = (S.cliente || '').trim();
+  if (!nome) { toast('Dê um apelido à carteira para salvar'); $('cliente').focus(); return; }
   const l = lista(); l[nome] = JSON.parse(JSON.stringify(S));
   if (store.set('rw_carteiras', l)) { renderSalvas(); toast('Carteira salva'); } else toast('Não foi possível salvar neste navegador');
 };
@@ -354,7 +354,7 @@ $('btnNovo').onclick = () => {
   const perfil = S.perfil; S = estadoVazio(); S.perfil = perfil; renderTudo();
 };
 $('btnExcluir').onclick = () => {
-  const nome = (S.cliente || '').trim() || (S.conta || '').trim();
+  const nome = (S.cliente || '').trim();
   const l = lista();
   if (!nome || !l[nome]) { toast('Esta carteira não está salva'); return; }
   if (!confirmar(`Excluir a carteira salva "${nome}"?`)) return;
@@ -364,14 +364,14 @@ $('btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `carteira-${(S.cliente || S.conta || 'cliente').replace(/[^\w\-]+/g, '_')}.json`;
+  a.download = `carteira-${(S.cliente || 'sem-apelido').replace(/[^\w\-]+/g, '_')}.json`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 const ordensValidas = () => ({ vendas: S.vendas.filter(o => v(o.valor)), compras: S.compras.filter(o => v(o.valor)) });
 $('btnCopiar').onclick = () => {
   const R = calcular(), { vendas, compras } = ordensValidas();
-  const L = [`*Carteira ${S.cliente || ''}* — perfil ${PERFIS[S.perfil]}`, `Patrimônio: ${brl(R.total)}`, '', '*Alocação atual × recomendada*'];
+  const L = [`*Sua carteira* — perfil ${PERFIS[S.perfil]}`, `Patrimônio: ${brl(R.total)}`, '', '*Alocação atual × recomendada*'];
   R.linhas.filter(l => l.atual || l.pr).forEach(l => {
     const tag = Math.abs(l.dif) <= R.tol ? '✅' : l.dif > 0 ? '🔺' : '🔻';
     L.push(`${tag} ${l.n}: ${pct(l.pa, 1)} (recom. ${pct(l.pr, 1)})`);
@@ -449,9 +449,7 @@ $('btnEmail').onclick = () => {
   const temOrdens = dadosEmail().temOrdens;
   Email.abrir({
     assunto: temOrdens ? 'Proposta de rebalanceamento da sua carteira' : 'Análise da sua carteira de investimentos',
-    nome: S.cliente || '', para: S.email || '',
     texto: emailTextoCarteira, html: emailHtmlCarteira,
-    aoSalvarCliente: (nome, para) => { if (nome && !S.cliente) { S.cliente = nome; $('cliente').value = nome; } S.email = para; salvarAtual(); },
   });
 };
 

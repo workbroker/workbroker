@@ -1,7 +1,7 @@
 // Tributação · DARF de renda variável (código 6015, pessoa física)
 // O assessor lança as operações (papel, compra/venda, quantidade e preço); o site calcula preço médio,
 // separa day trade e operações comuns, aplica isenção, prejuízos e IR retido, e gera o DARF em PDF.
-// Nome, CPF e telefone não são salvos.
+// O site é público: não pede nome, CPF nem telefone do cliente.
 const $ = id => document.getElementById(id);
 const n = id => { const v = parseNum($(id).value); return Number.isFinite(v) ? v : 0; };
 const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -179,15 +179,8 @@ function apurar(ops) {
   };
 }
 
-// ---------- CPF e formatos ----------
-const soDig = s => String(s || '').replace(/\D/g, '');
-function cpfValido(c) {
-  c = soDig(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
-  const dv = k => { let s = 0; for (let i = 0; i < k; i++) s += +c[i] * (k + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
-  return dv(9) === +c[9] && dv(10) === +c[10];
-}
-const fmtCpf = c => { c = soDig(c); return c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : c; };
-const fmtTel = t => { t = soDig(t); if (t.length === 11) return `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}`; if (t.length === 10) return `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}`; return t; };
+// ---------- Formatos ----------
+// o site é público: não há campos de nome, CPF nem telefone. No PDF, os campos 01 e 03 ficam em branco para o cliente preencher.
 const valorDarf = v => NUM2.format(v); // 1.234,56 (sem R$, como nos campos do DARF)
 const qtdFmt = q => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 }).format(q);
 const preco = v => 'R$ ' + new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(v);
@@ -287,12 +280,10 @@ function calcular() {
     ${R.irrfSobra ? `<p class="note">Sobra de IR retido na fonte: ${brl(R.irrfSobra)} — compensa nos próximos meses do mesmo ano (ou na declaração anual).</p>` : ''}
     ${R.atrasado && R.estimado ? '<p class="note">A Selic de algum mês ainda não foi publicada e foi estimada pela meta atual. Confira o valor no Sicalc antes de pagar.</p>' : ''}`;
 
-  const nome = $('d_nome').value.trim(), cpf = soDig($('d_cpf').value), okCpf = cpfValido(cpf);
-  $('cpfAviso').textContent = cpf && !okCpf ? 'CPF inválido: confira os números.' : '';
   if (R.temDarf) {
     const F = [
-      ['01', 'Nome / telefone', nome ? `${nome}${$('d_tel').value ? ' · ' + fmtTel($('d_tel').value) : ''}` : '— preencha o nome do cliente —'],
-      ['02', 'Período de apuração', br(R.pa)], ['03', 'Número do CPF', okCpf ? fmtCpf(cpf) : '— preencha o CPF —'],
+      ['01', 'Nome / telefone', '— nome do cliente —'],
+      ['02', 'Período de apuração', br(R.pa)], ['03', 'Número do CPF', '— CPF do cliente —'],
       ['04', 'Código da receita', CODIGO], ['05', 'Número de referência', '(deixar em branco)'], ['06', 'Data de vencimento', br(R.venc)],
       ['07', 'Valor do principal', valorDarf(R.principal)], ['08', 'Valor da multa', R.multa ? valorDarf(R.multa) : '—'],
       ['09', 'Valor dos juros', R.juros ? valorDarf(R.juros) : '—'], ['10', 'Valor total', valorDarf(R.total)],
@@ -300,8 +291,7 @@ function calcular() {
     campos.innerHTML = `<div class="darf">${F.map(([k, l, v]) => `<button type="button" class="dc${k === '10' ? ' tot' : ''}" data-v="${esc(v)}"><span class="k">${k}</span><span class="l">${l}</span><span class="v">${esc(v)}</span></button>`).join('')}</div>
       <p class="note">Toque em um campo para copiar. São exatamente os dados que o banco pede em "DARF sem código de barras".</p>`;
     $('btnPdf').disabled = false;
-    $('pdfAviso').textContent = !nome || !okCpf ? 'Preencha nome e CPF do cliente para o PDF sair completo.' : '';
-  } else { campos.innerHTML = '<p class="note">Sem DARF para este mês.</p>'; $('pdfAviso').textContent = ''; }
+  } else { campos.innerHTML = '<p class="note">Sem DARF para este mês.</p>'; }
 
   passos.innerHTML = `<ol class="passos">${proximosPassos(R).map(p => `<li><b>${esc(p[0])}</b>${p[1] ? `<span>${p[1]}</span>` : ''}</li>`).join('')}</ol>`;
 }
@@ -335,8 +325,6 @@ function proximosPassos(R, texto = false) {
 // ---------- PDF ----------
 function gerarPdf() {
   if (!R || !R.temDarf) return;
-  const nome = $('d_nome').value.trim(), cpf = soDig($('d_cpf').value), tel = fmtTel($('d_tel').value);
-  if (!nome || !cpfValido(cpf)) { toast('Preencha nome e CPF válidos do cliente'); $(nome ? 'd_cpf' : 'd_nome').focus(); return; }
   const D = PDFMini.novo(), M = 40, LW = D.W - 2 * M;
   const x0 = M, y0 = 44, H = 250, wL = LW * 0.52, xR = x0 + wL, wR = LW - wL, rowH = 23, rows = 9;
   const novaSe = (y, falta) => { if (y > D.H - falta) { D.novaPagina(); return 50; } return y; };
@@ -351,13 +339,12 @@ function gerarPdf() {
   D.texto(x0 + wL / 2, y0 + 72, 'DARF', 24, true, 'c');
   D.linha(x0, y0 + hCab, xR, y0 + hCab, 1);
   D.texto(x0 + 5, y0 + hCab + 10, '01', 7, true); D.texto(x0 + 18, y0 + hCab + 10, 'NOME / TELEFONE', 6.5);
-  const yy = D.paragrafo(x0 + 8, y0 + hCab + 26, wL - 16, nome.toUpperCase(), 10.5, true, 1.25);
-  if (tel) D.texto(x0 + 8, yy + 4, tel, 10);
+  D.cor(0.55, 0.55, 0.6).texto(x0 + 8, y0 + hCab + 30, '(preencher com o nome do contribuinte)', 7.5).cor(0.12, 0.12, 0.12);
   D.linha(x0, y0 + hCab + hNome, xR, y0 + hCab + hNome, 1);
   D.paragrafo(x0 + 8, y0 + hCab + hNome + 16, wL - 16, 'ATENÇÃO: É vedado o recolhimento de tributos administrados pela Secretaria da Receita Federal do Brasil (RFB) cujo valor total seja inferior a R$ 10,00. Ocorrendo tal situação, adicione esse valor ao tributo de mesmo código de períodos subsequentes, até que o total seja igual ou superior a R$ 10,00.', 7.2, false, 1.32);
   // lado direito: campos 02 a 10
   const F = [
-    ['02', 'PERÍODO DE APURAÇÃO', br(R.pa)], ['03', 'NÚMERO DO CPF OU CNPJ', fmtCpf(cpf)], ['04', 'CÓDIGO DA RECEITA', CODIGO],
+    ['02', 'PERÍODO DE APURAÇÃO', br(R.pa)], ['03', 'NÚMERO DO CPF OU CNPJ', ''], ['04', 'CÓDIGO DA RECEITA', CODIGO],
     ['05', 'NÚMERO DE REFERÊNCIA', ''], ['06', 'DATA DE VENCIMENTO', br(R.venc)], ['07', 'VALOR DO PRINCIPAL', valorDarf(R.principal)],
     ['08', 'VALOR DA MULTA', R.multa ? valorDarf(R.multa) : ''], ['09', 'VALOR DOS JUROS E / OU ENCARGOS DL - 1.025/69', R.juros ? valorDarf(R.juros) : ''],
     ['10', 'VALOR TOTAL', valorDarf(R.total)],
@@ -442,13 +429,13 @@ function gerarPdf() {
   });
   y = novaSe(y + 28, 80);
   D.cor(0.4, 0.39, 0.48).paragrafo(M, y, LW, `Simulação feita em ${br(new Date())} com as operações informadas (preço médio pelas compras e posições lançadas; taxas quando informadas). Código ${CODIGO}: IRPF sobre ganhos líquidos em operações de bolsa. Simulação de apoio, sem responsabilidade do assessor ou da corretora pela apuração, pelos valores ou pelo pagamento; confira com um contador ou no Sicalc da Receita.`, 7.8, false, 1.35);
-  D.baixar(`DARF-${CODIGO}-${R.mes}-${(nome.split(' ')[0] || 'cliente').normalize('NFD').replace(/[^\w]/g, '')}.pdf`);
+  D.baixar(`DARF-${CODIGO}-${R.mes}.pdf`);
 }
 
 // ---------- Mensagem para o cliente ----------
 function mensagem() {
   if (!R) return '';
-  const nome = ($('d_nome').value.trim().split(' ')[0]) || '';
+  const nome = '';
   const L = [`Olá${nome ? ', ' + nome : ''}! Fiz uma simulação do imposto das suas operações em bolsa de ${R.nomeMes}:`, ''];
   if (R.temDarf) {
     L.push(`🧾 DARF estimado: ${brl(R.total)}${R.atrasado ? ' (com multa e juros por atraso)' : ''}`);
@@ -552,8 +539,6 @@ function limpar() { OPS = []; LIMPAR.forEach(k => $(k).value = ''); DIRETO.forEa
   $('addC').addEventListener('click', () => add('C'));
   $('addV').addEventListener('click', () => { const u = OPS[OPS.length - 1]; add('V', u && u.t !== 'V' ? { tk: u.tk, q: u.q, cls: u.auto ? '' : u.cls } : {}); });
   $('addS').addEventListener('click', () => add('S', { d: '' }));
-  $('d_cpf').addEventListener('blur', () => { if (cpfValido($('d_cpf').value)) $('d_cpf').value = fmtCpf($('d_cpf').value); });
-  $('d_tel').addEventListener('blur', () => { $('d_tel').value = fmtTel($('d_tel').value); });
   $('btnPdf').addEventListener('click', gerarPdf);
   $('exemplo').addEventListener('click', exemplo);
   $('limpar').addEventListener('click', limpar);

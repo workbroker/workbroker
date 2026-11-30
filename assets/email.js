@@ -2,6 +2,8 @@
 // O site não envia nada sozinho: ele abre o seu app de e-mail (ou Gmail/Outlook) com a mensagem pronta,
 // ou copia a versão formatada para colar. Assim o e-mail sai da sua conta e fica no seu histórico.
 
+try { localStorage.removeItem('rw_email_ultimo'); } catch {}
+
 const Email = (() => {
   const ASS_PADRAO = 'Italo Nunes\nAssessor de Investimentos';
   let atual = null; // { assunto, texto(nome, ass), html(nome, ass), aoSalvarCliente }
@@ -16,8 +18,6 @@ const Email = (() => {
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="emTitulo">
         <div class="modal-head"><h2 id="emTitulo">✉️ Enviar por e-mail</h2><button class="ghost" data-fechar aria-label="Fechar">✕</button></div>
         <div class="fields">
-          <label class="f">Nome do cliente <input id="emNome" placeholder="Como chamar o cliente"></label>
-          <label class="f">E-mail do cliente <input id="emPara" type="email" inputmode="email" autocomplete="email" placeholder="cliente@email.com"></label>
           <label class="f full">Assunto <input id="emAssunto"></label>
           <label class="f full">Mensagem <small>pode editar antes de enviar</small>
             <textarea id="emTexto" rows="12"></textarea></label>
@@ -40,7 +40,6 @@ const Email = (() => {
     const $ = id => document.getElementById(id);
     $('emAss').value = store.get('rw_assinatura', ASS_PADRAO);
     $('emAss').addEventListener('input', () => { store.set('rw_assinatura', $('emAss').value); regerarTexto(); });
-    $('emNome').addEventListener('input', regerarTexto);
     $('emTexto').addEventListener('input', () => { $('emTexto').dataset.editado = '1'; });
     $('emApp').onclick = () => abrir('app');
     $('emGmail').onclick = () => abrir('gmail');
@@ -54,17 +53,14 @@ const Email = (() => {
     if (t.dataset.editado || !atual) return;
     t.value = atual.texto(nome(), assinatura());
   }
-  const nome = () => document.getElementById('emNome').value.trim();
+  // o site é público: não há campo de nome nem de e-mail do cliente (o destinatário é escolhido no app de e-mail)
+  const nome = () => '';
   const assinatura = () => document.getElementById('emAss').value.trim();
 
-  function lembrar() {
-    const n = nome(), para = document.getElementById('emPara').value.trim();
-    if (atual?.aoSalvarCliente) atual.aoSalvarCliente(n, para);
-    store.set('rw_email_ultimo', { nome: n, para });
-  }
+  function lembrar() {}
 
   function abrir(onde) {
-    const para = document.getElementById('emPara').value.trim();
+    const para = '';
     const assunto = document.getElementById('emAssunto').value;
     const corpo = document.getElementById('emTexto').value;
     lembrar();
@@ -131,10 +127,7 @@ const Email = (() => {
   function abrirModal(opts) {
     montarModal();
     atual = opts;
-    const ult = store.get('rw_email_ultimo', {});
     const $ = id => document.getElementById(id);
-    $('emNome').value = opts.nome ?? ult.nome ?? '';
-    $('emPara').value = opts.para ?? (opts.nome === undefined ? ult.para || '' : '');
     $('emAssunto').value = opts.assunto;
     delete $('emTexto').dataset.editado;
     $('emTexto').value = opts.texto(nome(), assinatura());
@@ -147,7 +140,7 @@ const Email = (() => {
     $('emDica').innerHTML = opts.preferirCopiar ? '<b>Para enviar com gráficos e tabelas:</b> toque em "Copiar e-mail com gráficos e tabelas", abra o Gmail ou o Outlook, preencha o destinatário e o assunto e cole no corpo da mensagem (Ctrl+V). Os botões de abrir o e-mail levam só o texto.' : '';
     $('emailModal').hidden = false;
     document.body.style.overflow = 'hidden';
-    setTimeout(() => ($('emPara').value ? $('emAssunto') : $('emPara')).focus(), 50);
+    setTimeout(() => $('emTexto').focus(), 50);
   }
 
   // ---------- Ajudantes para montar o HTML do e-mail (estilos inline para funcionar em qualquer cliente) ----------

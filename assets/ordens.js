@@ -6,7 +6,7 @@ const Ordens = (() => {
   const qtdNum = o => parseInt(String(o.qtd).replace(/\D/g, ''), 10) || 0;
   const precoTxt = o => o.tipoPreco === 'mercado' || !(parseNum(o.preco) > 0) ? 'A mercado' : NUM2.format(parseNum(o.preco));
 
-  // cfg: { el, chave, cliente: () => ({nome, codigo, email}), salvarCliente(nome, email), aoMudar() }
+  // cfg: { el, chave, cliente: () => ({ codigo }), aoMudar() } — sem nome nem e-mail do cliente (site público)
   function criar(cfg) {
     let lista = store.get(cfg.chave, null) || [];
     const salvar = () => { store.set(cfg.chave, lista); cfg.aoMudar && cfg.aoMudar(); };
@@ -59,7 +59,6 @@ const Ordens = (() => {
       const h = Email.h;
       Email.abrir({
         assunto: `De acordo: ordens de renda variável · conta ${c.codigo}`,
-        nome: c.nome || '', para: c.email || '',
         texto: (nome, ass) => [
           Email.saudacaoTexto(nome), '',
           'Conforme conversamos, seguem as operações de renda variável propostas para a sua conta:', '',
@@ -77,7 +76,6 @@ const Ordens = (() => {
           h.destaque('Para que eu possa encaminhar as ordens à mesa de operações, peço, por gentileza, que responda a este e-mail com o seu DE ACORDO.', 'neutro') +
           h.p('Abraço,') + h.assinatura(ass) +
           h.rodape('Ordens "a mercado" são executadas pelo preço disponível no momento da execução. Ordens com preço limitado só são executadas se o preço for atingido. Rentabilidade passada não é garantia de rentabilidade futura.')),
-        aoSalvarCliente: (nome, para) => cfg.salvarCliente && cfg.salvarCliente(nome, para),
       });
     }
     function tsv() {
