@@ -56,6 +56,48 @@ def resumo_da_materia(link):
     return None
 
 
+CATS = {"mercados": "Mercados", "economia": "Economia", "politica": "Política", "mundo": "Mundo", "business": "Business",
+        "onde-investir": "Onde investir", "minhas-financas": "Minhas finanças"}
+
+
+def categoria_do_link(link):
+    m = re.match(r"https?://[^/]+/([^/]+)/", link or "")
+    return CATS.get(m.group(1)) if m else None
+
+
+def limpar(t):
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or ""))).strip()
+
+
+def arquivo_wordpress(desde):
+    """Manchetes dos últimos dias pela API pública do WordPress do InfoMoney (título, data e resumo da matéria).
+    Se a API não responder, o arquivo segue só com o que vem de noticias.json."""
+    out = []
+    for pg in range(1, 9):
+        url = ("https://www.infomoney.com.br/wp-json/wp/v2/posts?per_page=100&page=%d&after=%s&_fields=link,title,date_gmt,excerpt"
+               % (pg, urllib.parse.quote(desde[:19])))
+        try:
+            lote = json.loads(get(url))
+        except Exception as e:
+            if pg == 1:
+                log("wp-json indisponível:", e)
+            break
+        if not isinstance(lote, list) or not lote:
+            break
+        for p in lote:
+            cat = categoria_do_link(p.get("link"))
+            if not cat:
+                continue
+            res = limpar((p.get("excerpt") or {}).get("rendered"))
+            out.append({"titulo": limpar((p.get("title") or {}).get("rendered")), "link": p["link"],
+                        "data": (p.get("date_gmt") or "")[:19] + "+00:00", "categoria": cat,
+                        "resumo": res[:400] or None})
+        if len(lote) < 100:
+            break
+    log("wp-json:", len(out))
+    return out
+
+
 def main():
     try:
         with open(SAIDA, encoding="utf-8") as f:
@@ -90,6 +132,12 @@ def main():
                 arquivo[n["link"]] = {**n, "resumo": atual.get("resumo"), "tentou": atual.get("tentou", 0)}
     except Exception as e:
         log("noticias.json", e)
+    for n in arquivo_wordpress(limite):
+        atual = arquivo.get(n["link"], {})
+        if n["titulo"]:
+            arquivo[n["link"]] = {**atual, **n, "resumo": n.get("resumo") or atual.get("resumo"), "tentou": atual.get("tentou", 0)}
+    for n in arquivo.values():
+        n["categoria"] = categoria_do_link(n.get("link")) or n.get("categoria")
     faltam = [n for n in arquivo.values() if not n.get("resumo") and n.get("tentou", 0) < 2 and n.get("categoria") != "Live"]
     faltam.sort(key=lambda n: n.get("data") or "", reverse=True)
     faltam = faltam[:NOVOS_POR_RODADA]
