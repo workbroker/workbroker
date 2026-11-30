@@ -1,10 +1,10 @@
 // Panorama semanal: PDF de resumo da semana para o assessor mandar aos clientes.
 // Números: semanal.json (cotações diárias e notícias da semana) e bcb.json (Focus e Selic), gerados pelo GitHub Actions.
-// Nada é enviado a servidor: nome, foto, escolhas e projeções ficam só no localStorage deste navegador.
+// Nada é enviado a servidor: nome, foto, escolhas e modelos de texto ficam só no localStorage deste navegador.
 (() => {
 'use strict';
 const q = s => document.querySelector(s);
-const LS_A = 'rw_pan_assessor', LS_P = 'rw_pan_proj', LS_S = 'rw_pan_semana';
+const LS_A = 'rw_pan_assessor', LS_S = 'rw_pan_semana';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const MES3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const ICONE_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 19.7l1.2-4A8 8 0 1 1 20 11.5z"/></svg>';
@@ -63,12 +63,7 @@ const SLOTS = [
 ];
 const CATS = ['Todas', 'Economia', 'Política', 'Mercados', 'Mundo', 'Business'];
 
-function projPadrao() {
-  const hoje = new Date(), a = hoje.getMonth() >= 9 ? hoje.getFullYear() + 1 : hoje.getFullYear();
-  return { titulo: 'Projeções do research', fonte: '', itens: [`IPCA ${a}`, `Selic no fim de ${a}`, `PIB ${a}`, `Dólar no fim de ${a}`, `Ibovespa no fim de ${a}`].map(nome => ({ nome, valor: '', nota: '' })) };
-}
-let proj = store.get(LS_P, null) || projPadrao();
-while (proj.itens.length < 5) proj.itens.push({ nome: '', valor: '', nota: '' });
+try { localStorage.removeItem('rw_pan_proj'); } catch (_) {}   // quadro de projeções retirado a pedido do usuário
 
 /* ---------- semanas ---------- */
 function opcoesSemana() {
@@ -168,6 +163,7 @@ function escolhaPadrao() {
 function salvarEscolha() { store.set(LS_S, escolha); }
 
 /* ---------- edição (conteúdo do PDF) ---------- */
+let linhasMercado = new Set();   // frases de números do resumo: a imagem não repete (já mostra os números)
 function resumoAuto(M, ed0) {
   const L = [], verbo = x => x >= 0 ? 'subiu' : 'caiu';
   const ib = M.ibov, dl = M.dolar;
@@ -194,6 +190,7 @@ function resumoAuto(M, ed0) {
     }
     L.push(t + '.');
   }
+  linhasMercado = new Set(L);
   [ed0.destaque, ed0.slots.politica, ed0.slots.economia, ed0.slots.mundo1].forEach(l => {
     const n = porLink(l); if (n) L.push(n.titulo.replace(/\s+$/, '') + (/[.!?]$/.test(n.titulo) ? '' : '.'));
   });
@@ -259,7 +256,6 @@ function montarEdicao() {
   const dest = porLink(escolha.destaque);
   const num = numeroAuto(M);
   const resumoTxt = escolha.resumo != null ? escolha.resumo : resumoAuto(M, escolha);
-  const projItens = proj.itens.filter(i => String(i.valor || '').trim());
   return {
     numero: semanaISO(new Date(ini + 'T12:00')), ano: ini.slice(0, 4),
     periodo: periodoLongo(ini, fim), periodoCurto: periodoCurto(ini, fim),
@@ -273,10 +269,9 @@ function montarEdicao() {
       referencia: `Fechamento de ${ddmmaa(fimDados)}. “Semana”: variação sobre o último pregão da semana anterior; “dia”: sobre o pregão anterior.`,
       referenciaCurta: `Dados de ${ddmm(fimDados)}`,
       linhas, graficos, focus,
-      projecoes: projItens.length ? { titulo: (proj.titulo || '').trim() || 'Projeções do research', itens: projItens, fonte: (proj.fonte || '').trim() } : null,
     },
     brasil, bolsa, mundo, empresas,
-    fontes: 'Banco Central do Brasil (Boletim Focus e Selic), Yahoo Finance (cotações) e InfoMoney (notícias e resumos publicados pelo veículo)' + ((proj.fonte || '').trim() && projItens.length ? `; projeções: ${proj.fonte.trim()}` : '') + '.',
+    fontes: 'Banco Central do Brasil (Boletim Focus e Selic), Yahoo Finance (cotações) e InfoMoney (notícias e resumos publicados pelo veículo)' + '.',
   };
 }
 
@@ -333,7 +328,7 @@ function grafico(g) {
   const f = (v, c = g.casas || 0) => (g.prefixo || '') + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) + (g.sufixo || '');
   const bruto = (dmax - dmin) / 3 || pad, mag = Math.pow(10, Math.floor(Math.log10(bruto)));
   const passo = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= bruto) || mag * 10;
-  const casasT = passo >= 1 ? Math.min(g.casas || 0, passo % 1 ? 1 : 0) : Math.min(2, Math.max(1, -Math.floor(Math.log10(passo))));
+  const casasT = passo >= 1 ? 0 : Math.min(2, (String(+passo.toFixed(4)).split('.')[1] || '').length);
   const ticks = []; for (let t = Math.ceil(mn / passo) * passo; t <= mx + 1e-9; t += passo) ticks.push(t);
   const grade = ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#E6E9F0" stroke-width="1"/>
     <text x="${pl - 5}" y="${(y(t) + 3.3).toFixed(1)}" text-anchor="end" font-size="8.6" fill="#7A8297">${f(t, casasT)}</text>`).join('');
@@ -365,10 +360,6 @@ function blocosMercados(m) {
       <table class="tab"><thead><tr><th>Ativo</th><th>Fechamento</th><th>Dia</th><th>Semana</th></tr></thead><tbody>${linhas || '<tr><td colspan="4">Cotações indisponíveis no momento.</td></tr>'}</tbody></table></div>
     ${focus}</div>`), titulo: 'Mercados' });
   L.push({ el: elem(`<div class="graf-grid">${m.graficos.map(grafico).join('')}</div>`), titulo: 'Gráficos' });
-  const pj = m.projecoes;
-  if (pj) L.push({ el: elem(`<div class="proj">${ed('h3', 'bloco-tit', pj.titulo)}
-    <div class="proj-grid" style="grid-template-columns:repeat(${Math.min(5, pj.itens.length)},1fr)">${pj.itens.slice(0, 5).map(i => `<div class="proj-it">${ed('span', '', i.nome)}${ed('b', 'num', i.valor)}${i.nota ? ed('small', '', i.nota) : ''}</div>`).join('')}</div>
-    ${pj.fonte ? ed('p', 'proj-fonte', 'Fonte: ' + pj.fonte.replace(/^fonte:\s*/i, '') + '. Projeções sujeitas a revisão.') : ''}</div>`), titulo: 'Projeções' });
   return L;
 }
 const fonteArt = a => `<p class="art-fonte">InfoMoney · ${ddmmaa((a.data || '').slice(0, 10))} · <a href="${esc(a.link)}" target="_blank" rel="noopener" style="color:inherit">leia a matéria completa</a></p>`;
@@ -493,7 +484,7 @@ function aplicarAssessor() {
   todos('disclaimer').forEach(el => el.textContent =
     `${nome} é ${fem ? 'assessora' : 'assessor'} de investimentos${escr}. ` +
     'Este material tem caráter exclusivamente informativo, foi elaborado com base em fontes públicas consideradas confiáveis e não constitui recomendação, oferta ou solicitação de compra ou venda de qualquer ativo. ' +
-    'Notícias resumidas a partir das matérias dos veículos citados, com link para a íntegra. Projeções e opiniões de terceiros refletem a visão de suas fontes na data de publicação. ' +
+    'Notícias resumidas a partir das matérias dos veículos citados, com link para a íntegra. O Boletim Focus reflete a mediana das projeções do mercado coletadas pelo Banco Central. ' +
     'Rentabilidade passada não é garantia de rentabilidade futura. Todo investimento envolve riscos: avalie a adequação ao seu perfil antes de investir.');
   q('#prevAssessor').textContent = a.nome.trim() ? `${a.nome.trim()}${fotoValida(a.foto) ? ' · com foto' : ' · sem foto'}` : 'Foto, nome e escritório';
   if (edicao) document.title = `Panorama Semanal - ${edicao.periodoCurto} - ${nome}`;
@@ -522,13 +513,15 @@ function preencherAssessor() {
   q('#fNome').value = assessor.nome; q('#fTrat').value = assessor.tratamento; q('#fEscr').value = assessor.escritorio;
   q('#fWa').value = assessor.whatsapp; q('#fCom').value = assessor.comentario;
 }
-const rotuloData = n => { const d = new Date(n.data); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${n.categoria}`; };
+const p2 = v => String(v).padStart(2, '0');
+const rotuloData = n => { const d = new Date(n.data); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)} ${p2(d.getHours())}h${p2(d.getMinutes())} · ${n.categoria}`; };
+// listas de escolha: da mais recente para a mais antiga
+const porData = L => L.slice().sort((a, b) => new Date(b.data) - new Date(a.data));
 function listaDestaque() {
   const b = semAc(q('#fBusca').value.trim());
   let L = noticias.filter(n => (catFiltro === 'Todas' || n.categoria === catFiltro) && (!b || semAc(n.titulo + ' ' + (n.resumo || '')).includes(b)));
   const atual = porLink(escolha.destaque);
-  L = L.slice(0, 80);
-  if (atual && !L.includes(atual)) L.unshift(atual);
+  L = porData(L);
   q('#listaDestaque').innerHTML = L.length ? L.map(n => `<label><input type="radio" name="destaque" value="${esc(n.link)}" ${n.link === escolha.destaque ? 'checked' : ''}>
     <span>${esc(n.titulo)}<small>${rotuloData(n)}${n.resumo ? '' : ' · sem resumo'}</small></span></label>`).join('')
     : '<div class="vazio">Nenhuma notícia com esse filtro.</div>';
@@ -536,19 +529,13 @@ function listaDestaque() {
 }
 function slotsPainel() {
   q('#slots').innerHTML = SLOTS.map(s => {
-    const C = candidatos(s).slice(0, 60), atual = porLink(escolha.slots[s.k]);
-    if (atual && !C.includes(atual)) C.unshift(atual);
+    const atual = porLink(escolha.slots[s.k]);
+    let C = porData(candidatos(s)).slice(0, 150);
+    if (atual && !C.includes(atual)) C = porData(C.concat(atual));
     return `<div class="slot"><div class="slot-t">${esc(s.t)}</div>
-      <select data-slot="${s.k}" aria-label="${esc(s.t)}"><option value="">— não usar —</option>${C.map(n => `<option value="${esc(n.link)}" ${n.link === escolha.slots[s.k] ? 'selected' : ''}>${esc(rotuloData(n).slice(0, 5))} · ${esc(n.titulo.slice(0, 110))}</option>`).join('')}</select>
+      <select data-slot="${s.k}" aria-label="${esc(s.t)}"><option value="">— não usar —</option>${C.map(n => `<option value="${esc(n.link)}" ${n.link === escolha.slots[s.k] ? 'selected' : ''}>${esc(rotuloData(n).slice(0, 12))} · ${esc(n.titulo.slice(0, 110))}</option>`).join('')}</select>
       ${s.emp ? '' : `<input data-com="${s.k}" maxlength="300" placeholder="Para o investidor (opcional): seu comentário" value="${esc(escolha.coment[s.k] || '')}">`}</div>`;
   }).join('');
-}
-function projPainel() {
-  q('#projs').innerHTML = proj.itens.map((i, n) => `<div class="proj-lin">
-    <input data-p="${n}" data-c="nome" maxlength="34" placeholder="Indicador" value="${esc(i.nome)}" aria-label="Indicador ${n + 1}">
-    <input data-p="${n}" data-c="valor" maxlength="14" placeholder="Valor" value="${esc(i.valor)}" aria-label="Valor ${n + 1}">
-    <input data-p="${n}" data-c="nota" maxlength="60" placeholder="Observação (opcional)" value="${esc(i.nota)}" aria-label="Observação ${n + 1}"></div>`).join('');
-  q('#fProjTit').value = proj.titulo || ''; q('#fProjFonte').value = proj.fonte || '';
 }
 function resumoPainel() {
   const M = mercados();
@@ -561,7 +548,7 @@ function notaNoticias() {
   const comResumo = noticias.filter(n => n.resumo).length;
   q('#notaNoticias').textContent = semana.semNoticias
     ? 'O arquivo de notícias ainda não tem essa semana (ele começou a ser montado agora e guarda 9 dias). Por enquanto aparecem as notícias mais recentes.'
-    : `${noticias.length} notícias da semana no InfoMoney, ${comResumo} com resumo. As primeiras são as dos assuntos mais repetidos na semana.`;
+    : `${noticias.length} notícias da semana no InfoMoney, ${comResumo} com resumo. Da mais recente para a mais antiga; as sugestões automáticas são as dos assuntos mais repetidos na semana.`;
 }
 function escolherSemana(i) {
   const op = opcoesSemana().lista[i];
@@ -574,7 +561,7 @@ function escolherSemana(i) {
   montar();
 }
 function montarPainel() {
-  preencherAssessor(); projPainel();
+  preencherAssessor();
   const { lista, padrao } = opcoesSemana();
   const salvo = store.get(LS_S, null);
   const iSalvo = salvo ? lista.findIndex(s => s.ini === salvo.chave) : -1;
@@ -626,12 +613,6 @@ q('#fResumo').addEventListener('input', e => { escolha.resumo = e.target.value; 
 q('#btnResumo').addEventListener('click', () => { escolha.resumo = null; salvarEscolha(); resumoPainel(); remontar(50); });
 q('#fNumV').addEventListener('input', e => { escolha.numV = e.target.value || null; salvarEscolha(); remontar(400); });
 q('#fNumT').addEventListener('input', e => { escolha.numT = e.target.value || null; salvarEscolha(); remontar(400); });
-q('#projs').addEventListener('input', e => {
-  const n = e.target.dataset.p; if (n == null) return;
-  proj.itens[+n][e.target.dataset.c] = e.target.value; store.set(LS_P, proj); remontar(400);
-});
-q('#fProjTit').addEventListener('input', e => { proj.titulo = e.target.value; store.set(LS_P, proj); remontar(400); });
-q('#fProjFonte').addEventListener('input', e => { proj.fonte = e.target.value; store.set(LS_P, proj); remontar(400); });
 q('#btnPdf').addEventListener('click', async () => {
   if (!assessor.nome.trim()) { toast('Preencha o seu nome no passo 1'); q('#fNome').focus(); return; }
   clearTimeout(tMontar); clearTimeout(tRepag);
@@ -648,17 +629,24 @@ const LS_T = 'rw_pan_textos';
 const MODELOS = {
   wa: `Olá! 👋 Saiu o *Panorama Semanal* com o resumo da semana de {periodo} 📊
 
+*Destaque da semana:* {destaque}
+
 *Como fecharam os mercados*
 • Ibovespa: {ibovespa}
 • Dólar: {dolar}
 • S&P 500: {sp500}
+• Nasdaq: {nasdaq}
 • Selic: {selic}
 
-*Destaque da semana:* {destaque}
+*Boletim Focus* (mediana das projeções do mercado)
+{focus}
+
+*A semana em resumo*
+{resumo}
 
 *Número da semana:* {numero}
 
-No material completo estão o Boletim Focus, os gráficos, as projeções e as principais notícias do Brasil, da bolsa, do mundo e das empresas. Qualquer dúvida, fico à disposição!
+No material completo estão também os gráficos do Ibovespa, do dólar e da Selic e as principais notícias do Brasil, da bolsa, do mundo e das empresas. Qualquer dúvida, fico à disposição!
 
 {nome}
 _Material informativo; não é recomendação de investimento._`,
@@ -676,12 +664,15 @@ Como fecharam os mercados:
 • Nasdaq: {nasdaq}
 • Selic: {selic}
 
+Boletim Focus (mediana das projeções do mercado):
+{focus}
+
 A semana em resumo:
 {resumo}
 
 Número da semana: {numero}
 
-No PDF você encontra também o Boletim Focus, os gráficos do Ibovespa, do dólar e da Selic, as projeções e as principais notícias do Brasil, da bolsa, do mundo e das empresas.
+No PDF você encontra também os gráficos do Ibovespa, do dólar e da Selic e as principais notícias do Brasil, da bolsa, do mundo e das empresas.
 
 Fico à disposição para conversarmos.
 
@@ -703,13 +694,24 @@ function campos() {
     selic: sel ? `${sel.valor} ao ano (${sel.variacao.toLowerCase()})` : '—',
     numero: e.numeroSemana.valor ? `${e.numeroSemana.valor} — ${e.numeroSemana.texto}` : '',
     resumo: e.resumo.map(t => '• ' + t).join('\n'),
+    focus: focoTexto(e.mercados.focus),
+    noticias: [['Política', e.brasil.find(a => a.tag === 'Política')], ['Economia', e.brasil.find(a => a.tag === 'Economia')], ['Bolsa', e.bolsa[0]], ['Mundo', e.mundo[0]], ['Mundo', e.mundo[1]]]
+      .filter(([, a]) => a).map(([t, a]) => `• ${t}: ${a.titulo}`).concat(e.empresas.map(n => `• ${n.nome}: ${n.destaque}`)).join('\n'),
     nome: assessor.nome.trim(), assinatura: ass,
   };
+}
+function focoTexto(fc) {
+  if (!fc) return '—';
+  const un = { 'IPCA (%)': ['IPCA', '', '%'], 'PIB (%)': ['PIB', '', '%'], 'Câmbio (R$)': ['Câmbio', 'R$ ', ''], 'Selic (%)': ['Selic', '', '%'] };
+  return fc.linhas.map(r => {
+    const [nm, pre, suf] = un[r.indicador] || [r.indicador, '', ''];
+    return `• ${nm}: ` + r.a.map(([, at], i) => `${pre}${at}${suf} em ${fc.anos[i]}`).join(' e ');
+  }).join('\n');
 }
 function preencher(modelo) {
   const c = campos();
   return String(modelo || '').replace(/\{(\w+)\}/g, (m, k) => k in c ? c[k] : m)
-    .replace(/^.*\*Número da semana:\*\s*$\n?/m, '').replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/^.*Número da semana:\**\s*$\n?/m, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 function atualizarTextos() {
   if (!edicao) return;
@@ -775,17 +777,53 @@ async function carregarFoto() {
   const im = new Image(); im.src = assessor.foto;
   try { await im.decode(); fotoImg = im; fotoSrc = assessor.foto; } catch (_) { fotoImg = null; }
 }
+function graficoCanvas(ctx, g, x, y, w, h, txt) {
+  txt(g.titulo, x, y + 30, `600 30px ${SERIF}`, COR.azul);
+  ctx.font = `400 16px ${SANS}`;
+  txt(cortar(ctx, quebrar(ctx, g.subtitulo || '', w), 1, w)[0] || '', x, y + 54, `400 16px ${SANS}`, COR.suave);
+  const ps = g.pontos || [], top = y + 78, bot = y + h - 30;
+  if (ps.length < 2) { txt('Sem dados no momento', x, top + 40, `400 18px ${SANS}`, COR.fraco); return; }
+  const vs = ps.map(p => +p.v), dmin = Math.min(...vs), dmax = Math.max(...vs);
+  const pad = (dmax - dmin) * 0.15 || Math.abs(dmax) * 0.02 || 1, mn = dmin - pad, mx = dmax + pad;
+  const f = (v, c) => (g.prefixo || '') + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) + (g.sufixo || '');
+  const bruto = (dmax - dmin) / 3 || pad, mag = Math.pow(10, Math.floor(Math.log10(bruto)));
+  const passo = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= bruto) || mag * 10;
+  const casasT = passo >= 1 ? 0 : Math.min(2, (String(+passo.toFixed(4)).split('.')[1] || '').length);
+  const ticks = []; for (let t = Math.ceil(mn / passo) * passo; t <= mx + 1e-9; t += passo) ticks.push(t);
+  ctx.font = `400 15px ${SANS}`;
+  const pl = Math.max(...ticks.map(t => ctx.measureText(f(t, casasT)).width)) + 10;
+  const X = k => x + pl + k * (w - pl - 4) / (ps.length - 1), Y = v => top + (mx - v) * (bot - top) / (mx - mn);
+  ticks.forEach(t => {
+    ctx.fillStyle = '#E6E9F0'; ctx.fillRect(x + pl, Math.round(Y(t)), w - pl, 1);
+    txt(f(t, casasT), x + pl - 8, Y(t) + 5, `400 15px ${SANS}`, COR.fraco, 'right');
+  });
+  [0, Math.round((ps.length - 1) / 2), ps.length - 1].forEach((k, n) =>
+    txt(ps[k].r, X(k), bot + 24, `400 15px ${SANS}`, COR.fraco, n === 0 ? 'left' : n === 2 ? 'right' : 'center'));
+  ctx.beginPath(); ctx.strokeStyle = COR.azul; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ps.forEach((p, k) => {
+    if (!k) ctx.moveTo(X(0), Y(vs[0]));
+    else if (g.degrau) { ctx.lineTo(X(k), Y(vs[k - 1])); ctx.lineTo(X(k), Y(vs[k])); }
+    else ctx.lineTo(X(k), Y(vs[k]));
+  });
+  ctx.stroke();
+  const u = ps.length - 1, ux = X(u), uy = Y(vs[u]);
+  ctx.beginPath(); ctx.arc(ux, uy, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ux, uy, 6, 0, Math.PI * 2); ctx.fillStyle = COR.laranja; ctx.fill();
+  const rot = f(vs[u], g.casas || 0), ly = uy - top > 34 ? uy - 16 : uy + 32;
+  ctx.font = `700 20px ${SANS}`; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.textAlign = 'right'; ctx.lineJoin = 'round';
+  ctx.strokeText(rot, ux - 6, ly); txt(rot, ux - 6, ly, `700 20px ${SANS}`, COR.azul, 'right');
+}
 function desenhar(ctx, W, e, limiteH) {
   const P = 64, fem = assessor.tratamento === 'assessora', nome = nomeExibido();
   const txt = (t, x, y, font, cor, al = 'left') => { ctx.font = font; ctx.fillStyle = cor; ctx.textAlign = al; ctx.fillText(t, x, y); };
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 4000);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 5000);
   ctx.fillStyle = COR.azul; ctx.fillRect(0, 0, W, 14);
   ctx.fillStyle = COR.laranja; ctx.fillRect(P, 14, 110, 6);
   // topo: marca e edição
   ctx.fillStyle = COR.laranja; ctx.fillRect(P, 62, 20, 20);
-  ctx.font = `700 36px ${SERIF}`; const nm = cortar(ctx, [nome], 1, 560)[0] === nome ? nome : cortar(ctx, quebrar(ctx, nome, 560), 1, 560)[0];
-  txt(nm, P + 34, 83, `700 36px ${SERIF}`, COR.azul);
+  ctx.font = `700 36px ${SERIF}`;
+  txt(cortar(ctx, quebrar(ctx, nome, 560), 1, 560)[0], P + 34, 83, `700 36px ${SERIF}`, COR.azul);
   txt(`Semana nº ${e.numero} · ${e.ano}`, W - P, 72, `700 26px ${SANS}`, COR.azul, 'right');
   txt(e.periodo, W - P, 106, `400 23px ${SANS}`, COR.suave, 'right');
   // título e assessor
@@ -822,21 +860,66 @@ function desenhar(ctx, W, e, limiteH) {
   y += 3 + Math.ceil(ds.length / 3) * rh;
   ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
   if (e.destaquesNota) { ctx.font = `400 17px ${SANS}`; txt(cortar(ctx, quebrar(ctx, e.destaquesNota, W - 2 * P), 1, W - 2 * P)[0], P, y + 30, `400 17px ${SANS}`, COR.fraco); }
-  y += 84;
+  y += 92;
+  // gráficos
+  const secao = (t, yy) => { ctx.fillStyle = COR.laranja; ctx.fillRect(P, yy - 22, 14, 14); txt(t, P + 26, yy - 6, `600 40px ${SERIF}`, COR.azul); ctx.fillStyle = COR.azul; ctx.fillRect(P, yy + 8, W - 2 * P, 3); };
+  secao('Gráficos da semana', y); y += 36;
+  const gw = (W - 2 * P - 2 * 30) / 3, gh = 300;
+  e.mercados.graficos.slice(0, 3).forEach((g, k) => graficoCanvas(ctx, g, P + k * (gw + 30), y, gw, gh, txt));
+  y += gh + 40;
+  // Boletim Focus em destaque (painel azul)
+  const fc = e.mercados.focus;
+  if (fc) {
+    const fh = 118 + fc.linhas.length * 52 + 50;
+    ctx.fillStyle = COR.azul; ctx.fillRect(P, y, W - 2 * P, fh);
+    ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, W - 2 * P, 6);
+    txt('Boletim Focus', P + 36, y + 62, `600 44px ${SERIF}`, '#fff');
+    txt(`Mediana das projeções do mercado · coleta até ${fc.data}`, W - P - 36, y + 60, `400 18px ${SANS}`, 'rgba(255,255,255,.72)', 'right');
+    const c4 = W - P - 36, c3 = c4 - 135, c2 = c3 - 165, c1 = c2 - 135;
+    const cols = fc.anos.length > 1 ? [c1, c2, c3, c4] : [c3, c4];
+    const hy = y + 112;
+    fc.anos.forEach((a, i) => { txt(`${a} ant.`, cols[2 * i], hy, `700 18px ${SANS}`, 'rgba(255,255,255,.6)', 'right'); txt(a, cols[2 * i + 1], hy, `700 20px ${SANS}`, '#FFB089', 'right'); });
+    fc.linhas.forEach((r, k) => {
+      const yy = hy + 50 + k * 52;
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(P + 36, yy - 37, W - 2 * P - 72, 1);
+      txt(r.indicador, P + 36, yy, `700 27px ${SANS}`, '#fff');
+      r.a.forEach(([an, at], i) => {
+        txt(an, cols[2 * i], yy, `400 24px ${SANS}`, 'rgba(255,255,255,.62)', 'right');
+        txt(at, cols[2 * i + 1], yy, `700 29px ${SANS}`, '#fff', 'right');
+      });
+    });
+    txt('“ant.” = projeção da semana anterior', P + 36, y + fh - 20, `400 16px ${SANS}`, 'rgba(255,255,255,.6)');
+    y += fh + 30;
+  }
+  // número da semana
+  if (e.numeroSemana.valor) {
+    const nh = 150;
+    ctx.fillStyle = COR.painel; ctx.fillRect(P, y, W - 2 * P, nh); ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, 6, nh);
+    txt('Número da semana', P + 32, y + 44, `700 21px ${SANS}`, COR.lt);
+    ctx.font = `600 76px ${SERIF}`; const vw = ctx.measureText(e.numeroSemana.valor).width;
+    txt(e.numeroSemana.valor, P + 32, y + 122, `600 76px ${SERIF}`, COR.lt);
+    const tx = P + 32 + Math.max(vw, 200) + 34, tw = W - P - 30 - tx;
+    ctx.font = `400 24px ${SANS}`;
+    const L = cortar(ctx, quebrar(ctx, e.numeroSemana.texto, tw), 3, tw);
+    let yy = y + nh / 2 - (L.length * 32) / 2 + 24;
+    L.forEach(l => { txt(l, tx, yy, `400 24px ${SANS}`, COR.tinta); yy += 32; });
+    y += nh + 50;
+  }
   // destaque
   txt('Destaque da semana', P, y, `700 23px ${SANS}`, COR.lt); y += 14;
-  ctx.font = `600 50px ${SERIF}`;
-  cortar(ctx, quebrar(ctx, e.manchete, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 56; txt(l, P, y, `600 50px ${SERIF}`, COR.azul); });
+  ctx.font = `600 48px ${SERIF}`;
+  cortar(ctx, quebrar(ctx, e.manchete, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 54; txt(l, P, y, `600 48px ${SERIF}`, COR.azul); });
   if (e.linhaFina) {
-    ctx.font = `400 24px ${SANS}`; y += 12;
-    cortar(ctx, quebrar(ctx, e.linhaFina, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 34; txt(l, P, y, `400 24px ${SANS}`, COR.suave); });
+    ctx.font = `400 23px ${SANS}`; y += 8;
+    cortar(ctx, quebrar(ctx, e.linhaFina, W - 2 * P), 2, W - 2 * P).forEach(l => { y += 32; txt(l, P, y, `400 23px ${SANS}`, COR.suave); });
   }
-  y += 36; ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
-  // resumo
+  y += 34; ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
+  // resumo (corta tópicos se a imagem passar do limite)
+  const rodapeH = 90 + (assessor.comentario.trim() ? 190 : 0);
   y += 54; txt('A semana em resumo', P, y, `600 36px ${SERIF}`, COR.azul); y += 10;
-  const rodapeH = 290 + (assessor.comentario.trim() ? 150 : 0) + 90;
   ctx.font = `400 25px ${SANS}`;
-  for (const t of e.resumo) {
+  const resumoImg = e.resumo.filter(t => !linhasMercado.has(t));
+  for (const t of (resumoImg.length ? resumoImg : e.resumo)) {
     const L = quebrar(ctx, t, W - 2 * P - 30);
     if (limiteH && y + 18 + L.length * 36 + rodapeH > limiteH) break;
     y += 18;
@@ -851,31 +934,7 @@ function desenhar(ctx, W, e, limiteH) {
     let yy = y + 14; L.forEach(l => { yy += 34; txt(l, P + 26, yy, `italic 400 25px ${SERIF}`, COR.tinta); });
     txt(nome, P + 26, yy + 34, `700 19px ${SANS}`, COR.azul); y += h;
   }
-  // número da semana + Focus
-  y += 34; const by = y, bh = 262;
-  ctx.fillStyle = COR.painel; ctx.fillRect(P, by, W - 2 * P, bh);
-  const meio = P + 430;
-  if (e.numeroSemana.valor) {
-    txt('Número da semana', P + 26, by + 46, `700 21px ${SANS}`, COR.lt);
-    txt(e.numeroSemana.valor, P + 26, by + 118, `600 72px ${SERIF}`, COR.lt);
-    ctx.font = `400 20px ${SANS}`; let yy = by + 150;
-    cortar(ctx, quebrar(ctx, e.numeroSemana.texto, meio - P - 50), 3, meio - P - 50).forEach(l => { txt(l, P + 26, yy, `400 20px ${SANS}`, COR.tinta); yy += 26; });
-  }
-  ctx.fillStyle = COR.linha; ctx.fillRect(meio, by + 24, 1, bh - 48);
-  const fc = e.mercados.focus;
-  if (fc) {
-    const fx0 = meio + 30, fx1 = W - P - 26;
-    txt('Boletim Focus', fx0, by + 46, `600 27px ${SERIF}`, COR.azul);
-    fc.anos.forEach((a, i) => txt(a, fx1 - (fc.anos.length - 1 - i) * 110, by + 46, `700 19px ${SANS}`, COR.suave, 'right'));
-    fc.linhas.forEach((r, k) => {
-      const yy = by + 90 + k * 38;
-      txt(r.indicador, fx0, yy, `700 21px ${SANS}`, COR.azul);
-      r.a.forEach(([, at], i) => txt(at, fx1 - (r.a.length - 1 - i) * 110, yy, `700 21px ${SANS}`, COR.tinta, 'right'));
-      if (k < fc.linhas.length - 1) { ctx.fillStyle = COR.linha; ctx.fillRect(fx0, yy + 13, fx1 - fx0, 1); }
-    });
-    txt(`Mediana do mercado, coleta até ${fc.data}`, fx0, by + bh - 14, `400 16px ${SANS}`, COR.fraco);
-  }
-  y = by + bh + 44;
+  y += 50;
   ctx.fillStyle = COR.linha; ctx.fillRect(P, y - 20, W - 2 * P, 1);
   txt('Material informativo. Não constitui recomendação de investimento.', P, y + 12, `400 17px ${SANS}`, COR.fraco);
   txt('Fontes: Banco Central, Yahoo Finance e InfoMoney', W - P, y + 12, `400 17px ${SANS}`, COR.fraco, 'right');
@@ -886,8 +945,8 @@ async function gerarImagem() {
   if (!edicao) return null;
   try { await Promise.all([`600 50px ${SERIF}`, `700 36px ${SERIF}`, `italic 400 25px ${SERIF}`, `400 25px ${SANS}`, `700 25px ${SANS}`].map(f => document.fonts.load(f))); } catch (_) {}
   await carregarFoto();
-  const W = 1080, MAXH = 1920;
-  const rasc = document.createElement('canvas'); rasc.width = W; rasc.height = 4000;
+  const W = 1080, MAXH = 2400;
+  const rasc = document.createElement('canvas'); rasc.width = W; rasc.height = 5000;
   const h = Math.max(1350, Math.min(MAXH, desenhar(rasc.getContext('2d'), W, edicao, MAXH)));
   const c = document.createElement('canvas'); c.width = W; c.height = h;
   desenhar(c.getContext('2d'), W, edicao, h);

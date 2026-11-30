@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#22105a">
 <title>Panorama semanal · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611301755">
-<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301755">
-<link rel="stylesheet" href="assets/panorama.css?v=202611301755">
+<link rel="stylesheet" href="assets/style.css?v=202611301916">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301916">
+<link rel="stylesheet" href="assets/panorama.css?v=202611301916">
 </head>
 <body data-ticker="off">
 <header class="top" data-page="panorama"></header>
 <main class="pan-main">
   <h1>Panorama semanal</h1>
-  <p class="lead no-print">Resumo da semana em PDF para mandar aos clientes, com a sua foto e o seu nome: mercados, Boletim Focus, gráficos, projeções e as principais notícias. Os números vêm prontos; você escolhe a notícia destaque e as matérias de cada seção.</p>
+  <p class="lead no-print">Resumo da semana em PDF para mandar aos clientes, com a sua foto e o seu nome: mercados, Boletim Focus, gráficos e as principais notícias. Os números vêm prontos; você escolhe a notícia destaque e as matérias de cada seção.</p>
 
   <div class="pan-layout">
     <div class="pan-painel no-print">
@@ -56,7 +56,7 @@
       </details>
 
       <details class="card fold" data-fold="pan-resumo">
-        <summary><h2>4. Resumo, número da semana e projeções</h2><span class="fold-prev">Primeira página e quadro de projeções</span><span class="chev">▾</span></summary>
+        <summary><h2>4. Resumo e número da semana</h2><span class="fold-prev">Primeira página</span><span class="chev">▾</span></summary>
         <label class="f">A semana em resumo <small>um tópico por linha · gerado com os números e as notícias escolhidas</small>
           <textarea id="fResumo" rows="7"></textarea></label>
         <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" id="btnResumo">↺ Gerar de novo</button></div>
@@ -64,13 +64,6 @@
           <label class="f">Número da semana<input id="fNumV" maxlength="14" placeholder="Ex.: 5,1%"></label>
           <label class="f">O que ele significa<input id="fNumT" maxlength="180"></label>
         </div>
-        <div class="grp-r" style="margin-top:14px">Projeções do research <small>· digite as que quiser mostrar; linha sem valor não aparece</small></div>
-        <div id="projs"></div>
-        <div class="fields two">
-          <label class="f">Título do quadro<input id="fProjTit" maxlength="60" placeholder="Projeções do research"></label>
-          <label class="f">Fonte e data<input id="fProjFonte" maxlength="120" placeholder="Ex.: Research da casa, relatório de 27/11"></label>
-        </div>
-        <p class="note">As projeções ficam guardadas neste navegador para as próximas semanas; atualize quando o research revisar.</p>
       </details>
 
       <div class="card pan-acoes">
@@ -79,12 +72,12 @@
         <button type="button" class="pan-pdf" id="btnPdf">⬇️ Salvar PDF</button>
         <p class="note" id="msgPag" role="status"></p>
         <p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b> (no celular: Imprimir → compartilhar → salvar PDF). Você também pode clicar em qualquer texto do PDF abaixo para ajustar antes de salvar; esses ajustes se perdem se você mudar algo no painel.</p>
-        <div class="avisoResp"><b>⚠️ Vai no PDF:</b> material informativo, com fontes públicas; não é recomendação de investimento. Projeções de terceiros refletem a visão das fontes.</div>
+        <div class="avisoResp"><b>⚠️ Vai no PDF:</b> material informativo, com fontes públicas; não é recomendação de investimento.</div>
       </div>
 
       <details class="card fold" data-fold="pan-imagem">
         <summary><h2>6. Imagem para grupos e comunidade</h2><span class="fold-prev">O resumo da semana numa imagem só, para o WhatsApp</span><span class="chev">▾</span></summary>
-        <p class="note">Uma imagem vertical com a capa do Panorama: números da semana, destaque, resumo, número da semana e Boletim Focus. Ela acompanha o que estiver no painel.</p>
+        <p class="note">Uma imagem vertical com os números da semana, os gráficos do Ibovespa, do dólar e da Selic, o Boletim Focus, o destaque e o resumo. Ela acompanha o que estiver no painel.</p>
         <div class="row" style="margin-top:8px">
           <button type="button" class="sm" id="btnImgBaixar">⬇️ Baixar imagem</button>
           <button type="button" class="sm secondary" id="btnImgShare" hidden>📤 Compartilhar imagem + texto</button>
@@ -121,7 +114,7 @@
             <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-restaurar="em">↺ Voltar ao modelo do site</button></div>
           </details>
         </div>
-        <p class="note">No modelo, estes códigos viram os dados da semana: <code>{periodo}</code> <code>{destaque}</code> <code>{ibovespa}</code> <code>{dolar}</code> <code>{sp500}</code> <code>{nasdaq}</code> <code>{selic}</code> <code>{brent}</code> <code>{numero}</code> <code>{resumo}</code> <code>{nome}</code> <code>{assinatura}</code>. O site não envia nada: você escolhe os destinatários no seu WhatsApp ou e-mail.</p>
+        <p class="note">No modelo, estes códigos viram os dados da semana: <code>{periodo}</code> <code>{destaque}</code> <code>{ibovespa}</code> <code>{dolar}</code> <code>{sp500}</code> <code>{nasdaq}</code> <code>{selic}</code> <code>{brent}</code> <code>{numero}</code> <code>{focus}</code> <code>{resumo}</code> <code>{noticias}</code> <code>{nome}</code> <code>{assinatura}</code>. O site não envia nada: você escolhe os destinatários no seu WhatsApp ou e-mail.</p>
       </details>
     </div>
 
@@ -136,7 +129,7 @@
   </div>
   <input type="file" id="fileFoto" accept="image/*" hidden>
 </main>
-<script src="assets/common.js?v=202611301755"></script>
-<script src="assets/panorama.js?v=202611301755"></script>
+<script src="assets/common.js?v=202611301916"></script>
+<script src="assets/panorama.js?v=202611301916"></script>
 </body>
 </html>
