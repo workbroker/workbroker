@@ -113,7 +113,7 @@ const STOP = new Set(('sobre entre contra depois antes ainda apenas mesmo mesma 
   'brasil brasileiro brasileira brasileiros governo semana hoje bilhao bilhoes milhao milhoes mercado mercados ano anos novo nova novos novas ' +
   'maior menor maiores menores alta queda sobe cai caem sobem acoes acao empresa empresas pais paises nesta neste nessa esse essa isso ' +
   'primeiro primeira grande grandes onde investir dinheiro valor reais dolares preco precos taxa ponto pontos parte partir mais menos').split(' '));
-const RUIDO = /ao vivo|\bhoje\b|agenda|abertura e fechamento|o que (vai )?mexer|morning call|podcast|newsletter|quiz|loteria|mega-sena|horóscopo|ranking de|^veja |resultado do dia/i;
+const RUIDO = /ibovespa futuro|d[óo]lar futuro|\bfuturos? (sobem|caem|recuam|avan[çc]am)|o que esperar|e mais destaques|destaques do dia|precisa saber|fique de olho|ao vivo|\bhoje\b|agenda|abertura e fechamento|o que (vai )?mexer|morning call|podcast|newsletter|quiz|loteria|mega-sena|horóscopo|ranking de|^veja |resultado do dia/i;
 const TICKER = /\b([A-Z]{4}(?:3|4|5|6|11))\b/;
 function pontuar(lista) {
   const palavras = n => new Set(semAc(n.titulo).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 5 && !STOP.has(w)));
@@ -123,6 +123,7 @@ function pontuar(lista) {
     let s = 0; n._w.forEach(w => { const d = df.get(w); if (d >= 3) s += Math.log2(d); });
     if (n.resumo) s += 1.5;
     if (RUIDO.test(n.titulo)) s -= 50;
+    if (/(segunda|terça|quarta|quinta|sexta)-feira|\bsábado\b|\bdomingo\b|movimentam?\b/i.test(n.titulo)) s -= 8;   // resumos do dia
     n.score = s;
   });
   return lista.sort((a, b) => b.score - a.score || (b.data || '').localeCompare(a.data || ''));
@@ -141,6 +142,8 @@ function empresaDe(n) {
   const t = n.titulo || '';
   let m = t.match(/^(.{2,40}?)\s*\(([A-Z]{4}\d{1,2})\)\s*[:,-]?\s*(.*)$/);
   if (m) return { nome: m[1].trim(), ticker: m[2], destaque: m[3] ? m[3][0].toUpperCase() + m[3].slice(1) : t };
+  m = t.match(/^([A-Z]{4}\d{1,2})\s*[:,-]\s*(.+)$/);
+  if (m) return { nome: m[1], ticker: m[1], destaque: m[2][0].toUpperCase() + m[2].slice(1) };
   m = (t + ' ' + (n.resumo || '')).match(TICKER);
   return { nome: m ? m[1] : 'Empresa', ticker: m ? m[1] : '', destaque: t };
 }
