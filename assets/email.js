@@ -5,7 +5,9 @@
 try { localStorage.removeItem('rw_email_ultimo'); } catch {}
 
 const Email = (() => {
-  const ASS_PADRAO = 'Italo Nunes\nAssessor de Investimentos';
+  // o site é usado por vários assessores: a assinatura começa vazia e cada um escreve a sua (fica só no navegador dele)
+  const ASS_PADRAO = '';
+  try { if (/^Italo Nunes\b/.test(localStorage.getItem('rw_assinatura') || '')) localStorage.removeItem('rw_assinatura'); } catch {}
   let atual = null; // { assunto, texto(nome, ass), html(nome, ass), aoSalvarCliente }
 
   function montarModal() {
@@ -23,7 +25,7 @@ const Email = (() => {
             <textarea id="emTexto" rows="12"></textarea></label>
         </div>
         <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Minha assinatura</summary>
-          <textarea id="emAss" rows="3" style="margin-top:6px"></textarea></details>
+          <textarea id="emAss" rows="3" style="margin-top:6px" placeholder="Seu nome&#10;Assessor de investimentos"></textarea></details>
         <p id="emDica" hidden style="margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--orange-soft);color:#9a3a00;font-size:13.5px"></p>
         <div class="em-actions">
           <button id="emApp">Abrir no app de e-mail</button>

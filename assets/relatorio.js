@@ -319,7 +319,7 @@ function sRecado(C) {
     <div class="box" style="font-size:26px;line-height:1.5;white-space:pre-wrap;max-height:470px;overflow:hidden">${esc(REL.coment)}</div>${foot(C)}`;
 }
 function sFim(C) {
-  const ass = store.get('rw_assinatura', 'Italo Nunes\nAssessor de Investimentos');
+  const ass = String(store.get('rw_assinatura', '') || '').replace(/^Italo Nunes\b.*$/s, '') || (REL.m?.assessor ? `${REL.m.assessor}\nAssessor de investimentos` : 'Assessor de investimentos');
   return `<div style="position:absolute;left:64px;top:50%;transform:translateY(-50%)">
     <div class="lbl">Obrigado!</div><div class="cover-name" style="font-size:56px">Fico à disposição</div>
     <div style="font-size:24px;color:rgba(255,255,255,.75);white-space:pre-wrap;margin-top:18px">${esc(ass)}</div></div>

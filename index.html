@@ -6,15 +6,42 @@
 <meta name="theme-color" content="#22105a">
 <title>WorkBroker · Ferramentas da assessoria</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611301411">
+<link rel="stylesheet" href="assets/style.css?v=202611301452">
 </head>
 <body>
 <header class="top" data-page="inicio"></header>
 
 <main>
-  <h1 id="saudacao">Olá, Italo</h1>
-  <p class="lead" id="hoje" style="margin-bottom:22px"></p>
+  <h1 id="saudacao">Olá!</h1>
+  <p class="lead" id="hoje" style="margin-bottom:16px"></p>
+  <details class="card fold lgpd" data-fold="lgpd" id="lgpd">
+    <summary><h2>🔒 Privacidade e LGPD</h2><span class="fold-prev">Site de apoio ao assessor: não pede, não guarda e não envia dados de clientes nem da empresa.</span><span class="chev">▾</span></summary>
+    <p class="lgpd-intro">O WorkBroker é um site público e gratuito de apoio à rotina de qualquer assessor de investimentos: calculadoras, simuladores, radares de mercado e modelos de mensagem. Não é um sistema da corretora, não tem login e não tem cadastro. Ele segue os princípios da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), principalmente o de usar o mínimo de dados possível: o site funciona sem nenhum dado pessoal.</p>
+    <div class="lgpd-grid">
+      <div><b>🚫 Sem dados de clientes</b><p>Não há campos para nome, CPF, e-mail, telefone, endereço ou conta do cliente. O único campo parecido é o código da conta na boleta de ações, usado só para montar a planilha de ordens; ele não fica salvo e some ao fechar a página.</p></div>
+      <div><b>🏢 Sem dados da empresa</b><p>Não é possível enviar arquivos (não existe upload) nem há campos para informações internas da corretora, como logins, relatórios internos, documentos ou carteiras de clientes. As informações de mercado vêm de fontes públicas: Banco Central, B3, CVM, Yahoo Finance, InfoMoney, Google Notícias e CNN.</p></div>
+      <div><b>📵 Nada é enviado nem armazenado em servidor</b><p>Todos os cálculos acontecem no seu aparelho. O site não tem banco de dados, formulário de envio, login, cookies próprios nem ferramentas de rastreamento ou de estatística de visitas.</p></div>
+      <div><b>💾 O que fica no seu navegador</b><p>Para você não perder o que digitou, valores de simulações sem identificação (taxas, prazos, valores, percentuais), preferências da tela, favoritos e a sua assinatura de e-mail ficam guardados só neste navegador (armazenamento local). Ninguém mais tem acesso, e você pode apagar tudo no botão abaixo.</p></div>
+      <div><b>✉️ Mensagens, e-mails e PDFs</b><p>São montados no seu aparelho, sem nome do cliente. O site não envia nada: você copia o texto ou abre o seu próprio WhatsApp, Gmail ou Outlook e escolhe o destinatário. A partir daí, valem as regras do serviço usado e da sua instituição.</p></div>
+      <div><b>🌐 Serviços de terceiros</b><p>O site fica hospedado no GitHub Pages, que, como qualquer servidor, pode registrar dados técnicos de acesso (como o endereço IP). Também carrega fontes do Google Fonts, gráficos da TradingView, bandeiras do flagcdn e as cotações atualizadas de um repositório público no GitHub. Esses serviços têm políticas de privacidade próprias.</p></div>
+    </div>
+    <p class="lgpd-resp"><b>Responsabilidade:</b> o tratamento dos dados dos seus clientes continua sendo responsabilidade do assessor e da instituição em que ele trabalha. Ao copiar uma simulação para enviar, evite incluir dados pessoais que não sejam necessários. O conteúdo do site é informativo, não é recomendação de investimento, e simulações não são garantia de resultado.</p>
+    <div class="lgpd-acoes"><button type="button" class="sm secondary" id="apagarLocal">🗑️ Apagar os dados salvos neste navegador</button><span class="note" id="apagarInfo"></span></div>
+  </details>
 
+  <style>
+    .lgpd { margin: 0 0 18px; border-left: 4px solid #129b5a; }
+    .lgpd .fold-prev { color: #0f6e43; font-weight: 600; }
+    .lgpd-intro { margin: 12px 0 4px; font-size: 14.5px; line-height: 1.55; color: #2b2838; }
+    .lgpd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .lgpd-grid > div { background: #f7f6fb; border-radius: 14px; padding: 12px 14px; }
+    .lgpd-grid b { color: var(--indigo); font-size: 14.5px; }
+    .lgpd-grid p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #3d3a52; }
+    .lgpd-resp { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: #3d3a52; }
+    .lgpd-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .lgpd-acoes button { width: auto !important; }
+    @media (max-width: 640px) { .lgpd-grid { grid-template-columns: 1fr; } }
+  </style>
   <div class="kcards" id="kcards">
     <a class="kcard" href="mercado.html"><div class="t">Selic</div><div class="s" id="kSelicS">meta a.a.</div><div class="n" id="kSelic">—</div></a>
     <a class="kcard" href="mercado.html"><div class="t">IPCA 12 meses</div><div class="s" id="kIpcaS">inflação</div><div class="n" id="kIpca">—</div></a>
@@ -99,12 +126,16 @@
     </a>
   </div>
 </main>
-<footer class="foot">WorkBroker · ferramenta interna de apoio · simulações não são garantia de rentabilidade</footer>
+<footer class="foot">WorkBroker · ferramenta gratuita de apoio à rotina do assessor de investimentos · não coleta dados de clientes · simulações não são garantia de rentabilidade</footer>
 
-<script src="assets/common.js?v=202611301411"></script>
+<script src="assets/common.js?v=202611301452"></script>
 <script>
+  document.getElementById('apagarLocal').addEventListener('click', () => {
+    let n = 0; try { Object.keys(localStorage).filter(k => k.startsWith('rw_')).forEach(k => { localStorage.removeItem(k); n++; }); } catch {}
+    document.getElementById('apagarInfo').textContent = n ? `Pronto: ${n} ${n === 1 ? 'item apagado' : 'itens apagados'} deste navegador.` : 'Não havia nada salvo neste navegador.';
+  });
   const hr = new Date().getHours();
-  document.getElementById('saudacao').textContent = (hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite') + ', Italo';
+  document.getElementById('saudacao').textContent = (hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite') + '!';
   const d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   document.getElementById('hoje').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   carregarDados('macro.json').then(m => {
