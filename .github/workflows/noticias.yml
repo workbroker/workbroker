@@ -56,6 +56,9 @@ jobs:
       - name: Mercado agora (a cada rodada)
         run: python scripts/mercado.py || true
         timeout-minutes: 5
+      - name: Panorama semanal (cotações diárias e notícias da semana)
+        run: python scripts/semanal.py || true
+        timeout-minutes: 6
       - name: Radar de ETFs e internacional (a cada rodada)
         run: python scripts/mundo.py || true
         timeout-minutes: 6
