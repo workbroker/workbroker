@@ -84,7 +84,7 @@ def focus():
     base = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais"
     for ind in ("IPCA", "PIB Total", "Câmbio", "Selic"):
         f = urllib.parse.quote(f"Indicador eq '{ind}'")
-        u = f"{base}?$top=60&$filter={f}&$orderby=Data%20desc&$format=json&$select=Indicador,Data,DataReferencia,Mediana,baseCalculo"
+        u = f"{base}?$top=150&$filter={f}&$orderby=Data%20desc&$format=json&$select=Indicador,Data,DataReferencia,Mediana,baseCalculo"
         try:
             v = json.loads(get(u))["value"]
             v = [x for x in v if str(x.get("baseCalculo", 0)) == "0"] or v
@@ -102,7 +102,15 @@ def focus():
                 for x in v:
                     if x["Data"] == datas[1] and str(x["DataReferencia"]) in anos:
                         ant[str(x["DataReferencia"])] = round(x["Mediana"], 2)
-            out[ind] = {"data": dmax, "anos": anos, "ant": ant}
+            # uma semana antes (para o Panorama semanal): última coleta até 7 dias antes da mais recente
+            sem, dsem = {}, None
+            lim = (datetime.fromisoformat(dmax) - timedelta(days=7)).date().isoformat()
+            dsem = next((d for d in datas if d <= lim), None)
+            if dsem:
+                for x in v:
+                    if x["Data"] == dsem and str(x["DataReferencia"]) in anos:
+                        sem[str(x["DataReferencia"])] = round(x["Mediana"], 2)
+            out[ind] = {"data": dmax, "anos": anos, "ant": ant, "sem": sem, "data_sem": dsem}
         except Exception as e:
             log("focus", ind, e)
     return out

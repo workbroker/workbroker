@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Panorama semanal · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202611301735">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301735">
+<link rel="stylesheet" href="assets/panorama.css?v=202611301735">
+</head>
+<body data-ticker="off">
+<header class="top" data-page="panorama"></header>
+<main class="pan-main">
+  <h1>Panorama semanal</h1>
+  <p class="lead no-print">Resumo da semana em PDF para mandar aos clientes, com a sua foto e o seu nome: mercados, Boletim Focus, gráficos, projeções e as principais notícias. Os números vêm prontos; você escolhe a notícia destaque e as matérias de cada seção.</p>
+
+  <div class="pan-layout">
+    <div class="pan-painel no-print">
+      <details class="card fold" data-fold="pan-assessor" open>
+        <summary><h2>1. Seus dados</h2><span class="fold-prev" id="prevAssessor">Foto, nome e escritório</span><span class="chev">▾</span></summary>
+        <div class="pan-foto">
+          <div class="foto-prev" id="fotoPrev"></div>
+          <div class="row">
+            <button type="button" class="sm" id="btnFoto">📷 Escolher foto</button>
+            <button type="button" class="sm ghost" id="btnRemoverFoto">Remover</button>
+          </div>
+        </div>
+        <p class="note">A foto fica só neste navegador: não é enviada para nenhum servidor.</p>
+        <div class="fields two">
+          <label class="f">Seu nome (como aparece no PDF)<input id="fNome" maxlength="60" placeholder="Ex.: Mariana Souza" autocomplete="off"></label>
+          <label class="f">Apresentação
+            <select id="fTrat"><option value="assessor">Assessor de Investimentos</option><option value="assessora">Assessora de Investimentos</option></select></label>
+          <label class="f">Escritório <small>opcional</small><input id="fEscr" maxlength="60" placeholder="Nome do escritório de assessoria" autocomplete="off"></label>
+          <label class="f">Seu WhatsApp com DDD <small>opcional</small><input id="fWa" inputmode="tel" maxlength="20" placeholder="(31) 99999-9999" autocomplete="off"></label>
+        </div>
+        <label class="f">Seu comentário na capa <small>opcional</small><textarea id="fCom" rows="2" maxlength="320" placeholder="Em branco, a capa não mostra o quadro"></textarea></label>
+      </details>
+
+      <details class="card fold" data-fold="pan-destaque" open>
+        <summary><h2>2. Semana e notícia destaque</h2><span class="fold-prev" id="prevDestaque"></span><span class="chev">▾</span></summary>
+        <div class="fields two">
+          <label class="f">Semana<select id="fSemana"></select></label>
+          <label class="f">Buscar notícia<input type="search" id="fBusca" placeholder="Ex.: Copom, Petrobras, dólar" autocomplete="off"></label>
+        </div>
+        <div class="seg pan-cats" id="fCats"></div>
+        <div class="news-pick" id="listaDestaque"></div>
+        <p class="note" id="notaNoticias"></p>
+      </details>
+
+      <details class="card fold" data-fold="pan-secoes">
+        <summary><h2>3. Notícias de cada seção</h2><span class="fold-prev">Brasil, bolsa, mundo e empresas · já vêm sugeridas</span><span class="chev">▾</span></summary>
+        <p class="note">O site sugere as matérias mais comentadas da semana. Troque à vontade; o comentário é opcional e aparece como “Para o investidor”.</p>
+        <div id="slots"></div>
+      </details>
+
+      <details class="card fold" data-fold="pan-resumo">
+        <summary><h2>4. Resumo, número da semana e projeções</h2><span class="fold-prev">Primeira página e quadro de projeções</span><span class="chev">▾</span></summary>
+        <label class="f">A semana em resumo <small>um tópico por linha · gerado com os números e as notícias escolhidas</small>
+          <textarea id="fResumo" rows="7"></textarea></label>
+        <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" id="btnResumo">↺ Gerar de novo</button></div>
+        <div class="fields two" style="margin-top:12px">
+          <label class="f">Número da semana<input id="fNumV" maxlength="14" placeholder="Ex.: 5,1%"></label>
+          <label class="f">O que ele significa<input id="fNumT" maxlength="180"></label>
+        </div>
+        <div class="grp-r" style="margin-top:14px">Projeções do research <small>· digite as que quiser mostrar; linha sem valor não aparece</small></div>
+        <div id="projs"></div>
+        <div class="fields two">
+          <label class="f">Título do quadro<input id="fProjTit" maxlength="60" placeholder="Projeções do research"></label>
+          <label class="f">Fonte e data<input id="fProjFonte" maxlength="120" placeholder="Ex.: Research da casa, relatório de 27/11"></label>
+        </div>
+        <p class="note">As projeções ficam guardadas neste navegador para as próximas semanas; atualize quando o research revisar.</p>
+      </details>
+
+      <div class="card pan-acoes">
+        <div class="card-head"><h2>5. Gerar</h2>
+          <span class="acoes"><button type="button" class="sm secondary" id="btnMsg">💬 Mensagem para o cliente</button></span></div>
+        <button type="button" class="pan-pdf" id="btnPdf">⬇️ Salvar PDF</button>
+        <p class="note" id="msgPag" role="status"></p>
+        <p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b> (no celular: Imprimir → compartilhar → salvar PDF). Você também pode clicar em qualquer texto do PDF abaixo para ajustar antes de salvar; esses ajustes se perdem se você mudar algo no painel.</p>
+        <div class="avisoResp"><b>⚠️ Vai no PDF:</b> material informativo, com fontes públicas; não é recomendação de investimento. Projeções de terceiros refletem a visão das fontes.</div>
+      </div>
+    </div>
+
+    <div class="pan-previa">
+      <div class="pan-escala" id="escala">
+        <div id="pan" class="paginas">
+          <div class="page" id="capa"></div>
+          <div id="fluxo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fileFoto" accept="image/*" hidden>
+</main>
+<script src="assets/common.js?v=202611301735"></script>
+<script src="assets/panorama.js?v=202611301735"></script>
+</body>
+</html>

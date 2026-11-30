@@ -41,6 +41,23 @@ def historico(sym):
     return sorted(out.items())
 
 
+def historico_fx_fechamento(sym):
+    """Câmbio: o candle diário do Yahoo para BRL=X não bate com o fechamento do dólar comercial no Brasil.
+    Usa barras de 1 hora e pega, em cada dia útil, a última cotação até 17h de Brasília (fechamento do mercado à vista)."""
+    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=3mo&interval=60m"))
+    r = j["chart"]["result"][0]
+    ts = r.get("timestamp") or []
+    cl = (r.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+    out = {}
+    for x, c in zip(ts, cl):
+        if not c:
+            continue
+        brt = datetime.fromtimestamp(x, timezone.utc) - timedelta(hours=3)
+        if brt.weekday() < 5 and brt.hour < 17:
+            out[brt.date().isoformat()] = round(c, 4)   # a última barra antes das 17h fica por último
+    return sorted(out.items())
+
+
 def resumo_da_materia(link):
     """Descrição curta publicada pelo próprio site na página da matéria (meta description)."""
     try:
@@ -69,20 +86,20 @@ def limpar(t):
     return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or ""))).strip()
 
 
-def arquivo_wordpress(desde):
+def arquivo_wordpress(desde, max_pg=15):
     """Manchetes dos últimos dias pela API pública do WordPress do InfoMoney (título, data e resumo da matéria).
     Se a API não responder, o arquivo segue só com o que vem de noticias.json."""
-    out = []
-    for pg in range(1, 9):
+    out, completo = [], False
+    for pg in range(1, max_pg + 1):
         url = ("https://www.infomoney.com.br/wp-json/wp/v2/posts?per_page=100&page=%d&after=%s&_fields=link,title,date_gmt,excerpt"
                % (pg, urllib.parse.quote(desde[:19])))
         try:
             lote = json.loads(get(url))
         except Exception as e:
-            if pg == 1:
-                log("wp-json indisponível:", e)
+            log("wp-json página", pg, e)
             break
         if not isinstance(lote, list) or not lote:
+            completo = True
             break
         for p in lote:
             cat = categoria_do_link(p.get("link"))
@@ -93,9 +110,10 @@ def arquivo_wordpress(desde):
                         "data": (p.get("date_gmt") or "")[:19] + "+00:00", "categoria": cat,
                         "resumo": res[:400] or None})
         if len(lote) < 100:
+            completo = True
             break
-    log("wp-json:", len(out))
-    return out
+    log("wp-json:", len(out), "completo" if completo else "parcial", "desde", desde[:16])
+    return out, completo
 
 
 def main():
@@ -108,6 +126,13 @@ def main():
     # 1) cotações
     def seguro(sym):
         try:
+            if sym == "BRL=X":
+                try:
+                    h = historico_fx_fechamento(sym)
+                    if len(h) > 20:
+                        return h
+                except Exception as e:
+                    log("fx 60m", e)
             return historico(sym)
         except Exception as e:
             return e
@@ -132,7 +157,13 @@ def main():
                 arquivo[n["link"]] = {**n, "resumo": atual.get("resumo"), "tentou": atual.get("tentou", 0)}
     except Exception as e:
         log("noticias.json", e)
-    for n in arquivo_wordpress(limite):
+    # a primeira rodada busca os 9 dias; depois, só os 2 últimos (o resto já está no arquivo)
+    wp_desde = ant.get("wp_desde")
+    incremental = bool(wp_desde and wp_desde <= (datetime.now(timezone.utc) - timedelta(days=DIAS_ARQUIVO - 1)).isoformat())
+    desde = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat() if incremental else limite
+    lista_wp, completo = arquivo_wordpress(desde)
+    out["wp_desde"] = wp_desde if incremental else (limite if completo else None)
+    for n in lista_wp:
         atual = arquivo.get(n["link"], {})
         if n["titulo"]:
             arquivo[n["link"]] = {**atual, **n, "resumo": n.get("resumo") or atual.get("resumo"), "tentou": atual.get("tentou", 0)}

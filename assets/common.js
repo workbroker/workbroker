@@ -177,6 +177,7 @@ const MENU = [
     { t: 'Tributação', itens: [['Emissão de DARF (bolsa)', 'darf.html'], ['PGBL: economia no IR', 'pgbl.html']] }] },
   { id: 'carteira', label: 'Carteira', href: 'carteira.html', ic: 'pie' },
   { id: 'relatorio', label: 'Relatório mensal', href: 'relatorio.html', ic: 'slides' },
+  { id: 'panorama', label: 'Panorama semanal', href: 'panorama.html', ic: 'news' },
   { id: 'mercado', label: 'Mercado', href: 'mercado.html', ic: 'news' },
 ];
 const PAGINAS = [
@@ -204,6 +205,7 @@ const PAGINAS = [
   ['PGBL: economia no IR', 'pgbl.html', 'pgbl previdencia privada vgbl deducao 12% imposto de renda economia restituicao declaracao completa tributacao'],
   ['Emissão de DARF (tributação)', 'darf.html', 'tributacao darf imposto de renda ir bolsa acoes day trade swing fii 6015 receita sicalc prejuizo isencao 20 mil dedo duro'],
   ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email'],
+  ['Panorama semanal', 'panorama.html', 'resumo semanal semana pdf cliente noticias focus ibovespa dolar selic mercados newsletter informativo boletim'],
   ['Carteira e rebalanceamento', 'carteira.html', ' alocacao over under recomendada'],
   ['Mercado ao vivo', 'mercado.html', 'noticias infomoney cotacoes'],
 ];
