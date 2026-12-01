@@ -42,7 +42,7 @@ function periodoLongo(ini, fim) {
 const periodoCurto = (ini, fim) => `${ddmm(ini)} a ${ddmm(fim)}/${fim.slice(0, 4)}`;
 
 /* ---------- estado ---------- */
-let SEM = { hist: {}, noticias: [] }, BCB = null;
+let SEM = { hist: {}, noticias: [] }, BCB = null, DI_AGORA = null;   // DI_AGORA: DI1F31 do mercado.json, enquanto o histórico se forma
 let assessor = Object.assign({ nome: '', tratamento: 'assessor', escritorio: '', whatsapp: '', comentario: '', foto: '' }, store.get(LS_A, {}));
 let semana = null;      // {ini, fim, chave}
 let escolha = null;     // escolhas da semana (destaque, slots, comentários, resumo, número)
@@ -95,10 +95,26 @@ function selicInfo(ini, fim) {
   }
   return { v, txt, copomSemana: txt !== 'Sem alteração' ? c : null };
 }
+// DI futuro jan/2031 (DI1F31): taxa em % a.a.; variações em pontos percentuais
+function diInfo(ini, fim) {
+  const h = (SEM.hist && SEM.hist.di1f31) || [];
+  const ate = h.filter(p => p[0] <= fim);
+  if (ate.length) {
+    const u = ate[ate.length - 1], prev = ate[ate.length - 2], antes = ate.filter(p => p[0] < ini), ref = antes[antes.length - 1];
+    return { v: u[1], data: u[0], dia: prev ? u[1] - prev[1] : null, semana: ref && u[0] >= ini ? u[1] - ref[1] : null };
+  }
+  const ult = h[h.length - 1];
+  if (ult) return { v: ult[1], data: ult[0], dia: null, semana: null, depois: true };
+  if (DI_AGORA && DI_AGORA.taxa) return { v: DI_AGORA.taxa, data: String(DI_AGORA.quando || '').slice(0, 10), dia: null, semana: null, depois: true };
+  return null;
+}
+const TEXTO_DI = 'DI futuro: a taxa de juros que o mercado negocia hoje para janeiro de 2031. É ela que serve de referência para as taxas dos títulos prefixados, CDBs e do Tesouro oferecidos hoje.';
+const fpp = x => x == null || !isFinite(x) ? '—' : (x >= 0 ? '+' : '-') + fmt(Math.abs(x), 2) + ' p.p.';
 function mercados() {
   const { ini, fim } = semana, H = SEM.hist || {};
   const m = { ibov: janela(H.ibov, ini, fim), dolar: janela(H.dolar, ini, fim), spx: janela(H.spx, ini, fim), nasdaq: janela(H.nasdaq, ini, fim), brent: janela(H.brent, ini, fim) };
   m.selic = selicInfo(ini, fim);
+  m.di = diInfo(ini, fim);
   return m;
 }
 
@@ -163,7 +179,6 @@ function escolhaPadrao() {
 function salvarEscolha() { store.set(LS_S, escolha); }
 
 /* ---------- edição (conteúdo do PDF) ---------- */
-let linhasMercado = new Set();   // frases de números do resumo: a imagem não repete (já mostra os números)
 function resumoAuto(M, ed0) {
   const L = [], verbo = x => x >= 0 ? 'subiu' : 'caiu';
   const ib = M.ibov, dl = M.dolar;
@@ -190,7 +205,6 @@ function resumoAuto(M, ed0) {
     }
     L.push(t + '.');
   }
-  linhasMercado = new Set(L);
   [ed0.destaque, ed0.slots.politica, ed0.slots.economia, ed0.slots.mundo1].forEach(l => {
     const n = porLink(l); if (n) L.push(n.titulo.replace(/\s+$/, '') + (/[.!?]$/.test(n.titulo) ? '' : '.'));
   });
@@ -215,7 +229,9 @@ function montarEdicao() {
     linhaM('Petróleo Brent', M.brent, v => 'US$ ' + fmt(v, 2), v => 'US$ ' + fmt(v, 0)),
   ];
   const selic = M.selic.v != null ? { nome: 'Selic', valor: fmt(M.selic.v) + '% a.a.', faixa: fmt(M.selic.v) + '%', dia: '—', semana: M.selic.txt } : null;
-  const linhas = L.filter(Boolean); if (selic) linhas.push(selic);
+  const di = M.di ? { nome: 'DI futuro jan/2031', valor: fmt(M.di.v) + '% a.a.' + (M.di.depois ? ` (${ddmm(M.di.data)})` : ''), faixa: fmt(M.di.v) + '%', dia: fpp(M.di.dia), semana: fpp(M.di.semana), nota: M.di.depois ? `Taxa de ${ddmm(M.di.data)}` : '' } : null;
+  const linhas = L.filter(Boolean); if (selic) linhas.push(selic); if (di) linhas.push(di);
+  const dadosImg = [L[0], L[1], L[2], L[3], selic, di].filter(Boolean).map(r => ({ nome: r.nome === 'DI futuro jan/2031' ? 'DI jan/2031' : r.nome, valor: r.faixa, variacao: r.nota || r.semana }));
   const destaques = [L[0], L[1], L[2], L[3], selic, L[4]].filter(Boolean).map(r => ({ nome: r.nome === 'Petróleo Brent' ? 'Brent' : r.nome, valor: r.faixa, variacao: r.semana }));
 
   // gráficos
@@ -263,7 +279,7 @@ function montarEdicao() {
     linhaFina: dest ? (dest.resumo || '') : '',
     resumo: resumoTxt.split('\n').map(s => s.trim()).filter(Boolean),
     numeroSemana: { valor: escolha.numV != null && escolha.numV !== '' ? escolha.numV : num.valor, texto: escolha.numT != null && escolha.numT !== '' ? escolha.numT : num.texto },
-    destaques,
+    destaques, dadosImg, di: di,
     destaquesNota: M.ibov ? `Fechamento de ${ddmm(fimDados)}. Variação sobre o último pregão da semana anterior${refDados ? ` (${ddmm(refDados)})` : ''}.` : '',
     mercados: {
       referencia: `Fechamento de ${ddmmaa(fimDados)}. “Semana”: variação sobre o último pregão da semana anterior; “dia”: sobre o pregão anterior.`,
@@ -357,7 +373,7 @@ function blocosMercados(m) {
       ${ed('p', 'tab-nota', fc.nota)}</div>` : '';
   L.push({ el: elem(`<div class="merc-grid">
     <div><h3 class="bloco-tit">Como fecharam os mercados</h3>${ed('p', 'tab-ref', m.referencia)}
-      <table class="tab"><thead><tr><th>Ativo</th><th>Fechamento</th><th>Dia</th><th>Semana</th></tr></thead><tbody>${linhas || '<tr><td colspan="4">Cotações indisponíveis no momento.</td></tr>'}</tbody></table></div>
+      <table class="tab"><thead><tr><th>Ativo</th><th>Fechamento</th><th>Dia</th><th>Semana</th></tr></thead><tbody>${linhas || '<tr><td colspan="4">Cotações indisponíveis no momento.</td></tr>'}</tbody></table>${ed('p', 'tab-nota', TEXTO_DI + ' Variação do DI em pontos percentuais.')}</div>
     ${focus}</div>`), titulo: 'Mercados' });
   L.push({ el: elem(`<div class="graf-grid">${m.graficos.map(grafico).join('')}</div>`), titulo: 'Gráficos' });
   return L;
@@ -637,6 +653,7 @@ const MODELOS = {
 • S&P 500: {sp500}
 • Nasdaq: {nasdaq}
 • Selic: {selic}
+• DI futuro jan/2031: {di}
 
 *Boletim Focus* (mediana das projeções do mercado)
 {focus}
@@ -663,6 +680,7 @@ Como fecharam os mercados:
 • S&P 500: {sp500}
 • Nasdaq: {nasdaq}
 • Selic: {selic}
+• DI futuro jan/2031: {di}
 
 Boletim Focus (mediana das projeções do mercado):
 {focus}
@@ -692,6 +710,7 @@ function campos() {
     periodo: e.periodoCurto, semana: String(e.numero), destaque: e.manchete,
     ibovespa: merc('Ibovespa', ' pts'), dolar: merc('Dólar'), sp500: merc('S&P 500', ' pts'), nasdaq: merc('Nasdaq', ' pts'), brent: merc('Brent'),
     selic: sel ? `${sel.valor} ao ano (${sel.variacao.toLowerCase()})` : '—',
+    di: e.di ? `${e.di.faixa} ao ano` + (e.di.nota ? ` (${e.di.nota.toLowerCase()})` : e.di.semana !== '—' ? ` (${e.di.semana} na semana)` : '') : '—',
     numero: e.numeroSemana.valor ? `${e.numeroSemana.valor} — ${e.numeroSemana.texto}` : '',
     resumo: e.resumo.map(t => '• ' + t).join('\n'),
     focus: focoTexto(e.mercados.focus),
@@ -777,11 +796,11 @@ async function carregarFoto() {
   const im = new Image(); im.src = assessor.foto;
   try { await im.decode(); fotoImg = im; fotoSrc = assessor.foto; } catch (_) { fotoImg = null; }
 }
-function graficoCanvas(ctx, g, x, y, w, h, txt) {
-  txt(g.titulo, x, y + 30, `600 30px ${SERIF}`, COR.azul);
-  ctx.font = `400 16px ${SANS}`;
-  txt(cortar(ctx, quebrar(ctx, g.subtitulo || '', w), 1, w)[0] || '', x, y + 54, `400 16px ${SANS}`, COR.suave);
-  const ps = g.pontos || [], top = y + 78, bot = y + h - 30;
+function graficoCanvas(ctx, g, x, y, w, h, txt, o = { tit: 30, sub: 16, lab: 15 }) {
+  txt(g.titulo, x, y + o.tit, `600 ${o.tit}px ${SERIF}`, COR.azul);
+  ctx.font = `400 ${o.sub}px ${SANS}`;
+  txt(cortar(ctx, quebrar(ctx, g.subtitulo || '', w), 1, w)[0] || '', x, y + o.tit + o.sub + 8, `400 ${o.sub}px ${SANS}`, COR.suave);
+  const ps = g.pontos || [], top = y + o.tit + o.sub + 30, bot = y + h - o.lab - 14;
   if (ps.length < 2) { txt('Sem dados no momento', x, top + 40, `400 18px ${SANS}`, COR.fraco); return; }
   const vs = ps.map(p => +p.v), dmin = Math.min(...vs), dmax = Math.max(...vs);
   const pad = (dmax - dmin) * 0.15 || Math.abs(dmax) * 0.02 || 1, mn = dmin - pad, mx = dmax + pad;
@@ -790,15 +809,15 @@ function graficoCanvas(ctx, g, x, y, w, h, txt) {
   const passo = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= bruto) || mag * 10;
   const casasT = passo >= 1 ? 0 : Math.min(2, (String(+passo.toFixed(4)).split('.')[1] || '').length);
   const ticks = []; for (let t = Math.ceil(mn / passo) * passo; t <= mx + 1e-9; t += passo) ticks.push(t);
-  ctx.font = `400 15px ${SANS}`;
+  ctx.font = `400 ${o.lab}px ${SANS}`;
   const pl = Math.max(...ticks.map(t => ctx.measureText(f(t, casasT)).width)) + 10;
   const X = k => x + pl + k * (w - pl - 4) / (ps.length - 1), Y = v => top + (mx - v) * (bot - top) / (mx - mn);
   ticks.forEach(t => {
     ctx.fillStyle = '#E6E9F0'; ctx.fillRect(x + pl, Math.round(Y(t)), w - pl, 1);
-    txt(f(t, casasT), x + pl - 8, Y(t) + 5, `400 15px ${SANS}`, COR.fraco, 'right');
+    txt(f(t, casasT), x + pl - 8, Y(t) + 5, `400 ${o.lab}px ${SANS}`, COR.fraco, 'right');
   });
   [0, Math.round((ps.length - 1) / 2), ps.length - 1].forEach((k, n) =>
-    txt(ps[k].r, X(k), bot + 24, `400 15px ${SANS}`, COR.fraco, n === 0 ? 'left' : n === 2 ? 'right' : 'center'));
+    txt(ps[k].r, X(k), bot + o.lab + 8, `400 ${o.lab}px ${SANS}`, COR.fraco, n === 0 ? 'left' : n === 2 ? 'right' : 'center'));
   ctx.beginPath(); ctx.strokeStyle = COR.azul; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ps.forEach((p, k) => {
     if (!k) ctx.moveTo(X(0), Y(vs[0]));
@@ -813,143 +832,119 @@ function graficoCanvas(ctx, g, x, y, w, h, txt) {
   ctx.font = `700 20px ${SANS}`; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.textAlign = 'right'; ctx.lineJoin = 'round';
   ctx.strokeText(rot, ux - 6, ly); txt(rot, ux - 6, ly, `700 20px ${SANS}`, COR.azul, 'right');
 }
-function desenhar(ctx, W, e, limiteH) {
-  const P = 64, fem = assessor.tratamento === 'assessora', nome = nomeExibido();
+const LS_I = 'rw_pan_img';
+const LEMBRETE_PADRAO = 'Quando a pesquisa de satisfação da corretora chegar no seu e-mail, não esqueça de avaliar o seu assessor de investimentos. Na pesquisa, notas 9 e 10 contam como satisfeito e de 0 a 8, como insatisfeito. A sua avaliação faz toda a diferença no meu trabalho. Obrigado pela confiança!';
+let imgCfg = Object.assign({ lembrete: true, texto: LEMBRETE_PADRAO }, store.get(LS_I, {}));
+// Imagem para comunidade do WhatsApp: 1080 x 1350 (4:5), o formato que aparece inteiro na conversa
+function desenhar(ctx, W, H, e) {
+  const P = 56, fem = assessor.tratamento === 'assessora', nome = nomeExibido(), larg = W - 2 * P;
   const txt = (t, x, y, font, cor, al = 'left') => { ctx.font = font; ctx.fillStyle = cor; ctx.textAlign = al; ctx.fillText(t, x, y); };
+  const linhas = (t, font, w, max) => { ctx.font = font; return cortar(ctx, quebrar(ctx, t, w), max, w); };
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 5000);
-  ctx.fillStyle = COR.azul; ctx.fillRect(0, 0, W, 14);
-  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 14, 110, 6);
-  // topo: marca e edição
-  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 62, 20, 20);
-  ctx.font = `700 36px ${SERIF}`;
-  txt(cortar(ctx, quebrar(ctx, nome, 560), 1, 560)[0], P + 34, 83, `700 36px ${SERIF}`, COR.azul);
-  txt(`Semana nº ${e.numero} · ${e.ano}`, W - P, 72, `700 26px ${SANS}`, COR.azul, 'right');
-  txt(e.periodo, W - P, 106, `400 23px ${SANS}`, COR.suave, 'right');
-  // título e assessor
-  txt('Resumo semanal de mercado', P, 172, `700 25px ${SANS}`, COR.lt);
-  txt('Panorama', P, 266, `600 106px ${SERIF}`, COR.azul);
-  txt('Semanal', P, 364, `600 106px ${SERIF}`, COR.azul);
-  const fx = 600, fy = 170, fd = 150;
-  ctx.save(); ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 7, 0, Math.PI * 2); ctx.fillStyle = COR.laranja; ctx.fill();
-  ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = COR.azul; ctx.fillRect(0, 0, W, 12);
+  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 12, 96, 5);
+
+  // cabeçalho: título e semana à esquerda; assessor à direita
+  ctx.fillStyle = COR.laranja; ctx.fillRect(P, 60, 16, 16);
+  txt('Panorama Semanal', P + 28, 80, `600 50px ${SERIF}`, COR.azul);
+  txt(`Semana nº ${e.numero} · ${e.periodo}`, P, 122, `400 20px ${SANS}`, COR.suave);
+  const fd = 92, fx = W - P - fd, fy = 38;
+  ctx.save(); ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 5, 0, Math.PI * 2); ctx.fillStyle = COR.laranja; ctx.fill();
+  ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2 + 2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
   ctx.beginPath(); ctx.arc(fx + fd / 2, fy + fd / 2, fd / 2, 0, Math.PI * 2); ctx.clip();
   if (fotoImg) ctx.drawImage(fotoImg, fx, fy, fd, fd);
-  else { ctx.fillStyle = COR.azul; ctx.fillRect(fx, fy, fd, fd); txt(iniciais(nome).toUpperCase(), fx + fd / 2, fy + fd / 2 + 17, `600 50px ${SERIF}`, '#fff', 'center'); }
+  else { ctx.fillStyle = COR.azul; ctx.fillRect(fx, fy, fd, fd); txt(iniciais(nome).toUpperCase(), fx + fd / 2, fy + fd / 2 + 12, `600 34px ${SERIF}`, '#fff', 'center'); }
   ctx.restore();
-  const ax = fx + fd + 26, aw = W - P - ax;
-  ctx.font = `600 32px ${SERIF}`; let ay = 222;
-  cortar(ctx, quebrar(ctx, nome, aw), 2, aw).forEach(l => { txt(l, ax, ay, `600 32px ${SERIF}`, COR.azul); ay += 36; });
-  txt(fem ? 'Assessora de Investimentos' : 'Assessor de Investimentos', ax, ay + 2, `400 19px ${SANS}`, COR.suave); ay += 28;
-  if (assessor.escritorio.trim()) { ctx.font = `400 18px ${SANS}`; txt(cortar(ctx, quebrar(ctx, assessor.escritorio.trim(), aw), 1, aw)[0], ax, ay, `400 18px ${SANS}`, COR.fraco); ay += 26; }
-  const wa = numeroWa(assessor.whatsapp); if (wa) txt('WhatsApp ' + formatarWa(wa), ax, ay + 2, `700 18px ${SANS}`, COR.azul);
-  let y = 408;
-  ctx.fillStyle = COR.azul; ctx.fillRect(P, y, W - 2 * P, 3);
-  // números da semana (3 x 2)
-  const cw = (W - 2 * P) / 3, rh = 126, ds = e.destaques.slice(0, 6);
-  ds.forEach((d, i) => {
-    const c = i % 3, r = Math.floor(i / 3), x = P + c * cw + (c ? 22 : 0), yy = y + 3 + r * rh;
-    if (c) { ctx.fillStyle = COR.linha; ctx.fillRect(P + c * cw, yy + 16, 1, rh - 30); }
-    txt(d.nome, x, yy + 40, `400 22px ${SANS}`, COR.suave);
-    txt(d.valor, x, yy + 80, `700 38px ${SANS}`, COR.azul);
-    const sn = sinal(d.variacao), cor = sn === 'pos' ? COR.alta : sn === 'neg' ? COR.baixa : COR.suave;
-    let vx = x;
-    if (sn !== 'neu') { ctx.fillStyle = cor; ctx.beginPath(); const ty = yy + 107; if (sn === 'pos') { ctx.moveTo(x, ty); ctx.lineTo(x + 14, ty); ctx.lineTo(x + 7, ty - 13); } else { ctx.moveTo(x, ty - 13); ctx.lineTo(x + 14, ty - 13); ctx.lineTo(x + 7, ty); } ctx.fill(); vx += 20; }
-    txt(d.variacao, vx, yy + 108, `700 23px ${SANS}`, cor);
-  });
-  y += 3 + Math.ceil(ds.length / 3) * rh;
-  ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
-  if (e.destaquesNota) { ctx.font = `400 17px ${SANS}`; txt(cortar(ctx, quebrar(ctx, e.destaquesNota, W - 2 * P), 1, W - 2 * P)[0], P, y + 30, `400 17px ${SANS}`, COR.fraco); }
-  y += 92;
-  // gráficos
-  const secao = (t, yy) => { ctx.fillStyle = COR.laranja; ctx.fillRect(P, yy - 22, 14, 14); txt(t, P + 26, yy - 6, `600 40px ${SERIF}`, COR.azul); ctx.fillStyle = COR.azul; ctx.fillRect(P, yy + 8, W - 2 * P, 3); };
-  secao('Gráficos da semana', y); y += 36;
-  const gw = (W - 2 * P - 2 * 30) / 3, gh = 300;
-  e.mercados.graficos.slice(0, 3).forEach((g, k) => graficoCanvas(ctx, g, P + k * (gw + 30), y, gw, gh, txt));
-  y += gh + 40;
-  // Boletim Focus em destaque (painel azul)
+  const nx = fx - 20, nw = 300;
+  let ny = 70;
+  linhas(nome, `600 26px ${SERIF}`, nw, 1).forEach(l => { txt(l, nx, ny, `600 26px ${SERIF}`, COR.azul, 'right'); });
+  txt(fem ? 'Assessora de Investimentos' : 'Assessor de Investimentos', nx, ny += 26, `400 16px ${SANS}`, COR.suave, 'right');
+  if (assessor.escritorio.trim()) txt(linhas(assessor.escritorio.trim(), `400 15px ${SANS}`, nw, 1)[0], nx, ny += 22, `400 15px ${SANS}`, COR.fraco, 'right');
+  const wa = numeroWa(assessor.whatsapp); if (wa) txt('WhatsApp ' + formatarWa(wa), nx, ny += 22, `700 15px ${SANS}`, COR.azul, 'right');
+  ctx.fillStyle = COR.azul; ctx.fillRect(P, 150, larg, 3);
+
+  // de baixo para cima: rodapé, lembrete, Focus, gráficos e dados; o destaque fica no topo e o que sobrar aumenta os gráficos
+  const topo = 196;
+  const Mdes = linhas(e.manchete, `600 38px ${SERIF}`, larg, 3), Rdes = e.linhaFina ? linhas(e.linhaFina, `400 21px ${SANS}`, larg, 4) : [];
+  const hDest = 6 + Mdes.length * 46 + (Rdes.length ? 10 + Rdes.length * 29 : 0);
+  const Llem = imgCfg.lembrete && String(imgCfg.texto || '').trim() ? linhas(imgCfg.texto.trim(), `400 18px ${SANS}`, larg - 52, 4) : [];
+  const fcAlt = e.mercados.focus ? 92 + e.mercados.focus.linhas.length * 38 + 14 + 22 : 0;
+  const notaDI = linhas('DI futuro: a taxa de juros que o mercado negocia hoje para janeiro de 2031. É ela que define as taxas dos prefixados, CDBs e do Tesouro que você encontra hoje.', `400 16px ${SANS}`, larg, 2);
+  const fixo = 52 + 16 + (Llem.length ? 52 + Llem.length * 25 + 18 : 0) + fcAlt + 210 + 22 + notaDI.length * 22 + 12 + 98 + 20;
+  const sobra = (H - topo) - hDest - fixo;
+  const extraG = Math.max(0, Math.min(230, sobra - 10));
+  let base = H - 52;
+  ctx.fillStyle = COR.linha; ctx.fillRect(P, base, larg, 1);
+  txt('Material informativo. Não constitui recomendação de investimento.', P, H - 22, `400 15px ${SANS}`, COR.fraco);
+  txt('Fontes: Banco Central, B3, Yahoo Finance e InfoMoney', W - P, H - 22, `400 15px ${SANS}`, COR.fraco, 'right');
+  base -= 16;
+  if (Llem.length) {
+    const L = Llem, bh = 52 + L.length * 25;
+    const by = base - bh;
+    ctx.fillStyle = '#FFF1E8'; ctx.fillRect(P, by, larg, bh); ctx.fillStyle = COR.laranja; ctx.fillRect(P, by, 6, bh);
+    txt('Um pedido sincero', P + 28, by + 34, `700 19px ${SANS}`, COR.lt);
+    L.forEach((l, k) => txt(l, P + 28, by + 62 + k * 25, `400 18px ${SANS}`, COR.tinta));
+    base = by - 18;
+  }
   const fc = e.mercados.focus;
   if (fc) {
-    const fh = 118 + fc.linhas.length * 52 + 50;
-    ctx.fillStyle = COR.azul; ctx.fillRect(P, y, W - 2 * P, fh);
-    ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, W - 2 * P, 6);
-    txt('Boletim Focus', P + 36, y + 62, `600 44px ${SERIF}`, '#fff');
-    txt(`Mediana das projeções do mercado · coleta até ${fc.data}`, W - P - 36, y + 60, `400 18px ${SANS}`, 'rgba(255,255,255,.72)', 'right');
-    const c4 = W - P - 36, c3 = c4 - 135, c2 = c3 - 165, c1 = c2 - 135;
-    const cols = fc.anos.length > 1 ? [c1, c2, c3, c4] : [c3, c4];
-    const hy = y + 112;
-    fc.anos.forEach((a, i) => { txt(`${a} ant.`, cols[2 * i], hy, `700 18px ${SANS}`, 'rgba(255,255,255,.6)', 'right'); txt(a, cols[2 * i + 1], hy, `700 20px ${SANS}`, '#FFB089', 'right'); });
+    const fh = 92 + fc.linhas.length * 38 + 14, fy0 = base - fh;
+    ctx.fillStyle = COR.azul; ctx.fillRect(P, fy0, larg, fh);
+    ctx.fillStyle = COR.laranja; ctx.fillRect(P, fy0, larg, 5);
+    txt('Boletim Focus', P + 28, fy0 + 48, `600 32px ${SERIF}`, '#fff');
+    txt(`Mediana das projeções do mercado · coleta até ${fc.data}`, W - P - 28, fy0 + 46, `400 15px ${SANS}`, 'rgba(255,255,255,.72)', 'right');
+    const c4 = W - P - 28, c3 = c4 - 120, c2 = c3 - 150, c1 = c2 - 120;
+    const cols = fc.anos.length > 1 ? [c1, c2, c3, c4] : [c3, c4], hy = fy0 + 82;
+    fc.anos.forEach((a, i) => { txt(`${a} ant.`, cols[2 * i], hy, `700 15px ${SANS}`, 'rgba(255,255,255,.6)', 'right'); txt(a, cols[2 * i + 1], hy, `700 17px ${SANS}`, '#FFB089', 'right'); });
     fc.linhas.forEach((r, k) => {
-      const yy = hy + 50 + k * 52;
-      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(P + 36, yy - 37, W - 2 * P - 72, 1);
-      txt(r.indicador, P + 36, yy, `700 27px ${SANS}`, '#fff');
-      r.a.forEach(([an, at], i) => {
-        txt(an, cols[2 * i], yy, `400 24px ${SANS}`, 'rgba(255,255,255,.62)', 'right');
-        txt(at, cols[2 * i + 1], yy, `700 29px ${SANS}`, '#fff', 'right');
-      });
+      const yy = hy + 36 + k * 38;
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(P + 28, yy - 27, larg - 56, 1);
+      txt(r.indicador, P + 28, yy, `700 22px ${SANS}`, '#fff');
+      r.a.forEach(([an, at], i) => { txt(an, cols[2 * i], yy, `400 20px ${SANS}`, 'rgba(255,255,255,.62)', 'right'); txt(at, cols[2 * i + 1], yy, `700 24px ${SANS}`, '#fff', 'right'); });
     });
-    txt('“ant.” = projeção da semana anterior', P + 36, y + fh - 20, `400 16px ${SANS}`, 'rgba(255,255,255,.6)');
-    y += fh + 30;
+    base = fy0 - 22;
   }
-  // número da semana
-  if (e.numeroSemana.valor) {
-    const nh = 150;
-    ctx.fillStyle = COR.painel; ctx.fillRect(P, y, W - 2 * P, nh); ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, 6, nh);
-    txt('Número da semana', P + 32, y + 44, `700 21px ${SANS}`, COR.lt);
-    ctx.font = `600 76px ${SERIF}`; const vw = ctx.measureText(e.numeroSemana.valor).width;
-    txt(e.numeroSemana.valor, P + 32, y + 122, `600 76px ${SERIF}`, COR.lt);
-    const tx = P + 32 + Math.max(vw, 200) + 34, tw = W - P - 30 - tx;
-    ctx.font = `400 24px ${SANS}`;
-    const L = cortar(ctx, quebrar(ctx, e.numeroSemana.texto, tw), 3, tw);
-    let yy = y + nh / 2 - (L.length * 32) / 2 + 24;
-    L.forEach(l => { txt(l, tx, yy, `400 24px ${SANS}`, COR.tinta); yy += 32; });
-    y += nh + 50;
-  }
-  // destaque
-  txt('Destaque da semana', P, y, `700 23px ${SANS}`, COR.lt); y += 14;
-  ctx.font = `600 48px ${SERIF}`;
-  cortar(ctx, quebrar(ctx, e.manchete, W - 2 * P), 3, W - 2 * P).forEach(l => { y += 54; txt(l, P, y, `600 48px ${SERIF}`, COR.azul); });
+  const gh = 210 + extraG, gy = base - gh, gw = (larg - 2 * 28) / 3;
+  e.mercados.graficos.slice(0, 3).forEach((g, k) => graficoCanvas(ctx, g, P + k * (gw + 28), gy, gw, gh, txt, { tit: 24, sub: 14, lab: 14 }));
+  base = gy - 22;
+  // dados da semana + explicação do DI
+  const dh = 98, dy = base - notaDI.length * 22 - 12 - dh;
+  ctx.fillStyle = COR.linha; ctx.fillRect(P, dy, larg, 1); ctx.fillRect(P, dy + dh, larg, 1);
+  const ds = e.dadosImg.slice(0, 6), cw = larg / Math.max(1, ds.length);
+  ds.forEach((d, i) => {
+    const x = P + i * cw + (i ? 14 : 0);
+    if (i) { ctx.fillStyle = COR.linha; ctx.fillRect(P + i * cw, dy + 14, 1, dh - 28); }
+    txt(d.nome, x, dy + 30, `400 16px ${SANS}`, COR.suave);
+    txt(d.valor, x, dy + 62, `700 ${d.valor.length > 8 ? 22 : 25}px ${SANS}`, COR.azul);
+    const sn = /p\.p\.|%/.test(d.variacao) ? sinal(d.variacao) : 'neu', cor = sn === 'pos' ? COR.alta : sn === 'neg' ? COR.baixa : COR.suave;
+    let vx = x;
+    if (sn !== 'neu') { ctx.fillStyle = cor; ctx.beginPath(); const ty = dy + 85; if (sn === 'pos') { ctx.moveTo(x, ty); ctx.lineTo(x + 11, ty); ctx.lineTo(x + 5.5, ty - 10); } else { ctx.moveTo(x, ty - 10); ctx.lineTo(x + 11, ty - 10); ctx.lineTo(x + 5.5, ty); } ctx.fill(); vx += 15; }
+    ctx.font = `700 15px ${SANS}`;
+    txt(cortar(ctx, [d.variacao], 1, cw - 22 - (vx - x))[0], vx, dy + 86, `700 15px ${SANS}`, cor);
+  });
+  notaDI.forEach((l, k) => txt(l, P, dy + dh + 26 + k * 22, `400 16px ${SANS}`, COR.fraco));
+  // destaque + resumo da notícia, no espaço entre o cabeçalho e os dados
+  const fundo = dy - 20;
+  txt('Destaque da semana', P, topo, `700 19px ${SANS}`, COR.lt);
+  let y = topo + 6;
+  const disp = fundo - y;
+  const maxM = Math.max(1, Math.min(3, Math.floor((disp - 30) / 46)));
+  const M = linhas(e.manchete, `600 38px ${SERIF}`, larg, maxM);
+  M.forEach(l => { y += 46; txt(l, P, y, `600 38px ${SERIF}`, COR.azul); });
   if (e.linhaFina) {
-    ctx.font = `400 23px ${SANS}`; y += 8;
-    cortar(ctx, quebrar(ctx, e.linhaFina, W - 2 * P), 2, W - 2 * P).forEach(l => { y += 32; txt(l, P, y, `400 23px ${SANS}`, COR.suave); });
+    const maxR = Math.max(0, Math.min(5, Math.floor((fundo - y - 14) / 29)));
+    if (maxR) { y += 10; linhas(e.linhaFina, `400 21px ${SANS}`, larg, maxR).forEach(l => { y += 29; txt(l, P, y, `400 21px ${SANS}`, COR.suave); }); }
   }
-  y += 34; ctx.fillStyle = COR.linha; ctx.fillRect(P, y, W - 2 * P, 1);
-  // resumo (corta tópicos se a imagem passar do limite)
-  const rodapeH = 90 + (assessor.comentario.trim() ? 190 : 0);
-  y += 54; txt('A semana em resumo', P, y, `600 36px ${SERIF}`, COR.azul); y += 10;
-  ctx.font = `400 25px ${SANS}`;
-  const resumoImg = e.resumo.filter(t => !linhasMercado.has(t));
-  for (const t of (resumoImg.length ? resumoImg : e.resumo)) {
-    const L = quebrar(ctx, t, W - 2 * P - 30);
-    if (limiteH && y + 18 + L.length * 36 + rodapeH > limiteH) break;
-    y += 18;
-    ctx.fillStyle = COR.laranja; ctx.fillRect(P, y + 12, 11, 11);
-    L.forEach(l => { y += 36; txt(l, P + 30, y, `400 25px ${SANS}`, COR.tinta); });
-  }
-  // comentário do assessor
-  if (assessor.comentario.trim()) {
-    y += 30; ctx.font = `italic 400 25px ${SERIF}`;
-    const L = cortar(ctx, quebrar(ctx, assessor.comentario.trim(), W - 2 * P - 50), 3, W - 2 * P - 50), h = 40 + L.length * 34 + 34;
-    ctx.fillStyle = COR.painel; ctx.fillRect(P, y, W - 2 * P, h); ctx.fillStyle = COR.laranja; ctx.fillRect(P, y, 5, h);
-    let yy = y + 14; L.forEach(l => { yy += 34; txt(l, P + 26, yy, `italic 400 25px ${SERIF}`, COR.tinta); });
-    txt(nome, P + 26, yy + 34, `700 19px ${SANS}`, COR.azul); y += h;
-  }
-  y += 50;
-  ctx.fillStyle = COR.linha; ctx.fillRect(P, y - 20, W - 2 * P, 1);
-  txt('Material informativo. Não constitui recomendação de investimento.', P, y + 12, `400 17px ${SANS}`, COR.fraco);
-  txt('Fontes: Banco Central, Yahoo Finance e InfoMoney', W - P, y + 12, `400 17px ${SANS}`, COR.fraco, 'right');
-  return y + 44;
 }
 let imgBlob = null, tImg;
 async function gerarImagem() {
   if (!edicao) return null;
   try { await Promise.all([`600 50px ${SERIF}`, `700 36px ${SERIF}`, `italic 400 25px ${SERIF}`, `400 25px ${SANS}`, `700 25px ${SANS}`].map(f => document.fonts.load(f))); } catch (_) {}
   await carregarFoto();
-  const W = 1080, MAXH = 2400;
-  const rasc = document.createElement('canvas'); rasc.width = W; rasc.height = 5000;
-  const h = Math.max(1350, Math.min(MAXH, desenhar(rasc.getContext('2d'), W, edicao, MAXH)));
-  const c = document.createElement('canvas'); c.width = W; c.height = h;
-  desenhar(c.getContext('2d'), W, edicao, h);
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  desenhar(c.getContext('2d'), W, H, edicao);
   imgBlob = await new Promise(r => c.toBlob(r, 'image/png'));
   const img = q('#imgPrev'); if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
   img.dataset.url = URL.createObjectURL(imgBlob); img.src = img.dataset.url;
@@ -961,6 +956,11 @@ function atualizarSaidas() {
   clearTimeout(tImg);
   if (q('details[data-fold="pan-imagem"]').open) tImg = setTimeout(gerarImagem, 200);
 }
+const salvarImg = () => { store.set(LS_I, imgCfg); clearTimeout(tImg); tImg = setTimeout(gerarImagem, 250); };
+q('#fLembrete').checked = !!imgCfg.lembrete; q('#fLembreteTxt').value = imgCfg.texto || '';
+q('#fLembrete').addEventListener('change', e => { imgCfg.lembrete = e.target.checked; salvarImg(); });
+q('#fLembreteTxt').addEventListener('input', e => { imgCfg.texto = e.target.value.slice(0, 330); salvarImg(); });
+q('#btnLembretePadrao').addEventListener('click', () => { imgCfg.texto = LEMBRETE_PADRAO; q('#fLembreteTxt').value = LEMBRETE_PADRAO; salvarImg(); });
 q('details[data-fold="pan-imagem"]').addEventListener('toggle', e => { if (e.target.open) gerarImagem(); });
 q('#btnImgBaixar').addEventListener('click', async () => {
   const b = await gerarImagem(); if (!b) return;
@@ -982,7 +982,8 @@ modelosPainel();
 
 /* ---------- início ---------- */
 (async () => {
-  const [s, b] = await Promise.allSettled([carregarDados('semanal.json'), carregarDados('bcb.json')]);
+  const [s, b, mj] = await Promise.allSettled([carregarDados('semanal.json'), carregarDados('bcb.json'), carregarDados('mercado.json')]);
+  if (mj.status === 'fulfilled' && mj.value) DI_AGORA = (mj.value.di || []).find(d => d.cod === 'DI1F31') || null;
   if (s.status === 'fulfilled' && s.value) SEM = Object.assign({ hist: {}, noticias: [] }, s.value);
   else toast('Cotações e notícias da semana indisponíveis no momento');
   if (b.status === 'fulfilled') BCB = b.value;

@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#22105a">
 <title>Panorama semanal · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202611301916">
-<link rel="stylesheet" href="assets/panorama-fontes.css?v=202611301916">
-<link rel="stylesheet" href="assets/panorama.css?v=202611301916">
+<link rel="stylesheet" href="assets/style.css?v=202612010748">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202612010748">
+<link rel="stylesheet" href="assets/panorama.css?v=202612010748">
 </head>
 <body data-ticker="off">
 <header class="top" data-page="panorama"></header>
@@ -77,7 +77,10 @@
 
       <details class="card fold" data-fold="pan-imagem">
         <summary><h2>6. Imagem para grupos e comunidade</h2><span class="fold-prev">O resumo da semana numa imagem só, para o WhatsApp</span><span class="chev">▾</span></summary>
-        <p class="note">Uma imagem vertical com os números da semana, os gráficos do Ibovespa, do dólar e da Selic, o Boletim Focus, o destaque e o resumo. Ela acompanha o que estiver no painel.</p>
+        <p class="note">Imagem de 1080 × 1350 (formato 4:5, aparece inteira na conversa do WhatsApp): notícia destaque com o resumo, dados da semana (Ibovespa, dólar, S&amp;P 500, Nasdaq, Selic e DI futuro de janeiro de 2031), gráficos e Boletim Focus. Ela acompanha o que estiver no painel.</p>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:600"><input type="checkbox" id="fLembrete" style="width:18px;height:18px;accent-color:var(--orange)"> Incluir o lembrete da pesquisa de satisfação</label>
+        <label class="f">Texto do lembrete <small>fica salvo para as próximas semanas</small><textarea id="fLembreteTxt" rows="4" maxlength="330"></textarea></label>
+        <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" id="btnLembretePadrao">↺ Texto do site</button></div>
         <div class="row" style="margin-top:8px">
           <button type="button" class="sm" id="btnImgBaixar">⬇️ Baixar imagem</button>
           <button type="button" class="sm secondary" id="btnImgShare" hidden>📤 Compartilhar imagem + texto</button>
@@ -114,7 +117,7 @@
             <div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-restaurar="em">↺ Voltar ao modelo do site</button></div>
           </details>
         </div>
-        <p class="note">No modelo, estes códigos viram os dados da semana: <code>{periodo}</code> <code>{destaque}</code> <code>{ibovespa}</code> <code>{dolar}</code> <code>{sp500}</code> <code>{nasdaq}</code> <code>{selic}</code> <code>{brent}</code> <code>{numero}</code> <code>{focus}</code> <code>{resumo}</code> <code>{noticias}</code> <code>{nome}</code> <code>{assinatura}</code>. O site não envia nada: você escolhe os destinatários no seu WhatsApp ou e-mail.</p>
+        <p class="note">No modelo, estes códigos viram os dados da semana: <code>{periodo}</code> <code>{destaque}</code> <code>{ibovespa}</code> <code>{dolar}</code> <code>{sp500}</code> <code>{nasdaq}</code> <code>{selic}</code> <code>{di}</code> <code>{brent}</code> <code>{numero}</code> <code>{focus}</code> <code>{resumo}</code> <code>{noticias}</code> <code>{nome}</code> <code>{assinatura}</code>. O site não envia nada: você escolhe os destinatários no seu WhatsApp ou e-mail.</p>
       </details>
     </div>
 
@@ -129,7 +132,7 @@
   </div>
   <input type="file" id="fileFoto" accept="image/*" hidden>
 </main>
-<script src="assets/common.js?v=202611301916"></script>
-<script src="assets/panorama.js?v=202611301916"></script>
+<script src="assets/common.js?v=202612010748"></script>
+<script src="assets/panorama.js?v=202612010748"></script>
 </body>
 </html>

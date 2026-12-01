@@ -58,6 +58,21 @@ def historico_fx_fechamento(sym):
     return sorted(out.items())
 
 
+DI_CONTRATO = "DI1F31"   # juros futuros de janeiro de 2031, pedido do usuário para o Panorama
+
+
+def di_futuro_hoje():
+    """Taxa do DI futuro na B3. Grava no dia de hoje só durante/depois do pregão (a partir das 9h de Brasília, dias úteis):
+    antes disso a B3 ainda mostra o último negócio do dia anterior."""
+    agora = datetime.now(timezone.utc) - timedelta(hours=3)
+    if agora.weekday() >= 5 or agora.hour < 9:
+        return None
+    j = json.loads(get(f"https://cotacao.b3.com.br/mds/api/v1/instrumentQuotation/{DI_CONTRATO}", 30))
+    q = ((j.get("Trad") or [{}])[0].get("scty") or {}).get("SctyQtn") or {}
+    taxa = q.get("curPrc")
+    return (agora.date().isoformat(), round(taxa, 3)) if taxa else None
+
+
 def resumo_da_materia(link):
     """Descrição curta publicada pelo próprio site na página da matéria (meta description)."""
     try:
@@ -143,6 +158,16 @@ def main():
             log("hist", k, v)
             v = (ant.get("hist") or {}).get(k, [])
         out["hist"][k] = v
+    # 1b) DI futuro: a B3 não dá histórico; o arquivo vai se formando a cada rodada (últimos 120 dias)
+    di = dict((ant.get("hist") or {}).get("di1f31") or [])
+    try:
+        hoje = di_futuro_hoje()
+        if hoje:
+            di[hoje[0]] = hoje[1]
+    except Exception as e:
+        log("di", e)
+    lim_di = (datetime.now(timezone.utc) - timedelta(days=120)).date().isoformat()
+    out["hist"]["di1f31"] = sorted((d, v) for d, v in di.items() if d >= lim_di)
     # 2) arquivo de notícias da semana
     limite = (datetime.now(timezone.utc) - timedelta(days=DIAS_ARQUIVO)).isoformat()
     arquivo = {n["link"]: n for n in ant.get("noticias", []) if (n.get("data") or "") >= limite}
