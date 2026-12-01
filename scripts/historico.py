@@ -46,7 +46,10 @@ def mes_atual_incompleto(serie):
 
 
 def yahoo_mensal(sym):
-    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=max&interval=1mo"))
+    # com range=max o Yahoo troca para barras trimestrais em séries longas (S&P 500 desde 1927): usar período explícito
+    p1 = int(datetime(INICIO - 1, 11, 1, tzinfo=timezone.utc).timestamp())
+    p2 = int(datetime.now(timezone.utc).timestamp())
+    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?period1={p1}&period2={p2}&interval=1mo"))
     r = j["chart"]["result"][0]
     off = r["meta"].get("gmtoffset") or 0
     ts = r.get("timestamp") or []
@@ -140,6 +143,7 @@ def main():
         fontes["ifix"] = "XFIX11 (ETF que replica o IFIX)"
         return variacoes(yahoo_mensal("XFIX11.SA"))
     tenta("ifix", ifix)
+    log("fontes", fontes)
     S = {k: [p for p in v if p[0] >= f"{INICIO}-01"] for k, v in S.items()}
     os.makedirs(DATA_DIR, exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
