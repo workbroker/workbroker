@@ -72,6 +72,11 @@ jobs:
         timeout-minutes: 8
         env:
           FORCAR: ${{ github.event_name == 'push' && '1' || '' }}
+      - name: Histórico mensal para o comparador (uma vez por dia)
+        run: python scripts/historico.py || true
+        timeout-minutes: 6
+        env:
+          FORCAR: ${{ github.event_name == 'push' && '1' || '' }}
       - name: XP Inc. (uma vez por dia)
         run: python scripts/xp.py || true
         timeout-minutes: 8
