@@ -33,22 +33,56 @@ const regime = a => a.tipo === 'poup' ? 'isento' : (a.ir || (a.isento ? 'isento'
 let ULT = null;
 
 function salvar() {
-  store.set('rw_comparador', { v: 2, ATIVOS, pas: PAS, campos: Object.fromEntries(['cv_valor', 'cv_aporte', 'cv_prazo', 'cv_un', 'cv_cdi', 'cv_ipca', 'cv_selic', 'cv_poup'].map(k => [k, $(k).value])) });
+  store.set('rw_comparador', { v: 2, ATIVOS: ATIVOS.map(({ _aberto, ...a }) => a), pas: PAS, campos: Object.fromEntries(['cv_valor', 'cv_aporte', 'cv_prazo', 'cv_un', 'cv_cdi', 'cv_ipca', 'cv_selic', 'cv_poup'].map(k => [k, $(k).value])) });
 }
 
+const IR_BADGE = { regressiva: 'IR regressivo', isento: 'Isento de IR', fixo15: 'IR 15% fixo · sem come-cotas', fundolp: 'Come-cotas · longo prazo', fundocp: 'Come-cotas · curto prazo' };
+function controleTaxa(a) {
+  const inp = `<input data-k="taxa" inputmode="decimal" value="${esc(a.taxa)}" aria-label="Taxa de ${esc(a.nome)}">`;
+  if (a.tipo === 'poup') return '<span>regra da poupança</span>';
+  if (a.tipo === 'pos') return `${inp}<span>% do CDI</span>`;
+  if (a.tipo === 'pre') return `${inp}<span>% ao ano</span>`;
+  return `<span>${a.tipo === 'ipca' ? 'IPCA' : 'Selic'} +</span>${inp}<span>%</span>`;
+}
 function renderAtivos() {
   $('lista').innerHTML = ATIVOS.map((a, i) => `
-    <div class="at" data-id="${a.id}">
+    <div class="at2" data-id="${a.id}">
       <span class="cor" style="background:${CORES[i % CORES.length]}"></span>
-      <label class="f nm">Nome<input data-k="nome" value="${esc(a.nome)}"></label>
-      <label class="f">Tipo<select data-k="tipo">${TIPOS.map(([k, t]) => `<option value="${k}" ${a.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label class="f tx">${a.tipo === 'poup' ? 'Taxa' : a.tipo === 'pos' ? '% do CDI' : a.tipo === 'pre' ? '% ao ano' : 'Spread % a.a.'}<input data-k="taxa" inputmode="decimal" value="${esc(a.taxa)}" ${a.tipo === 'poup' ? 'disabled placeholder="regra da poupança"' : ''}></label>
-      <label class="f tx">Custo <small>% a.a.</small><input data-k="custo" inputmode="decimal" value="${esc(a.custo)}" placeholder="0" title="Taxa de administração ou custódia ao ano"></label>
-      <label class="f">Imposto de renda<select data-k="ir" ${a.tipo === 'poup' ? 'disabled' : ''}>${IRS.map(([k, t]) => `<option value="${k}" ${regime(a) === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <button type="button" class="ghost rm" title="Remover" aria-label="Remover">✕</button>
+      <div><div class="at2-nome">${esc(a.nome)}</div><span class="at2-ir ${regime(a) === 'isento' ? 'isento' : ''}">${IR_BADGE[regime(a)]}</span></div>
+      <div class="at2-taxa">${controleTaxa(a)}</div>
+      <button type="button" class="ghost ico ed" title="Editar nome, tipo e IR" aria-label="Editar ${esc(a.nome)}" aria-expanded="${a._aberto ? 'true' : 'false'}">⚙︎</button>
+      <button type="button" class="ghost ico rm" title="Remover" aria-label="Remover ${esc(a.nome)}">✕</button>
+      <div class="at2-adv" ${a._aberto ? '' : 'hidden'}>
+        <label class="f">Nome<input data-k="nome" value="${esc(a.nome)}"></label>
+        <label class="f">Tipo de rendimento<select data-k="tipo">${TIPOS.map(([k, t]) => `<option value="${k}" ${a.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="f">Imposto de renda<select data-k="ir" ${a.tipo === 'poup' ? 'disabled' : ''}>${IRS.map(([k, t]) => `<option value="${k}" ${regime(a) === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      </div>
     </div>`).join('');
-  $('addInfo').textContent = ATIVOS.length >= 8 ? 'Máximo de 8 ativos.' : `${ATIVOS.length} de até 8 ativos`;
+  const usados = new Set(ATIVOS.map(a => a.nome));
+  const livres = Object.keys(PRESETS).filter(k => !usados.has(k));
+  $('presets').innerHTML = ATIVOS.length >= 8 ? '' : (livres.length ? '<span>Sugestões:</span>' : '') + livres.map(k => `<button type="button" data-p="${esc(k)}">+ ${esc(k)}</button>`).join('');
+  $('addInfo').textContent = ATIVOS.length >= 8 ? 'Máximo de 8 investimentos. Remova um para adicionar outro.' : `${ATIVOS.length} de até 8 investimentos · toque em ⚙︎ para mudar o tipo ou o IR.`;
 }
+const DESC = k => { const p = PRESETS[k]; return `${rotulo(p)} · ${IR_BADGE[p.tipo === 'poup' ? 'isento' : p.ir]}`; };
+function adicionar(nome) {
+  if (ATIVOS.length >= 8) { toast('Máximo de 8 investimentos'); return; }
+  if (PRESETS[nome]) ATIVOS.push(novo(nome));
+  else ATIVOS.push({ id: uid(), nome: nome || 'Meu investimento', tipo: 'pos', taxa: '100', ir: 'regressiva', custo: '', _aberto: true });
+  renderAtivos(); calcular();
+}
+let sugIdx = -1;
+function mostrarSug() {
+  const t = $('buscaAt').value.trim(), q = semAcento(t);
+  let L = Object.keys(PRESETS).filter(k => !q || semAcento(k).includes(q));   // primeiro pelo nome; se nada, pela descrição
+  if (q && !L.length) L = Object.keys(PRESETS).filter(k => semAcento(DESC(k)).includes(q));
+  const opts = L.map(k => ({ nome: k, desc: DESC(k) }));
+  if (t && !PRESETS[t]) opts.push({ nome: t, desc: 'criar investimento personalizado', novo: true });
+  if (!opts.length) { $('sug').hidden = true; return; }
+  sugIdx = Math.min(sugIdx, opts.length - 1);
+  $('sug').innerHTML = opts.map((o, i) => `<button type="button" data-n="${esc(o.nome)}" class="${i === sugIdx ? 'on' : ''}">${o.novo ? '+ ' : ''}${esc(o.nome)}<small>${esc(o.desc)}</small></button>`).join('');
+  $('sug').hidden = false;
+}
+function semAcento(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
 function taxaAnual(a, P) {
   const t = parseNum(a.taxa);
@@ -121,6 +155,7 @@ function calcular() {
   const out = $('out');
   const V = n('cv_valor') || 0, ap = n('cv_aporte') || 0, prazo = n('cv_prazo'), N = Math.round((prazo || 0) * parseInt($('cv_un').value, 10));
   const P = { V, ap, N, cdi: n('cv_cdi'), ipca: n('cv_ipca'), selic: n('cv_selic'), poup: n('cv_poup'), mes0: new Date().getMonth() };
+  $('premPrev').textContent = `CDI ${pct(P.cdi)} · Selic ${pct(P.selic)} · IPCA ${pct(P.ipca)} · poupança ${num2(P.poup)}% a.m.`;
   ULT = null;
   if (!(V > 0 || ap > 0) || !(N > 0)) { out.innerHTML = '<p class="note">Preencha o valor e o prazo.</p>'; return; }
   if (N > 600) { out.innerHTML = '<p class="note">Use um prazo de até 50 anos.</p>'; return; }
@@ -144,7 +179,7 @@ function calcular() {
         <td class="n ${x.fim.ir ? 'bad' : ''}">${x.isento ? 'isento' : '−' + brl(x.fim.ir)}${x.fim.cc > 0.005 ? `<div class="note" style="margin:0">${brl(x.fim.cc)} de come-cotas</div>` : x.reg === 'fixo15' ? '<div class="note" style="margin:0">15% fixo</div>' : ''}</td><td class="n"><b>${brl(x.fim.liq)}</b></td><td class="n good">${brl(x.ganho)}</td><td class="n">${num2(x.rentPer * 100)}%</td>
         ${ap ? '' : `<td class="n">${num2(x.liqAno * 100)}%</td><td class="n">${num2(x.pcCdi, 0)}%</td><td class="n ${x.real < 0 ? 'bad' : ''}">${num2(x.real * 100)}% a.a.</td>`}</tr>`).join('')}</tbody>
     </table></div>
-    <p class="note">Premissas constantes no prazo: CDI ${pct(P.cdi)}, Selic ${pct(P.selic)}, IPCA ${pct(P.ipca)} ao ano e poupança ${num2(P.poup, 2)}% ao mês. IR pela tabela regressiva no resgate${ap ? `, calculado para cada aporte conforme o tempo de cada um (${P.N} aportes, no fim de cada mês)` : ''}. ETF de renda fixa com prazo médio acima de 720 dias (como o LTBX11): 15% fixo sobre o ganho na venda, em qualquer prazo, sem come-cotas. Fundos abertos: come-cotas no último dia útil de maio e de novembro (15% nos de longo prazo e 20% nos de curto prazo), cobrado com a redução de cotas, e complemento no resgate até a alíquota final (tabela regressiva no longo prazo; 22,5% até 180 dias e 20% depois no curto prazo). "Custo" desconta taxa de administração ou de custódia ao ano. Não considera risco de crédito, liquidez ou marcação a mercado.${R.some(x => /LTBX11/i.test(x.a.nome)) ? ' LTBX11 (XP Asset): cerca de 92% em Tesouro Selic e 8% em Tesouro IPCA+ longo, taxa de administração de 0,14% ao ano; a parte em IPCA+ oscila com os juros, então o resultado pode ficar acima ou abaixo da Selic.' : ''} ${AVISO_SIMULACAO}</p>`;
+    <p class="note">Premissas constantes no prazo: CDI ${pct(P.cdi)}, Selic ${pct(P.selic)}, IPCA ${pct(P.ipca)} ao ano e poupança ${num2(P.poup, 2)}% ao mês. IR pela tabela regressiva no resgate${ap ? `, calculado para cada aporte conforme o tempo de cada um (${P.N} aportes, no fim de cada mês)` : ''}. ETF de renda fixa com prazo médio acima de 720 dias (como o LTBX11): 15% fixo sobre o ganho na venda, em qualquer prazo, sem come-cotas. Fundos abertos: come-cotas no último dia útil de maio e de novembro (15% nos de longo prazo e 20% nos de curto prazo), cobrado com a redução de cotas, e complemento no resgate até a alíquota final (tabela regressiva no longo prazo; 22,5% até 180 dias e 20% depois no curto prazo). "Custo" desconta taxa de administração ou de custódia ao ano. Custos já considerados (taxa de administração ou de custódia, ao ano): ${R.filter(x => parseNum(x.a.custo) > 0).map(x => `${esc(x.a.nome)} ${esc(String(x.a.custo))}%`).join(', ') || 'nenhum'}. Não considera risco de crédito, liquidez ou marcação a mercado.${R.some(x => /LTBX11/i.test(x.a.nome)) ? ' LTBX11 (XP Asset): cerca de 92% em Tesouro Selic e 8% em Tesouro IPCA+ longo, taxa de administração de 0,14% ao ano; a parte em IPCA+ oscila com os juros, então o resultado pode ficar acima ou abaixo da Selic.' : ''} ${AVISO_SIMULACAO}</p>`;
   grafico($('chart'), R, N);
   calcularPassado();
 }
@@ -253,23 +288,36 @@ function mensagemPassado() {
 }
 
 // ---------- eventos ----------
-$('presets').innerHTML = Object.keys(PRESETS).map(k => `<button type="button" data-p="${esc(k)}">+ ${esc(k)}</button>`).join('') + '<button type="button" data-p="">+ Personalizado</button>';
-$('presets').addEventListener('click', e => {
-  const b = e.target.closest('[data-p]'); if (!b) return;
-  if (ATIVOS.length >= 8) { toast('Máximo de 8 ativos'); return; }
-  ATIVOS.push(b.dataset.p ? novo(b.dataset.p) : { id: uid(), nome: 'Meu ativo', tipo: 'pos', taxa: '100', ir: 'regressiva', custo: '' });
-  renderAtivos(); calcular();
+$('presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) adicionar(b.dataset.p); });
+$('buscaAt').addEventListener('focus', () => { sugIdx = -1; mostrarSug(); });
+$('buscaAt').addEventListener('input', () => { sugIdx = 0; mostrarSug(); });
+$('buscaAt').addEventListener('keydown', e => {
+  const bs = [...$('sug').querySelectorAll('button')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugIdx = Math.max(0, Math.min(bs.length - 1, sugIdx + (e.key === 'ArrowDown' ? 1 : -1))); mostrarSug(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const b = bs[Math.max(0, sugIdx)]; if (b) { adicionar(b.dataset.n); $('buscaAt').value = ''; $('sug').hidden = true; $('buscaAt').blur(); } }
+  else if (e.key === 'Escape') { $('sug').hidden = true; }
 });
+$('sug').addEventListener('mousedown', e => e.preventDefault());
+$('sug').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; adicionar(b.dataset.n); $('buscaAt').value = ''; $('sug').hidden = true; $('buscaAt').blur(); });
+$('buscaAt').addEventListener('blur', () => setTimeout(() => { $('sug').hidden = true; }, 120));
 $('lista').addEventListener('input', e => {
-  const row = e.target.closest('.at'), k = e.target.dataset.k; if (!row || !k) return;
+  const row = e.target.closest('.at2'), k = e.target.dataset.k; if (!row || !k) return;
   const a = ATIVOS.find(x => x.id === row.dataset.id);
-  a[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-  if (k === 'tipo') { if (a.tipo === 'poup') a.ir = 'isento'; renderAtivos(); }
+  a[k] = e.target.value;
+  if (k === 'nome') row.querySelector('.at2-nome').textContent = a.nome;
+  if (k === 'tipo') {
+    if (a.tipo === 'poup') a.ir = 'isento';
+    const def = { pos: '100', pre: '13,5', ipca: '7,5', selic: '0,05', poup: '' };
+    a.taxa = def[a.tipo];   // a taxa muda de sentido com o tipo (% do CDI, % ao ano, spread)
+  }
+  if (k === 'tipo' || k === 'ir') { renderAtivos(); }
   calcular();
 });
 $('lista').addEventListener('click', e => {
-  if (!e.target.closest('.rm')) return;
-  const row = e.target.closest('.at'); ATIVOS = ATIVOS.filter(x => x.id !== row.dataset.id); renderAtivos(); calcular();
+  const row = e.target.closest('.at2'); if (!row) return;
+  const a = ATIVOS.find(x => x.id === row.dataset.id);
+  if (e.target.closest('.rm')) { ATIVOS = ATIVOS.filter(x => x.id !== row.dataset.id); renderAtivos(); calcular(); }
+  else if (e.target.closest('.ed')) { a._aberto = !a._aberto; renderAtivos(); }
 });
 $('restaurar').onclick = () => { ATIVOS = PADRAO.map(novo); renderAtivos(); calcular(); };
 ligarMensagem('msg', mensagem);
