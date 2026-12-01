@@ -1,7 +1,7 @@
 """Histórico mensal para o "Comparar com o passado" do comparador -> historico.json (uma vez por dia, ou no push com FORCAR).
 Cada série é a variação % de cada mês (aaaa-mm), desde 2006:
 - cdi (SGS 4391), ipca (SGS 433), poupanca (SGS 25 até abr/2012 e 195 depois: rentabilidade de quem aplicou no dia 1º);
-- ibov (^BVSP), spx e nasdaq em reais (^GSPC e ^IXIC multiplicados pelo dólar BRL=X, Yahoo) e também em dólar;
+- ibov (^BVSP), spx e nasdaq em reais (^GSPC e ^IXIC do Yahoo multiplicados pelo dólar PTAX de fim de mês, SGS 3696) e também em dólar;
 - ifix (estatísticas históricas da B3; se não responder, o ETF XFIX11 no Yahoo, desde 2020).
 IPCA + 4% é calculado no navegador a partir do IPCA."""
 import json, os, sys, base64, urllib.request, urllib.parse
@@ -58,7 +58,8 @@ def yahoo_mensal(sym):
     fech = {}
     for x, c in zip(ts, q):
         if c:
-            fech[datetime.fromtimestamp(x + off, timezone.utc).strftime("%Y-%m")] = c
+            # +12h: perto da mudança de horário de verão nos EUA a barra de 1º/11 cai em 31/10 se usar só o fuso atual
+            fech[datetime.fromtimestamp(x + off + 43200, timezone.utc).strftime("%Y-%m")] = c
     return fech   # aaaa-mm -> último preço do mês
 
 
@@ -120,10 +121,14 @@ def main():
     tenta("poupanca", poup)
 
     usd = {}
-    try:
-        usd = yahoo_mensal("BRL=X")
+    try:   # dólar de fim de mês do Banco Central (PTAX venda, SGS 3696)
+        usd = {d[:7]: v for d, v in sgs(3696, INICIO - 1, HOJE.year)}
     except Exception as e:
-        log("dólar", e)
+        log("dólar BC", e)
+        try:
+            usd = yahoo_mensal("BRL=X")
+        except Exception as e2:
+            log("dólar Yahoo", e2)
     tenta("ibov", lambda: variacoes(yahoo_mensal("^BVSP")))
     for nome, sym in (("spx", "^GSPC"), ("nasdaq", "^IXIC")):
         def em_reais(sym=sym):
