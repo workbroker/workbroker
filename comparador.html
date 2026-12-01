@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Comparador de investimentos · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612010748">
+<link rel="stylesheet" href="assets/style.css?v=202612010955">
 <style>
   .prem { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
   .presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
@@ -30,13 +30,28 @@
   @media (max-width: 560px) { .cp-bar { grid-template-columns: 1fr 110px; } .cp-bar .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; } }
   .tc td, .tc th { white-space: nowrap; }
   .tc tr.win td { background: var(--good-soft); }
+  .at { grid-template-columns: 8px minmax(140px, 1.3fr) minmax(140px, 1.1fr) minmax(80px, .6fr) minmax(70px, .5fr) minmax(150px, 1.1fr) 36px; }
+  @media (max-width: 760px) {
+    .at { grid-template-columns: 6px 1fr 1fr 36px; }
+    .at > .cor { grid-column: 1; grid-row: 1 / span 4; }
+    .at > .nm { grid-column: 2 / 4; grid-row: 1; }
+    .at > .rm { grid-column: 4; grid-row: 1; }
+    .at > :nth-child(3) { grid-column: 2 / 5; grid-row: 2; }
+    .at > :nth-child(4) { grid-column: 2; grid-row: 3; }
+    .at > :nth-child(5) { grid-column: 3 / 5; grid-row: 3; }
+    .at > :nth-child(6) { grid-column: 2 / 5; grid-row: 4; }
+  }
+  .pas-idx { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+  .pas-c { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; background: #f1f0f5; font-size: 13.5px; font-weight: 700; color: var(--indigo); cursor: pointer; }
+  .pas-c input { width: 16px; height: 16px; accent-color: var(--orange); margin: 0; }
+  .pas-c i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 </style>
 </head>
 <body>
 <header class="top" data-page="rf"></header>
 <main>
   <h1>Comparador de investimentos</h1>
-  <p class="lead">Quanto o mesmo dinheiro renderia em cada opção, já descontando o imposto de renda. Escolha os ativos, o tipo (pós, pré, IPCA+, Selic+ ou poupança), se é isento e a taxa.</p>
+  <p class="lead">Quanto o mesmo dinheiro renderia em cada opção, já descontando o imposto de renda. Escolha os ativos, o tipo (pós, pré, IPCA+, Selic+ ou poupança), a taxa e como é o IR: tabela regressiva, isento, 15% fixo (ETF de renda fixa, como o LTBX11) ou fundo com come-cotas.</p>
 
   <div class="card">
     <h2>1. Valor e prazo</h2>
@@ -66,8 +81,18 @@
     <div class="card-head"><h2>3. Resultado</h2><button class="sm secondary no-print" type="button" id="msg">💬 Mensagem para o cliente</button></div>
     <div id="out"><p class="note">Preencha o valor e o prazo.</p></div>
   </div>
+
+  <details class="card fold" data-fold="cmp-passado" id="passado" style="margin-top:14px">
+    <summary><h2>4. Comparar com o passado</h2><span class="fold-prev">Opcional · quanto o mesmo dinheiro teria rendido na poupança, CDI, IPCA + 4%, Ibovespa, IFIX, S&amp;P 500 e Nasdaq</span><span class="chev">▾</span></summary>
+    <div class="prem" style="margin-top:8px">
+      <label class="f">Período<select id="pas_per"><option value="sim">Mesmo prazo da simulação</option><option value="12">Últimos 12 meses</option><option value="24">Últimos 2 anos</option><option value="36">Últimos 3 anos</option><option value="60">Últimos 5 anos</option><option value="120">Últimos 10 anos</option></select></label>
+    </div>
+    <div class="pas-idx" id="pas_idx"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:4px 0 10px"><input type="checkbox" id="pas_msg" style="width:16px;height:16px;accent-color:var(--orange)"> Incluir na mensagem para o cliente</label>
+    <div id="pasOut"></div>
+  </details>
 </main>
-<script src="assets/common.js?v=202612010748"></script>
-<script src="assets/comparador.js?v=202612010748"></script>
+<script src="assets/common.js?v=202612010955"></script>
+<script src="assets/comparador.js?v=202612010955"></script>
 </body>
 </html>
