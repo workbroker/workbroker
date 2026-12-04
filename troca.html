@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Troca de ativos · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202612040723">
+<style>
+  .grid2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .prem { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .lado h2 { display: flex; align-items: center; gap: 8px; }
+  .lado h2 i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .sub-prem summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 14px; color: var(--indigo); }
+  .sub-prem summary::-webkit-details-marker { display: none; }
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 12px 0; }
+  .kpi { background: #f7f6fb; border-radius: 14px; padding: 12px 14px; }
+  .kpi span { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .kpi b { display: block; font-size: 22px; color: var(--indigo); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.good b { color: var(--good); } .kpi.bad b { color: var(--bad); }
+  .cp-bar { display: grid; grid-template-columns: 210px minmax(0, 1fr) 150px; gap: 10px; align-items: center; margin: 9px 0; }
+  .cp-bar .nm { font-weight: 800; font-size: 14px; color: var(--indigo); }
+  .cp-bar .nm small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); }
+  .cp-bar .tr { height: 26px; background: #f1f0f5; border-radius: 8px; overflow: hidden; }
+  .cp-bar .fl { height: 100%; border-radius: 8px; }
+  .cp-bar .vl { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cp-bar .vl small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  @media (max-width: 640px) { .cp-bar { grid-template-columns: 1fr auto; } .cp-bar .tr { grid-column: 1 / -1; grid-row: 2; } }
+  .passo { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .passo:last-child { border-bottom: 0; }
+  .passo b { font-variant-numeric: tabular-nums; text-align: right; }
+</style>
+</head>
+<body>
+<header class="top" data-page="rf"></header>
+<main>
+  <h1>Troca de ativos</h1>
+  <p class="lead">Vale a pena vender um ativo com deságio para comprar outro que paga mais? Coloque o ativo de saída, o deságio, quanto ele rendeu no ano, o ativo novo, a taxa e o ágio, e veja o resultado da troca em 1 ano.</p>
+
+  <div class="grid2">
+    <div class="card lado">
+      <h2><i style="background:#9c96b5"></i>1. Ativo de saída</h2>
+      <label class="f">Nome do ativo <small>opcional</small><input id="s_nome" maxlength="60" placeholder="Ex.: CDB Banco X 2028" autocomplete="off"></label>
+      <div class="prem" style="margin-top:8px">
+        <label class="f">Valor na carteira hoje (R$)<input id="s_valor" inputmode="decimal" placeholder="100.000"></label>
+        <label class="f">Deságio na venda (%)<input id="s_desagio" inputmode="decimal" placeholder="2"></label>
+      </div>
+      <div class="prem" style="margin-top:8px">
+        <label class="f">Quanto rendeu no ano (%) <small>últimos 12 meses</small><input id="s_rendeu" inputmode="decimal" placeholder="13"></label>
+        <label class="f">Se mantiver, rende (% em 12 meses) <small>vazio = o mesmo</small><input id="s_futuro" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div class="card lado">
+      <h2><i style="background:#ff5a00"></i>2. Ativo novo</h2>
+      <label class="f">Nome do ativo <small>opcional</small><input id="n_nome" maxlength="60" placeholder="Ex.: Debênture Y IPCA+ 2032" autocomplete="off"></label>
+      <div class="prem" style="margin-top:8px;grid-template-columns:1fr">
+        <label class="f">Quanto vai pagar<div class="combo"><input id="n_taxa" inputmode="decimal" placeholder="110"><select id="n_idx"><option value="pctcdi">% do CDI</option><option value="cdimais">CDI + % a.a.</option><option value="pre">% ao ano (pré)</option><option value="ipcamais">IPCA + % a.a.</option></select></div></label>
+        <label class="f">Ágio na carteira do cliente (%) <small>quanto ele já aparece acima do valor aplicado</small><input id="n_agio" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <details class="sub-prem" style="margin-top:12px">
+        <summary><b>Premissas</b> <span id="premPrev" class="note" style="margin:0"></span> <span class="note" style="margin:0">· ajustar</span></summary>
+        <div class="prem" style="margin-top:8px">
+          <label class="f">CDI <small>% a.a.</small><input id="p_cdi" inputmode="decimal"></label>
+          <label class="f">IPCA <small>% a.a.</small><input id="p_ipca" inputmode="decimal"></label>
+        </div>
+        <p class="note" id="premNota"></p>
+      </details>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>3. Resultado da troca em 1 ano</h2><button class="sm secondary no-print" type="button" id="msg">💬 Mensagem para o cliente</button></div>
+    <div id="out"><p class="note">Preencha o valor, o deságio e as taxas.</p></div>
+  </div>
+</main>
+<script src="assets/common.js?v=202612040723"></script>
+<script src="assets/troca.js?v=202612040723"></script>
+</body>
+</html>
