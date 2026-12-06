@@ -1,0 +1,851 @@
+{
+ "fonte": "InfoMoney",
+ "origem": "sitemap",
+ "atualizado": "2026-12-06T16:17:25+00:00",
+ "fontes": {
+  "ultimas": [
+   {
+    "titulo": "PT critica maioria no STF por validar Lei da Dosimetria",
+    "link": "https://www.infomoney.com.br/politica/pt-critica-maioria-no-stf-por-validar-lei-da-dosimetria/",
+    "data": "2026-12-06T15:24:55+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "STF forma maioria para validar Lei da Dosimetria, que pode reduzir pena de Bolsonaro",
+    "link": "https://www.infomoney.com.br/politica/stf-forma-maioria-para-validar-lei-da-dosimetria-que-pode-reduzir-pena-de-bolsonaro/",
+    "data": "2026-12-06T14:28:53+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Banco do Japão informou ao governo que planeja elevar juros para 1,5%",
+    "link": "https://www.infomoney.com.br/mercados/banco-do-japao-informou-ao-governo-que-planeja-elevar-juros-para-15/",
+    "data": "2026-12-06T13:45:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Fim da escala 6×1 pode encarecer passagem de ônibus em SP, diz Nunes",
+    "link": "https://www.infomoney.com.br/politica/fim-escala-6x1-passagem-onibus-sp-ricardo-nunes/",
+    "data": "2026-12-06T13:02:36+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Bolsonaro recebe alta hospitalar e volta à prisão domiciliar após duas semanas",
+    "link": "https://www.infomoney.com.br/politica/bolsonaro-alta-hospitalar-retorno-prisao-domiciliar/",
+    "data": "2026-12-06T12:51:03+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Ataque mata 8 trabalhadores e paralisa projeto de mineração de US$ 9 bi no Paquistão",
+    "link": "https://www.infomoney.com.br/mundo/ataque-paquistao-projeto-mineracao-ouro-cobre-barrick/",
+    "data": "2026-12-06T12:34:29+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Flávio Bolsonaro fala em ‘traíras’ e cobra lealdade em meio a racha no PL",
+    "link": "https://www.infomoney.com.br/politica/flavio-bolsonaro-trairas-lealdade-racha-pl/",
+    "data": "2026-12-06T12:07:45+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "PIB fraco e inflação resistente: o dilema do Banco Central para 2027",
+    "link": "https://www.infomoney.com.br/economia/economia-fraca-inflacao-cortes-selic-2027/",
+    "data": "2026-12-06T11:56:34+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "De Omaha a Londrina: como Warren Buffett moldou a trajetória de Cesar Paiva",
+    "link": "https://www.infomoney.com.br/onde-investir/warren-buffett-cesar-paiva-oraculo-de-londrina/",
+    "data": "2026-12-06T11:11:00+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Ações a 6 vezes o lucro: onde a Real Investor vê oportunidades para 2027",
+    "link": "https://www.infomoney.com.br/onde-investir/acoes-2027-real-investor-oportunidades-bolsa/",
+    "data": "2026-12-06T11:08:00+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Onde Investir 2027 reúne grandes nomes do mercado a partir de 2ª; veja a programação",
+    "link": "https://www.infomoney.com.br/onde-investir/onde-investir-2027-evento-reune-maiores-nomes-do-mercado-veja-a-programacao/",
+    "data": "2026-12-06T11:00:00+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Além das ações baratas: o que Warren Buffett ensinou sobre a escolha de empresas",
+    "link": "https://www.infomoney.com.br/onde-investir/warren-buffett-acoes-baratas-qualidade-empresas/",
+    "data": "2026-12-06T11:00:00+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Harvard rejeitou Warren Buffett em minutos; ele disse que foi a “maior sorte” da vida",
+    "link": "https://www.infomoney.com.br/business/global/harvard-rejeitou-warren-buffett-em-minutos-ele-disse-que-foi-a-maior-sorte-da-vida/",
+    "data": "2026-12-06T08:00:00+00:00",
+    "categoria": "Business"
+   },
+   {
+    "titulo": "Americanos mais velhos aproveitam dólar forte e aumentam compras de luxo na Europa",
+    "link": "https://www.infomoney.com.br/business/global/americanos-mais-velhos-aproveitam-dolar-forte-e-aumentam-compras-de-luxo-na-europa/",
+    "data": "2026-12-06T08:00:00+00:00",
+    "categoria": "Business"
+   },
+   {
+    "titulo": "Fraudes, processos e data centers: as conexões do homem casado com Alice Huang",
+    "link": "https://www.infomoney.com.br/business/global/fraudes-processos-e-data-centers-as-conexoes-do-homem-casado-com-alice-huang/",
+    "data": "2026-12-06T08:00:00+00:00",
+    "categoria": "Business"
+   },
+   {
+    "titulo": "Para onde vai o dinheiro dos bilionários? Veja regiões e investimentos preferidos",
+    "link": "https://www.infomoney.com.br/onde-investir/para-onde-vai-o-dinheiro-dos-bilionarios-veja-regioes-e-investimentos-preferidos/",
+    "data": "2026-12-06T08:00:00+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Trump concede perdão a Billie Holiday, condenada por posse de drogas em 1947",
+    "link": "https://www.infomoney.com.br/mundo/trump-perdao-postumo-billie-holiday/",
+    "data": "2026-12-05T22:56:55+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Lula retira lesão de pele no braço e faz cirurgia nas pálpebras em SP",
+    "link": "https://www.infomoney.com.br/politica/lula-retira-lesao-de-pele-no-braco-e-faz-cirurgia-nas-palpebras-em-sp/",
+    "data": "2026-12-05T22:25:19+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Por que sete cidades terão de eleger novos prefeitos neste domingo? Veja lista",
+    "link": "https://www.infomoney.com.br/politica/eleicoes-suplementares-2026-sete-cidades/",
+    "data": "2026-12-05T21:57:46+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Execução de condenado por ataque a Fort Hood reacende debate sobre pena de morte",
+    "link": "https://www.infomoney.com.br/mundo/eua-executam-nidal-hasan-ataque-fort-hood/",
+    "data": "2026-12-05T21:17:05+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "OpenAI e Anthropic reforçam IA e antecipam mudança na segurança digital",
+    "link": "https://www.infomoney.com.br/mercados/openai-anthropic-criptografia-pos-quantica/",
+    "data": "2026-12-05T20:51:30+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Lula acusa sócios do Mercosul de violar regras e ameaça rever acordos",
+    "link": "https://www.infomoney.com.br/mundo/lula-acusa-paises-do-mercosul-de-violar-acordo-e-ameaca-revisar-regras/",
+    "data": "2026-12-05T20:44:10+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Irlanda apresenta novas propostas sobre emissão de CO₂ por automóveis na UE",
+    "link": "https://www.infomoney.com.br/business/irlanda-apresenta-novas-propostas-sobre-emissao-de-co%e2%82%82-por-automoveis-na-ue/",
+    "data": "2026-12-05T20:11:20+00:00",
+    "categoria": "Business"
+   },
+   {
+    "titulo": "Mercedes fecha acordo trabalhista para evitar fechamento de fábricas na Alemanha",
+    "link": "https://www.infomoney.com.br/business/mercedes-fecha-acordo-trabalhista-para-evitar-fechamento-de-fabricas-na-alemanha/",
+    "data": "2026-12-05T19:51:39+00:00",
+    "categoria": "Business"
+   },
+   {
+    "titulo": "Luigi Mangione pede em carta a juiza pena de, no máximo, 25 anos de prisão",
+    "link": "https://www.infomoney.com.br/mundo/luigi-mangione-pede-em-carta-a-juiza-pena-de-no-maximo-25-anos-de-prisao/",
+    "data": "2026-12-05T19:35:35+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Moraes pede vista em julgamento sobre escola cívico-militar em São Paulo",
+    "link": "https://www.infomoney.com.br/politica/moraes-pede-vista-em-julgamento-sobre-escola-civico-militar-em-sao-paulo/",
+    "data": "2026-12-05T19:25:25+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Homem está em estado grave após ser baleado por agente do ICE no Texas",
+    "link": "https://www.infomoney.com.br/mundo/homem-esta-em-estado-grave-apos-ser-baleado-por-agente-do-ice-no-texas/",
+    "data": "2026-12-05T19:12:04+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Houthis ameaçam atacar Aramco e Torre Faisaliah se Arábia Saudita atingir Sanaa",
+    "link": "https://www.infomoney.com.br/mundo/houthis-ameacam-atacar-aramco-e-torre-faisaliah-se-arabia-saudita-atingir-sanaa/",
+    "data": "2026-12-05T18:57:37+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Kit Mega da Virada: como jogar (e sonhar) com prêmio de R$ 1 bilhão",
+    "link": "https://www.infomoney.com.br/mercados/mega-da-virada-2026-premio-1-bilhao/",
+    "data": "2026-12-05T18:57:05+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Urna eletrônica ou cédula em papel? Em Gâmbia, voto é com bolinha de gude",
+    "link": "https://www.infomoney.com.br/mundo/urna-eletronica-ou-cedula-em-papel-em-gambia-voto-e-com-bolinha-de-gude/",
+    "data": "2026-12-05T18:35:00+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Criptografia sob pressão: Itália pede que empresas se preparem para mudanças",
+    "link": "https://www.infomoney.com.br/mercados/italia-recomenda-criptografia-pos-quantica/",
+    "data": "2026-12-05T18:22:58+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Projeto Mais Médicos Especialistas supera meta e chega a mais de 2 mil contratos",
+    "link": "https://www.infomoney.com.br/brasil/projeto-mais-medicos-especialistas-supera-meta-e-chega-a-mais-de-2-mil-contratos/",
+    "data": "2026-12-05T18:08:57+00:00",
+    "categoria": "Brasil"
+   },
+   {
+    "titulo": "Google e Mozilla vão abandonar padrão de criptografia após alerta de agência",
+    "link": "https://www.infomoney.com.br/mercados/google-mozilla-abandonam-criptografia-p256/",
+    "data": "2026-12-05T17:58:07+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Catar perde bilhões com crise em Ormuz e prevê atrasos em projetos de gás",
+    "link": "https://www.infomoney.com.br/mundo/catar-perdas-bilhoes-crise-estreito-ormuz/",
+    "data": "2026-12-05T17:49:52+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Comitiva da líder da oposição na Venezuela é alvo de pedras e garrafas",
+    "link": "https://www.infomoney.com.br/mundo/comitiva-da-lider-da-oposicao-na-venezuela-e-alvo-de-pedras-e-garrafas/",
+    "data": "2026-12-05T17:45:37+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Em meio a desequilíbrios globais, China promete reforçar consumo interno",
+    "link": "https://www.infomoney.com.br/economia/china-ampliar-demanda-interna-investimentos-2030/",
+    "data": "2026-12-05T17:41:43+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Exército dos EUA se prepara para executar por fuzilamento Nidal Hasan",
+    "link": "https://www.infomoney.com.br/mundo/exercito-dos-eua-se-prepara-para-executar-por-fuzilamento-nidal-hasan/",
+    "data": "2026-12-05T17:32:00+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Queda de caça dos EUA: Irã aponta fogo amigo e agência retira versão anterior",
+    "link": "https://www.infomoney.com.br/mercados/ira-queda-caca-eua-fogo-amigo-ormuz/",
+    "data": "2026-12-05T17:28:31+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Carteiras antigas de Bitcoin movimentam US$ 1,2 bilhão e abalam o mercado cripto",
+    "link": "https://www.infomoney.com.br/mercados/carteiras-antigas-de-bitcoin-movimentam-us-12-bilhao-e-abalam-o-mercado-cripto/",
+    "data": "2026-12-05T17:13:08+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "STF chega a 5 votos pela Lei da Dosimetria; veja quem ainda falta votar",
+    "link": "https://www.infomoney.com.br/politica/lei-dosimetria-stf-voto-nunes-marques/",
+    "data": "2026-12-05T17:05:24+00:00",
+    "categoria": "Política"
+   }
+  ],
+  "mercados": [
+   {
+    "titulo": "Banco do Japão informou ao governo que planeja elevar juros para 1,5%",
+    "link": "https://www.infomoney.com.br/mercados/banco-do-japao-informou-ao-governo-que-planeja-elevar-juros-para-15/",
+    "data": "2026-12-06T13:45:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "OpenAI e Anthropic reforçam IA e antecipam mudança na segurança digital",
+    "link": "https://www.infomoney.com.br/mercados/openai-anthropic-criptografia-pos-quantica/",
+    "data": "2026-12-05T20:51:30+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Kit Mega da Virada: como jogar (e sonhar) com prêmio de R$ 1 bilhão",
+    "link": "https://www.infomoney.com.br/mercados/mega-da-virada-2026-premio-1-bilhao/",
+    "data": "2026-12-05T18:57:05+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Criptografia sob pressão: Itália pede que empresas se preparem para mudanças",
+    "link": "https://www.infomoney.com.br/mercados/italia-recomenda-criptografia-pos-quantica/",
+    "data": "2026-12-05T18:22:58+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Google e Mozilla vão abandonar padrão de criptografia após alerta de agência",
+    "link": "https://www.infomoney.com.br/mercados/google-mozilla-abandonam-criptografia-p256/",
+    "data": "2026-12-05T17:58:07+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Queda de caça dos EUA: Irã aponta fogo amigo e agência retira versão anterior",
+    "link": "https://www.infomoney.com.br/mercados/ira-queda-caca-eua-fogo-amigo-ormuz/",
+    "data": "2026-12-05T17:28:31+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Carteiras antigas de Bitcoin movimentam US$ 1,2 bilhão e abalam o mercado cripto",
+    "link": "https://www.infomoney.com.br/mercados/carteiras-antigas-de-bitcoin-movimentam-us-12-bilhao-e-abalam-o-mercado-cripto/",
+    "data": "2026-12-05T17:13:08+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Nova linhagem de Mpox avança no Rio; veja o que dizem os especialistas",
+    "link": "https://www.infomoney.com.br/mercados/mpox-rio-634-casos-subclado-ib/",
+    "data": "2026-12-05T16:32:05+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Banco Mundial mira pacote de US$ 100 bilhões para países mais pobres",
+    "link": "https://www.infomoney.com.br/mercados/banco-mundial-meta-100-bilhoes-paises-mais-pobres/",
+    "data": "2026-12-05T15:29:23+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Bitcoin desaba 14% e flerta com os US$ 40 mil; o que está por trás da queda?",
+    "link": "https://www.infomoney.com.br/mercados/slug-bitcoin-cai-14-por-cento-24-horas-maxima-historica/",
+    "data": "2026-12-05T12:58:41+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "“Sem precedentes”: o que sinal inédito de apoio da China indica para ações do país?",
+    "link": "https://www.infomoney.com.br/mercados/sem-precedentes-o-que-sinal-inedito-de-apoio-da-china-indica-para-acoes-do-pais/",
+    "data": "2026-12-05T10:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Eleição terminou no zero a zero para quem já estava investido? Estudo responde",
+    "link": "https://www.infomoney.com.br/mercados/eleicao-terminou-no-zero-a-zero-para-quem-ja-estava-investido-estudo-responde/",
+    "data": "2026-12-05T08:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "RD Saúde (RADL3) aprova R$ 165,8 mi em proventos",
+    "link": "https://www.infomoney.com.br/mercados/rd-saude-radl3-aprova-r-1658-mi-em-proventos/",
+    "data": "2026-12-05T00:29:45+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Casas Bahia (BHIA3) adia novamente divulgação de resultados do 3º trimestre",
+    "link": "https://www.infomoney.com.br/mercados/casas-bahia-bhia3-adia-novamente-divulgacao-de-resultados-do-3o-trimestre/",
+    "data": "2026-12-04T22:38:06+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Nvidia anuncia que a divulgação do relatório 10-Q de resultados será adiada",
+    "link": "https://www.infomoney.com.br/mercados/nvidia-anuncia-que-a-divulgacao-do-relatorio-10-q-de-resultados-sera-adiada/",
+    "data": "2026-12-04T22:25:27+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Bolsas de NY funcionarão 23 horas por dia a partir de domingo; entenda",
+    "link": "https://www.infomoney.com.br/mercados/bolsas-de-ny-funcionarao-23-horas-por-dia-a-partir-de-domingo-entenda/",
+    "data": "2026-12-04T22:17:02+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Saúde: Santander rebaixa Fleury e Dasa e coloca Rede D’Or como principal recomendação",
+    "link": "https://www.infomoney.com.br/mercados/saude-santander-rebaixa-fleury-e-dasa-e-coloca-rede-dor-como-principal-recomendacao/",
+    "data": "2026-12-04T22:12:36+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Brava Energia (BRAV3): ações caem mais de 4% com queda da produção e do petróleo",
+    "link": "https://www.infomoney.com.br/mercados/brava-energia-brav3-acoes-caem-forte-com-queda-da-producao-e-do-petroleo/",
+    "data": "2026-12-04T21:55:39+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Bolsas de NY fecham em queda com techs diante de noticiário da OpenAI e Nvidia",
+    "link": "https://www.infomoney.com.br/mercados/nasdaq-e-sp-500-caem-com-nvidia-apos-noticia-de-atraso-de-relatorio-trimestral/",
+    "data": "2026-12-04T21:54:33+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ibovespa tem leve baixa nesta 6ª entre payroll e cautela fiscal e cai 3,5% na semana",
+    "link": "https://www.infomoney.com.br/mercados/ibovespa-sobe-com-corte-de-vagas-nos-eua-mas-temor-fiscal-no-brasil-limita-avanco/",
+    "data": "2026-12-04T21:53:15+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ibovespa fecha com leve queda, mas perde mais de 3% na semana; dólar sobe a R$ 5,70",
+    "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-04122026/",
+    "data": "2026-12-04T21:26:47+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ajuste fiscal crível no Brasil pode fazer dólar cair a R$ 5,45, aponta Goldman Sachs",
+    "link": "https://www.infomoney.com.br/mercados/dolar-ajuste-fiscal-crivel-no-brasil-pode-fazer-moeda-cair-a-r-545-aponta-goldman-sachs/",
+    "data": "2026-12-04T20:56:29+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Taxas fecham em alta, mas distantes dos picos da sessão, com pacote fiscal no foco",
+    "link": "https://www.infomoney.com.br/mercados/taxas-fecham-em-alta-mas-distantes-dos-picos-da-sessao-com-pacote-fiscal-no-foco/",
+    "data": "2026-12-04T20:39:37+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Petróleo cai com alívio nas preocupações com a oferta e Oriente Médio no radar",
+    "link": "https://www.infomoney.com.br/mercados/petroleo-abertura-fechamento-ira-eua-04122026/",
+    "data": "2026-12-04T20:30:42+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Dólar supera R$ 5,70 e avança 3,5% na semana, apesar de payroll fraco: o que explica?",
+    "link": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/",
+    "data": "2026-12-04T20:23:02+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Bitcoin estende perdas e cai abaixo dos US$ 50 mil com temores sobre criptografia",
+    "link": "https://www.infomoney.com.br/mercados/bitcoin-estende-queda-com-temores-sobre-ia-e-computacao-quantica-abalando-mercados/",
+    "data": "2026-12-04T19:11:41+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "BBI: Ajuste da CMED deve voltar a acompanhar a inflação em 2027, atingindo 5,8%",
+    "link": "https://www.infomoney.com.br/mercados/bbi-ajuste-da-cmed-deve-voltar-a-acompanhar-a-inflacao-em-2027-atingindo-58/",
+    "data": "2026-12-04T19:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Queda das margens de diesel: o que muda para Petrobras, PRIO e distribuidoras?",
+    "link": "https://www.infomoney.com.br/mercados/queda-das-margens-de-diesel-o-que-muda-para-petrobras-prio-e-distribuidoras/",
+    "data": "2026-12-04T18:35:52+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Como a IA da Meta pode mexer com o negócio de anúncios do Mercado Livre",
+    "link": "https://www.infomoney.com.br/mercados/como-a-ia-da-meta-pode-mexer-com-o-negocio-de-anuncios-do-mercado-livre/",
+    "data": "2026-12-04T17:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Payroll dos EUA expõe estagnação do emprego, mas inflação justifica alta de juros",
+    "link": "https://www.infomoney.com.br/mercados/payroll-dos-eua-estagnacao-juros-fed/",
+    "data": "2026-12-04T16:49:01+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Exterior pode “ajudar” o Ibovespa em meio à volatilidade do mercado com fiscal?",
+    "link": "https://www.infomoney.com.br/mercados/exterior-pode-ajudar-o-ibovespa-em-meio-a-volatilidade-do-mercado-com-fiscal/",
+    "data": "2026-12-04T16:45:06+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Isa Energia conclui obra de R$ 84 milhões e amplia transmissão no interior de SP",
+    "link": "https://www.infomoney.com.br/mercados/isa-energia-brasil-investe-r-84-mi-na-modernizacao-de-linha-de-transmissao-em-sp/",
+    "data": "2026-12-04T15:54:09+00:00",
+    "categoria": "Mercados"
+   }
+  ],
+  "economia": [
+   {
+    "titulo": "PIB fraco e inflação resistente: o dilema do Banco Central para 2027",
+    "link": "https://www.infomoney.com.br/economia/economia-fraca-inflacao-cortes-selic-2027/",
+    "data": "2026-12-06T11:56:34+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Em meio a desequilíbrios globais, China promete reforçar consumo interno",
+    "link": "https://www.infomoney.com.br/economia/china-ampliar-demanda-interna-investimentos-2030/",
+    "data": "2026-12-05T17:41:43+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Economistas alertam que choques de preços devem levar inflação ao pico de quatro anos",
+    "link": "https://www.infomoney.com.br/economia/economistas-alertam-que-choques-de-precos-devem-levar-inflacao-ao-pico-de-quatro-anos/",
+    "data": "2026-12-05T13:15:42+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Balança comercial registra superávit de US$ 7,7 bilhões em novembro",
+    "link": "https://www.infomoney.com.br/economia/balanca-comercial-registra-superavit-de-us-77-bilhoes-em-novembro/",
+    "data": "2026-12-04T19:28:09+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Desafio para a Previdência: pirâmide etária do Brasil assume forma de barril",
+    "link": "https://www.infomoney.com.br/economia/desafio-para-a-previdencia-piramide-etaria-do-brasil-assume-forma-de-barril/",
+    "data": "2026-12-04T17:22:24+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Fecundidade cai para 1,53 filhos por mulher em 2025, aponta estudo do IBGE",
+    "link": "https://www.infomoney.com.br/economia/fecundidade-cai-para-153-filhos-por-mulher-em-2025-aponta-estudo-do-ibge/",
+    "data": "2026-12-04T16:56:42+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Confiança do consumidor dos EUA surpreende e supera previsões em dezembro",
+    "link": "https://www.infomoney.com.br/economia/sentimento-do-consumidor-nos-eua-sobe-a-557-em-dezembro-mostra-previa/",
+    "data": "2026-12-04T15:58:44+00:00",
+    "categoria": "Economia"
+   }
+  ],
+  "politica": [
+   {
+    "titulo": "PT critica maioria no STF por validar Lei da Dosimetria",
+    "link": "https://www.infomoney.com.br/politica/pt-critica-maioria-no-stf-por-validar-lei-da-dosimetria/",
+    "data": "2026-12-06T15:24:55+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "STF forma maioria para validar Lei da Dosimetria, que pode reduzir pena de Bolsonaro",
+    "link": "https://www.infomoney.com.br/politica/stf-forma-maioria-para-validar-lei-da-dosimetria-que-pode-reduzir-pena-de-bolsonaro/",
+    "data": "2026-12-06T14:28:53+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Fim da escala 6×1 pode encarecer passagem de ônibus em SP, diz Nunes",
+    "link": "https://www.infomoney.com.br/politica/fim-escala-6x1-passagem-onibus-sp-ricardo-nunes/",
+    "data": "2026-12-06T13:02:36+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Bolsonaro recebe alta hospitalar e volta à prisão domiciliar após duas semanas",
+    "link": "https://www.infomoney.com.br/politica/bolsonaro-alta-hospitalar-retorno-prisao-domiciliar/",
+    "data": "2026-12-06T12:51:03+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Flávio Bolsonaro fala em ‘traíras’ e cobra lealdade em meio a racha no PL",
+    "link": "https://www.infomoney.com.br/politica/flavio-bolsonaro-trairas-lealdade-racha-pl/",
+    "data": "2026-12-06T12:07:45+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lula retira lesão de pele no braço e faz cirurgia nas pálpebras em SP",
+    "link": "https://www.infomoney.com.br/politica/lula-retira-lesao-de-pele-no-braco-e-faz-cirurgia-nas-palpebras-em-sp/",
+    "data": "2026-12-05T22:25:19+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Por que sete cidades terão de eleger novos prefeitos neste domingo? Veja lista",
+    "link": "https://www.infomoney.com.br/politica/eleicoes-suplementares-2026-sete-cidades/",
+    "data": "2026-12-05T21:57:46+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Moraes pede vista em julgamento sobre escola cívico-militar em São Paulo",
+    "link": "https://www.infomoney.com.br/politica/moraes-pede-vista-em-julgamento-sobre-escola-civico-militar-em-sao-paulo/",
+    "data": "2026-12-05T19:25:25+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "STF chega a 5 votos pela Lei da Dosimetria; veja quem ainda falta votar",
+    "link": "https://www.infomoney.com.br/politica/lei-dosimetria-stf-voto-nunes-marques/",
+    "data": "2026-12-05T17:05:24+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "“Volto à tarde para levar meu galego para casa”, diz Michelle sobre alta de Bolsonaro",
+    "link": "https://www.infomoney.com.br/politica/bolsonaro-alta-hospitalar-michelle/",
+    "data": "2026-12-05T16:20:23+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Caso Master: governo do DF quer entrar em ação contra ex-dirigentes do BRB",
+    "link": "https://www.infomoney.com.br/politica/justica-mantem-bloqueio-bens-ex-dirigentes-brb/",
+    "data": "2026-12-05T14:37:41+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Janones anuncia que Lula fará transmissão ao vivo neste domingo (6)",
+    "link": "https://www.infomoney.com.br/politica/janones-anuncia-que-lula-fara-transmissao-ao-vivo-neste-domingo-6/",
+    "data": "2026-12-05T14:24:20+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Cleitinho promete política de segurança mais dura que a de Bukele em Minas",
+    "link": "https://www.infomoney.com.br/politica/cleitinho-seguranca-publica-apacs-minas/",
+    "data": "2026-12-05T14:18:47+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Veja quais parlamentares do PSOL do Rio devem seguir Boulos rumo ao PT",
+    "link": "https://www.infomoney.com.br/politica/veja-quais-parlamentares-do-psol-do-rio-devem-seguir-boulos-rumo-ao-pt/",
+    "data": "2026-12-05T12:21:33+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Indiretas a Nikolas e crítica a Valdemar: filhos de Bolsonaro estão em colisão com PL",
+    "link": "https://www.infomoney.com.br/politica/indiretas-a-nikolas-e-critica-a-valdemar-filhos-de-bolsonaro-estao-em-colisao-com-pl/",
+    "data": "2026-12-05T11:23:29+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lula critica ortodoxia e defende responsabilidade fiscal a serviço da justiça social",
+    "link": "https://www.infomoney.com.br/politica/lula-critica-ortodoxia-e-defende-responsabilidade-fiscal-a-servico-da-justica-social/",
+    "data": "2026-12-04T21:26:21+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Roger Waters confirma presença em posse de Lula e deve subir ao palco na Esplanada",
+    "link": "https://www.infomoney.com.br/politica/roger-waters-confirma-presenca-em-posse-de-lula-e-deve-subir-ao-palco-na-esplanada/",
+    "data": "2026-12-04T20:40:47+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Programa do BNDES para aceleração de startups recebe número recorde de inscrições",
+    "link": "https://www.infomoney.com.br/politica/programa-do-bndes-para-aceleracao-de-startups-recebe-numero-recorde-de-inscricoes/",
+    "data": "2026-12-04T20:28:57+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Sob pressão, MP da Paraíba suspende pregão de R$ 13 mi para fornecer 280 iPhones",
+    "link": "https://www.infomoney.com.br/politica/sob-pressao-mp-da-paraiba-suspende-pregao-de-r-13-mi-para-fornecer-280-iphones/",
+    "data": "2026-12-04T20:23:20+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lula diz que apoiadores de ministra negra para o STF ‘não podem ter pressa’",
+    "link": "https://www.infomoney.com.br/politica/lula-diz-que-apoiadores-de-ministra-negra-para-o-stf-nao-podem-ter-pressa/",
+    "data": "2026-12-04T20:20:54+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Zanin vota contra pedido para obrigar Alcolumbre a criar CPI do caso Master",
+    "link": "https://www.infomoney.com.br/politica/zanin-vota-contra-pedido-para-obrigar-alcolumbre-a-criar-cpi-do-caso-master/",
+    "data": "2026-12-04T19:53:53+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "TSE tem maioria para aprovar prestação de contas de Lula e Alckmin sem ressalvas",
+    "link": "https://www.infomoney.com.br/politica/tse-tem-maioria-para-aprovar-prestacao-de-contas-de-lula-e-alckmin-sem-ressalvas/",
+    "data": "2026-12-04T19:43:45+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Douglas Ruas diz que Lula ‘acertou em cheio’ com Alckmin na Segurança",
+    "link": "https://www.infomoney.com.br/politica/douglas-ruas-diz-que-lula-acertou-em-cheio-com-alckmin-na-seguranca/",
+    "data": "2026-12-04T19:21:26+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lei da Dosimetria pode diminuir penas de até 549 réus condenados pelo 8 de Janeiro",
+    "link": "https://www.infomoney.com.br/politica/lei-da-dosimetria-pode-diminuir-penas-de-ate-549-reus-condenados-pelo-8-de-janeiro/",
+    "data": "2026-12-04T18:02:39+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Zanin, Toffoli e Gilmar acompanham Moraes para validar a Lei da Dosimetria",
+    "link": "https://www.infomoney.com.br/politica/no-stf-toffoli-acompanha-moraes-para-validar-a-lei-da-dosimetria/",
+    "data": "2026-12-04T17:53:01+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Internado há duas semanas, Jair Bolsonaro não tem previsão de alta",
+    "link": "https://www.infomoney.com.br/politica/internado-ha-duas-semanas-jair-bolsonaro-nao-tem-previsao-de-alta/",
+    "data": "2026-12-04T16:43:20+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Moraes diz que eventuais decretos de anistia sobre 8 de Janeiro são inconstitucionais",
+    "link": "https://www.infomoney.com.br/politica/moraes-diz-que-eventuais-decretos-de-anistia-sobre-8-de-janeiro-sao-inconstitucionais/",
+    "data": "2026-12-04T16:24:07+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Anúncio de novo pacote fiscal do governo deve acontecer na próxima semana",
+    "link": "https://www.infomoney.com.br/politica/anuncio-de-novo-pacote-fiscal-do-governo-deve-acontecer-na-proxima-semana/",
+    "data": "2026-12-04T15:48:31+00:00",
+    "categoria": "Política"
+   }
+  ],
+  "mundo": [
+   {
+    "titulo": "Ataque mata 8 trabalhadores e paralisa projeto de mineração de US$ 9 bi no Paquistão",
+    "link": "https://www.infomoney.com.br/mundo/ataque-paquistao-projeto-mineracao-ouro-cobre-barrick/",
+    "data": "2026-12-06T12:34:29+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Trump concede perdão a Billie Holiday, condenada por posse de drogas em 1947",
+    "link": "https://www.infomoney.com.br/mundo/trump-perdao-postumo-billie-holiday/",
+    "data": "2026-12-05T22:56:55+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Execução de condenado por ataque a Fort Hood reacende debate sobre pena de morte",
+    "link": "https://www.infomoney.com.br/mundo/eua-executam-nidal-hasan-ataque-fort-hood/",
+    "data": "2026-12-05T21:17:05+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Lula acusa sócios do Mercosul de violar regras e ameaça rever acordos",
+    "link": "https://www.infomoney.com.br/mundo/lula-acusa-paises-do-mercosul-de-violar-acordo-e-ameaca-revisar-regras/",
+    "data": "2026-12-05T20:44:10+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Luigi Mangione pede em carta a juiza pena de, no máximo, 25 anos de prisão",
+    "link": "https://www.infomoney.com.br/mundo/luigi-mangione-pede-em-carta-a-juiza-pena-de-no-maximo-25-anos-de-prisao/",
+    "data": "2026-12-05T19:35:35+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Homem está em estado grave após ser baleado por agente do ICE no Texas",
+    "link": "https://www.infomoney.com.br/mundo/homem-esta-em-estado-grave-apos-ser-baleado-por-agente-do-ice-no-texas/",
+    "data": "2026-12-05T19:12:04+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Houthis ameaçam atacar Aramco e Torre Faisaliah se Arábia Saudita atingir Sanaa",
+    "link": "https://www.infomoney.com.br/mundo/houthis-ameacam-atacar-aramco-e-torre-faisaliah-se-arabia-saudita-atingir-sanaa/",
+    "data": "2026-12-05T18:57:37+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Urna eletrônica ou cédula em papel? Em Gâmbia, voto é com bolinha de gude",
+    "link": "https://www.infomoney.com.br/mundo/urna-eletronica-ou-cedula-em-papel-em-gambia-voto-e-com-bolinha-de-gude/",
+    "data": "2026-12-05T18:35:00+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Catar perde bilhões com crise em Ormuz e prevê atrasos em projetos de gás",
+    "link": "https://www.infomoney.com.br/mundo/catar-perdas-bilhoes-crise-estreito-ormuz/",
+    "data": "2026-12-05T17:49:52+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Comitiva da líder da oposição na Venezuela é alvo de pedras e garrafas",
+    "link": "https://www.infomoney.com.br/mundo/comitiva-da-lider-da-oposicao-na-venezuela-e-alvo-de-pedras-e-garrafas/",
+    "data": "2026-12-05T17:45:37+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Exército dos EUA se prepara para executar por fuzilamento Nidal Hasan",
+    "link": "https://www.infomoney.com.br/mundo/exercito-dos-eua-se-prepara-para-executar-por-fuzilamento-nidal-hasan/",
+    "data": "2026-12-05T17:32:00+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Irã afirma estar preparado para guerra e paz e cobra novo acordo regional",
+    "link": "https://www.infomoney.com.br/mundo/ira-acordo-encerrar-guerra-eua-pacto-regional/",
+    "data": "2026-12-05T15:56:25+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Arábia Saudita promete resposta após míssil lançado pelos houthis atingir píer",
+    "link": "https://www.infomoney.com.br/mundo/arabia-saudita-promete-resposta-apos-missil-lancado-pelos-houthis-atingir-pier/",
+    "data": "2026-12-05T14:53:58+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Catar vê impasse em mediação entre EUA e Irã; Guterres critica Israel por Gaza",
+    "link": "https://www.infomoney.com.br/mundo/catar-impasse-mediacao-eua-ira-onu-critica-israel/",
+    "data": "2026-12-05T14:52:54+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Republicanos e democratas se unem em projeto sobre segurança e economia na Amazônia",
+    "link": "https://www.infomoney.com.br/mundo/eua-projeto-crime-organizado-desmatamento-amazonia/",
+    "data": "2026-12-05T14:47:27+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Reino Unido alerta para perigo da IA e prevê período de amplo risco cibernético",
+    "link": "https://www.infomoney.com.br/mundo/reino-unido-alerta-para-perigo-da-ia-e-preve-periodo-de-amplo-risco-cibernetico/",
+    "data": "2026-12-05T14:38:43+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Agência britânica diz que dois petroleiros foram atacados nos Emirados Árabes",
+    "link": "https://www.infomoney.com.br/mundo/agencia-britanica-diz-que-dois-petroleiros-foram-atacados-nos-emirados-arabes/",
+    "data": "2026-12-05T13:54:20+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Incêndio em túnel rodoviário na China deixa ao menos 26 mortos",
+    "link": "https://www.infomoney.com.br/mundo/incendio-em-tunel-rodoviario-na-china-deixa-ao-menos-26-mortos/",
+    "data": "2026-12-05T13:28:25+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Bloco da América Latina e do Caribe diz “ter mérito” para liderar a ONU",
+    "link": "https://www.infomoney.com.br/mundo/bloco-da-america-latina-e-do-caribe-diz-ter-merito-para-liderar-a-onu/",
+    "data": "2026-12-05T12:56:22+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Warren Buffett é sepultado em Omaha; filho anuncia homenagem pública em 2027",
+    "link": "https://www.infomoney.com.br/mundo/warren-buffett-e-sepultado-em-omaha-filho-anuncia-homenagem-publica-em-2027/",
+    "data": "2026-12-05T12:40:01+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Ataque russo mata duas pessoas e deixa ao menos 17 feridos em Kiev, na Ucrânia",
+    "link": "https://www.infomoney.com.br/mundo/ataque-russo-mata-duas-pessoas-e-deixa-ao-menos-17-feridos-em-kiev-na-ucrania/",
+    "data": "2026-12-05T12:28:38+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "EUA resgatam piloto após incidente perto do Estreito de Ormuz; Irã alega fogo amigo",
+    "link": "https://www.infomoney.com.br/mundo/eua-resgatam-piloto-apos-incidente-perto-do-estreito-de-ormuz-ira-alega-fogo-amigo/",
+    "data": "2026-12-05T12:00:54+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Trump anuncia Michael Waltz como secretário de Imprensa da Casa Branca",
+    "link": "https://www.infomoney.com.br/mundo/trump-anuncia-michael-waltz-como-secretario-de-imprensa-da-casa-branca/",
+    "data": "2026-12-05T11:49:52+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Agência da OMS diz que fumar maconha provavelmente causa câncer",
+    "link": "https://www.infomoney.com.br/mundo/agencia-da-oms-diz-que-fumar-maconha-provavelmente-causa-cancer/",
+    "data": "2026-12-04T20:16:06+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Como as tempestades de calor alimentam os incêndios apocalípticos",
+    "link": "https://www.infomoney.com.br/mundo/como-as-tempestades-de-calor-alimentam-os-incendios-apocalipticos/",
+    "data": "2026-12-04T19:46:46+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Ex-assessor de Trump é condenado a 6 meses de prisão por reter documentos sigilosos",
+    "link": "https://www.infomoney.com.br/mundo/ex-assessor-de-trump-a-seis-meses-de-prisao-por-reter-documentos-sigilosos-nos-eua/",
+    "data": "2026-12-04T19:18:29+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Fórum Econômico Mundial aprova por unanimidade indicação de Lagarde à presidência",
+    "link": "https://www.infomoney.com.br/mundo/forum-economico-mundial-aprova-por-unanimidade-indicacao-de-lagarde-a-presidencia/",
+    "data": "2026-12-04T18:39:01+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Colômbia: governo Espriella avança com imposto de 40% sobre lucro de grandes empresas",
+    "link": "https://www.infomoney.com.br/mundo/colombia-governo-espriella-avanca-com-imposto-de-40-sobre-lucro-de-grandes-empresas/",
+    "data": "2026-12-04T18:00:19+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Uruguai defende flexibilização do Mercosul para avançar em acordos comerciais",
+    "link": "https://www.infomoney.com.br/mundo/uruguai-defende-flexibilizacao-do-mercosul-para-avancar-em-acordos-comerciais/",
+    "data": "2026-12-04T16:47:51+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Nobel Paul Krugman diz que escândalo da Nvidia ameaça liderança global dos EUA",
+    "link": "https://www.infomoney.com.br/mundo/krugman-escandalo-da-nvidia-ameaca-lideranca-tecnologica-e-poder-geopolitico-dos-eua/",
+    "data": "2026-12-04T15:56:51+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Brasil não ficará de fora de acordos, diz Lula em recado a Argentina e Uruguai",
+    "link": "https://www.infomoney.com.br/mundo/brasil-prosseguira-sozinho-em-negociacoes-com-outros-paises-diz-lula-no-mercosul/",
+    "data": "2026-12-04T15:53:03+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Milei diz que prioridade do Mercosul é abrir caminho para implementar acordo com UE",
+    "link": "https://www.infomoney.com.br/mundo/milei-diz-que-prioridade-do-mercosul-e-abrir-caminho-para-implementar-acordo-com-ue/",
+    "data": "2026-12-04T15:41:25+00:00",
+    "categoria": "Mundo"
+   }
+  ]
+ }
+}
