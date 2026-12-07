@@ -171,6 +171,16 @@ def copom(debug):
     return None
 
 
+def focus_esperado():
+    """Data de coleta do Focus que já deveria estar publicado: a sexta antes da última segunda 8h30 (horário de Brasília).
+    Só nos 3 dias seguintes à publicação, para não consultar o BC o tempo todo se um feriado atrasar o boletim."""
+    agora = datetime.now(timezone(timedelta(hours=-3)))
+    seg = (agora - timedelta(days=agora.weekday())).replace(hour=8, minute=30, second=0, microsecond=0)
+    if agora < seg or agora - seg > timedelta(days=3):
+        return None
+    return (seg - timedelta(days=3)).date().isoformat()
+
+
 def main():
     debug = {}
     try:
@@ -178,6 +188,20 @@ def main():
             ant = json.load(f)
         idade = (datetime.now(timezone.utc) - datetime.fromisoformat(ant["atualizado"])).total_seconds() / 3600
         if idade < 20 and not os.environ.get("FORCAR"):
+            # O Focus sai às segundas por volta das 8h30 (com dados até a sexta). Se o arquivo ainda tem o da semana
+            # anterior, atualiza só o Focus a cada rodada até ele aparecer, sem esperar a atualização diária.
+            esperado = focus_esperado()
+            atual = ((ant.get("focus") or {}).get("IPCA") or {}).get("data") or ""
+            if esperado and atual < esperado:
+                f = focus()
+                if f and (f.get("IPCA") or {}).get("data", "") > atual:
+                    ant["focus"] = f
+                    with open(SAIDA, "w", encoding="utf-8") as fh:
+                        json.dump(ant, fh, ensure_ascii=False, separators=(",", ":"))
+                    log(f"Focus novo: {f['IPCA']['data']} (antes {atual}).")
+                else:
+                    log(f"Focus de {esperado} ainda não saiu (arquivo com {atual}).")
+                return
             log(f"bcb.json tem {idade:.1f} h; nada a fazer."); return
     except Exception:
         ant = {}
