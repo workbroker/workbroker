@@ -25,8 +25,8 @@ function migrar(x) {
       const a = { id: uid(), nome: `Posição em ${c.n}`, classe: c.k, saldo: NUM2.format(Math.round(tot * v(x.pct[c.k])) / 100) };
       porCls[c.k] = a.id; return a;
     });
-    x.vendas = (x.vendas || []).filter(o => porCls[o.classe]).map(o => ({ id: o.id || uid(), ativoId: porCls[o.classe], valor: o.valor, status: o.status || 'Pendente' }));
-    x.compras = (x.compras || []).map(o => ({ id: o.id || uid(), nome: o.nome || '', classe: o.classe || 'pos', valor: o.valor, status: o.status || 'Pendente' }));
+    x.vendas = (x.vendas || []).filter(o => porCls[o.classe]).map(o => ({ id: o.id || uid(), ativoId: porCls[o.classe], valor: o.valor, motivo: o.motivo || '', status: o.status || 'Pendente' }));
+    x.compras = (x.compras || []).map(o => ({ id: o.id || uid(), nome: o.nome || '', classe: o.classe || 'pos', valor: o.valor, motivo: o.motivo || '', status: o.status || 'Pendente' }));
   }
   delete x.pct; delete x.patrimonio;
   x.ativos = x.ativos || [];
@@ -247,9 +247,10 @@ function cabecalhoClasse(l, R) {
 function linhaOrdem(tipo, o, a) {
   const st = `<select data-k="status" class="status-sel ${o.status}">${optsStatus(o.status)}</select>`;
   const del = `<button class="danger sm" data-del type="button" title="Desfazer">✕</button>`;
-  if (tipo === 'v') return `<div class="mord" data-v="${o.id}"><span class="lbl">Resgatar R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00"><button class="sm secondary" data-tudo type="button">Tudo</button>${st}${del}</div>`;
-  if (a) return `<div class="mord" data-c="${o.id}"><span class="lbl">Aplicar R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00">${st}${del}</div>`;
-  return `<div class="mord" data-c="${o.id}"><input class="nome" data-k="nome" value="${esc(o.nome)}" placeholder="Nome do ativo novo (ex.: LCD BNDES, CDB IPCA+, fundo…)"><span class="lbl">R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00"><select data-k="classe">${optsClasse(o.classe)}</select>${st}${del}</div>`;
+  const mot = `<input class="motivo" data-k="motivo" value="${esc(o.motivo || '')}" placeholder="Motivo da ${tipo === 'v' ? 'venda' : 'compra'} (opcional) — ex.: ${tipo === 'v' ? 'excesso em prefixado, realocar para inflação' : 'proteger da inflação, vencimento em 2030'}">`;
+  if (tipo === 'v') return `<div class="mord" data-v="${o.id}"><span class="lbl">Resgatar R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00"><button class="sm secondary" data-tudo type="button">Tudo</button>${st}${del}${mot}</div>`;
+  if (a) return `<div class="mord" data-c="${o.id}"><span class="lbl">Aplicar R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00">${st}${del}${mot}</div>`;
+  return `<div class="mord" data-c="${o.id}"><input class="nome" data-k="nome" value="${esc(o.nome)}" placeholder="Nome do ativo novo (ex.: LCD BNDES, CDB IPCA+, fundo…)"><span class="lbl">R$</span><input data-k="valor" inputmode="decimal" value="${esc(o.valor)}" placeholder="0,00"><select data-k="classe">${optsClasse(o.classe)}</select>${st}${del}${mot}</div>`;
 }
 function renderMov() {
   const R = calcular();
@@ -457,8 +458,17 @@ $('mov').addEventListener('input', e => {
 $('mov').addEventListener('change', e => {
   const mo = e.target.closest('.mord'); if (!mo) return;
   if (e.target.dataset.k === 'classe') { const o = S.compras.find(x => x.id === mo.dataset.c); o.classe = e.target.value; FECHADAS.delete(o.classe); recalcular(); renderMov(); }
-  else if (e.target.dataset.k === 'valor' && mo.dataset.v) renderMov(); // atualiza destaque de resgate total
+  else if (e.target.dataset.k === 'valor' && mo.dataset.v) setTimeout(renderMovMantendoFoco, 0); // atualiza destaque de resgate total
 });
+// redesenha as movimentações sem tirar o cursor do campo em que a pessoa acabou de clicar (ex.: motivo)
+function renderMovMantendoFoco() {
+  const el = document.activeElement, mo = el && el.closest && el.closest('.mord');
+  const alvo = mo && el.dataset.k ? { v: mo.dataset.v, c: mo.dataset.c, k: el.dataset.k, ini: el.selectionStart, fim: el.selectionEnd } : null;
+  renderMov();
+  if (!alvo) return;
+  const novo = document.querySelector(`.mord[${alvo.v ? 'data-v' : 'data-c'}="${alvo.v || alvo.c}"] [data-k="${alvo.k}"]`);
+  if (novo) { novo.focus(); try { if (alvo.ini != null) novo.setSelectionRange(alvo.ini, alvo.fim); } catch {} }
+}
 $('btnAddCompra').onclick = () => {
   const o = { id: uid(), nome: '', classe: 'pos', valor: '', status: 'Pendente' }; S.compras.push(o); FECHADAS.delete('pos');
   recalcular(); renderMov(); focar(`.mord[data-c="${o.id}"] input[data-k="nome"]`);
@@ -508,8 +518,9 @@ $('btnCopiar').onclick = () => {
   if (temOrdens) {
     const vendas = S.vendas.map(o => ({ o, a: S.ativos.find(x => x.id === o.ativoId) })).filter(x => x.a && v(x.o.valor));
     const compras = S.compras.filter(o => v(o.valor));
-    if (vendas.length) { L.push('', '*Vendas*'); vendas.forEach(({ o, a }) => L.push(`• ${a.nome}: ${brl(v(o.valor))}`)); }
-    if (compras.length) { L.push('', '*Compras*'); compras.forEach(o => L.push(`• ${nomeCompra(o) || NOME[clsCompra(o)]}${o.ativoId ? '' : ' (novo)'} — ${NOME[clsCompra(o)]}: ${brl(v(o.valor))}`)); }
+    const mw = o => (o.motivo || '').trim() ? `\n   _Motivo: ${o.motivo.trim()}_` : '';
+    if (vendas.length) { L.push('', '*Vendas*'); vendas.forEach(({ o, a }) => L.push(`• ${a.nome}: ${brl(v(o.valor))}${mw(o)}`)); }
+    if (compras.length) { L.push('', '*Compras*'); compras.forEach(o => L.push(`• ${nomeCompra(o) || NOME[clsCompra(o)]}${o.ativoId ? '' : ' (novo)'} — ${NOME[clsCompra(o)]}: ${brl(v(o.valor))}${mw(o)}`)); }
     L.push('', '*Como fica*');
     R.linhas.filter(l => l.novo || l.pr).forEach(l => {
       const tag = Math.abs(l.difN) <= R.tol ? '✅' : l.difN > 0 ? '🔺' : '🔻';
@@ -553,8 +564,9 @@ function emailTextoCarteira(nome, ass) {
   linhas.forEach(l => L.push(`• ${l.n}: ${pct(l.pa, 1)} (recomendado ${pct(l.pr, 1)})`));
   if (temOrdens) {
     L.push('', 'PROPOSTA DE MOVIMENTAÇÕES');
-    if (vendas.length) { L.push('Resgates/vendas:'); vendas.forEach(({ o, a }) => L.push(`• ${a.nome}: ${brl(v(o.valor))}`)); }
-    if (compras.length) { L.push('Aplicações:'); compras.forEach(o => L.push(`• ${nomeCompra(o) || NOME[clsCompra(o)]}${o.ativoId ? '' : ' (novo)'} — ${NOME[clsCompra(o)]}: ${brl(v(o.valor))}`)); }
+    const mt = o => (o.motivo || '').trim() ? `\n    Motivo: ${o.motivo.trim()}` : '';
+    if (vendas.length) { L.push('Resgates/vendas:'); vendas.forEach(({ o, a }) => L.push(`• ${a.nome}: ${brl(v(o.valor))}${mt(o)}`)); }
+    if (compras.length) { L.push('Aplicações:'); compras.forEach(o => L.push(`• ${nomeCompra(o) || NOME[clsCompra(o)]}${o.ativoId ? '' : ' (novo)'} — ${NOME[clsCompra(o)]}: ${brl(v(o.valor))}${mt(o)}`)); }
     if (R.aporte) L.push(`Aporte adicional: ${brl(R.aporte)}`);
     L.push('', 'SUA CARTEIRA ATIVO A ATIVO');
     carteiraDepois().forEach(g => { L.push(g.c.n + ':'); g.itens.forEach(i => L.push(`  ${i.tipo === 'novo' ? '[NOVO] ' : i.tipo === 'sai' ? '[SAI] ' : ''}${i.nome}: ${brl(i.hoje)} → ${brl(i.depois)}${i.tipo && i.tipo !== 'novo' && i.tipo !== 'sai' ? ` (${TIPO_TXT[i.tipo]})` : ''}`)); });
@@ -578,9 +590,10 @@ function emailHtmlCarteira(nome, ass) {
     h.tabela(cab, rows, temOrdens ? ['left', 'right', 'right', 'right', 'left'] : ['left', 'right', 'right', 'left']);
   if (temOrdens) {
     html += h.titulo('Proposta de movimentações');
+    const mh = o => (o.motivo || '').trim() ? `<br><span style="color:#6d6a80;font-size:12px">Motivo: ${esc(o.motivo.trim())}</span>` : '';
     const ord = [
-      ...vendas.map(({ o, a }) => [`<span style="color:${h.cor.ruim};font-weight:bold">Resgate</span>`, esc(a.nome), esc(NOME[a.classe]), brl(v(o.valor))]),
-      ...compras.map(o => [`<span style="color:${h.cor.bom};font-weight:bold">${o.ativoId ? 'Aplicação' : 'Novo ativo'}</span>`, esc(nomeCompra(o) || NOME[clsCompra(o)]), esc(NOME[clsCompra(o)]), brl(v(o.valor))]),
+      ...vendas.map(({ o, a }) => [`<span style="color:${h.cor.ruim};font-weight:bold">Resgate</span>`, esc(a.nome) + mh(o), esc(NOME[a.classe]), brl(v(o.valor))]),
+      ...compras.map(o => [`<span style="color:${h.cor.bom};font-weight:bold">${o.ativoId ? 'Aplicação' : 'Novo ativo'}</span>`, esc(nomeCompra(o) || NOME[clsCompra(o)]) + mh(o), esc(NOME[clsCompra(o)]), brl(v(o.valor))]),
     ];
     if (R.aporte) ord.push([`<span style="color:${h.cor.bom};font-weight:bold">Aporte</span>`, 'Dinheiro novo', '', brl(R.aporte)]);
     html += h.tabela(['', 'Ativo', 'Classe', 'Valor'], ord, ['left', 'left', 'left', 'right']);

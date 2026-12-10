@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Carteira e rebalanceamento · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612101652">
+<link rel="stylesheet" href="assets/style.css?v=202612101709">
 <style>
   .assets { display: grid; gap: 0; }
   .asset { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(0, 1fr) 64px 34px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -81,6 +81,8 @@
   .mord input.nome { width: min(360px, 100%); text-align: left; font-weight: 600; }
   .mord select { width: auto; padding: 7px 10px; }
   .mord .lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .mord input.motivo { flex: 1 1 100%; width: 100%; text-align: left; font-size: 13px; color: var(--ink); }
+  .mord input.motivo:placeholder-shown { color: var(--muted); }
   .mempty { padding: 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
   .madd { margin-top: 8px; }
   @media (max-width: 760px) {
@@ -94,6 +96,7 @@
     .mrow .acts { grid-column: 2; grid-row: 1 / span 2; }
     .mrow .n.mv { grid-column: 1; text-align: left; }
     .mord input { width: 130px; }
+    .mord input.motivo { width: 100%; }
   }
   @media print { .mgrp.fechado .mbody { display: block; } .mrow .acts, .mord button, .mov-bar { display: none !important; } }
 </style>
@@ -210,9 +213,9 @@
 </main>
 <footer class="foot">WorkBroker · simulação de apoio, confira as ordens antes de executar</footer>
 
-<script src="assets/common.js?v=202612101652"></script>
-<script src="assets/xp-parser.js?v=202612101652"></script>
-<script src="assets/email.js?v=202612101652"></script>
-<script src="assets/carteira.js?v=202612101652"></script>
+<script src="assets/common.js?v=202612101709"></script>
+<script src="assets/xp-parser.js?v=202612101709"></script>
+<script src="assets/email.js?v=202612101709"></script>
+<script src="assets/carteira.js?v=202612101709"></script>
 </body>
 </html>
