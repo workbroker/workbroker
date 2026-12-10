@@ -1,7 +1,8 @@
 // Carteira e rebalanceamento
 const $ = id => document.getElementById(id);
 
-const CLASSES = CARTEIRA_CLASSES;
+// Caixa (saldo em conta e proventos a receber) fica numa classe própria, fora do pós-fixado
+const CLASSES = [...CARTEIRA_CLASSES, { k: 'caixa', n: 'Caixa e proventos' }];
 const NOME = Object.fromEntries(CLASSES.map(c => [c.k, c.n]));
 const PERFIS = CARTEIRA_PERFIS;
 const REC_PADRAO = CARTEIRA_REC_PADRAO;
@@ -29,6 +30,7 @@ function migrar(x) {
   }
   delete x.pct; delete x.patrimonio;
   x.ativos = x.ativos || [];
+  x.ativos.forEach(a => { if (a.classe === 'pos' && (/caixa|provento/i.test(a.estrategia || '') || /^(saldo em conta|proventos a receber)/i.test(a.nome || ''))) a.classe = 'caixa'; });
   return x;
 }
 const v = x => { const n = parseNum(x); return Number.isFinite(n) ? n : 0; };
@@ -74,7 +76,7 @@ function calcular() {
 
   const novo = {};
   CLASSES.forEach(c => { novo[c.k] = atual[c.k] - vendasCls[c.k] + comprasCls[c.k]; });
-  novo.pos += -saldoConta + Math.max(diferenca, 0); // saldo usado sai do caixa; sobra volta para o caixa
+  novo.caixa += -saldoConta + Math.max(diferenca, 0); // saldo usado sai do caixa; sobra volta para o caixa
   const totalNovo = Object.values(novo).reduce((s, x) => s + x, 0);
 
   const rec = REC[S.perfil] || {};
@@ -224,7 +226,7 @@ function renderSummary(R) {
     <div class="kpi"><div class="l">Total em vendas</div><div class="v bad">${brl(R.totVendas)}</div>${S.considerar === 'concluidas' ? `<div class="s">de ${brl(R.totVendasTodas)} lançadas</div>` : ''}</div>
     <div class="kpi"><div class="l">Total disponível</div><div class="v">${brl(R.disponivel)}</div><div class="s">vendas + saldo + aporte</div></div>
     <div class="kpi"><div class="l">Total em compras</div><div class="v good">${brl(R.totCompras)}</div>${S.considerar === 'concluidas' ? `<div class="s">de ${brl(R.totComprasTodas)} lançadas</div>` : ''}</div>
-    <div class="kpi ${dif < -0.005 ? '' : 'orange'}" style="${dif < -0.005 ? 'background:var(--bad-soft)' : ''}"><div class="l">${dif < -0.005 ? 'Falta (necessidade)' : 'Sobra'}</div><div class="v ${dif < -0.005 ? 'bad' : ''}">${brl(Math.abs(dif))}</div><div class="s">${dif < -0.005 ? 'compras maiores que o disponível' : 'fica em caixa (Pós-fixado)'}</div></div>
+    <div class="kpi ${dif < -0.005 ? '' : 'orange'}" style="${dif < -0.005 ? 'background:var(--bad-soft)' : ''}"><div class="l">${dif < -0.005 ? 'Falta (necessidade)' : 'Sobra'}</div><div class="v ${dif < -0.005 ? 'bad' : ''}">${brl(Math.abs(dif))}</div><div class="s">${dif < -0.005 ? 'compras maiores que o disponível' : 'fica em caixa'}</div></div>
     ${R.avisos.length ? `<div class="kpi" style="grid-column:1/-1;background:var(--warn-soft)"><div class="s warn">${R.avisos.map(esc).join('<br>')}</div></div>` : ''}`;
 }
 

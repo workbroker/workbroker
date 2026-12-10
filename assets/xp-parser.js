@@ -66,7 +66,7 @@ const XPParser = (() => {
   // Classe sugerida a partir da estratégia do relatório
   function classeDe(estrategia, nomeAtivo) {
     const e = norm(estrategia), n = norm(nomeAtivo);
-    if (/caixa|provento|saldo/.test(e)) return 'pos';
+    if (/caixa|provento|saldo/.test(e)) return 'caixa';
     if (/pos.?fix/.test(e)) return 'pos';
     if (/infla/.test(e)) return 'inflacao';
     if (/pre.?fix/.test(e)) return 'pre';
