@@ -99,6 +99,14 @@ const store = {
   get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
 };
+// Dados de carteira e relatório do cliente: só enquanto a aba do site estiver aberta (sessionStorage).
+// Ao fechar a aba ou o navegador, somem. Nada disso vai para o armazenamento permanente.
+const sessao = {
+  get(k, def) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+// apaga carteiras e relatórios que versões antigas deixaram guardados no navegador
+try { ['rw_carteiras', 'rw_carteira_atual', 'rw_relatorio'].forEach(k => localStorage.removeItem(k)); } catch {}
 
 function toast(msg) {
   let t = document.querySelector('.toast');

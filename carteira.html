@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Carteira e rebalanceamento · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612101607">
+<link rel="stylesheet" href="assets/style.css?v=202612101614">
 <style>
   .assets { display: grid; gap: 0; }
   .asset { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(0, 1fr) 64px 34px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -109,13 +109,10 @@
   <div class="card">
     <div class="card-head"><h2><span class="step">1</span>Cliente</h2>
       <div class="row no-print">
-        <select id="salvas" style="width:auto;max-width:220px"><option value="">Abrir carteira salva…</option></select>
-        <button class="sm" id="btnSalvar">Salvar</button>
-        <button class="sm secondary" id="btnNovo">Nova</button>
+        <button class="sm secondary" id="btnNovo">Limpar</button>
       </div>
     </div>
     <div class="fields three">
-      <label class="f">Apelido da carteira <small>para salvar e abrir depois; não use nome nem conta do cliente</small><input id="cliente" autocomplete="off" placeholder="Ex.: Moderada A"></label>
       <label class="f">Perfil (carteira recomendada)
         <select id="perfil">
           <option value="conservadora">Conservadora</option>
@@ -132,6 +129,7 @@
       <div class="note">O PDF é lido no seu navegador: não é enviado para lugar nenhum e não fica guardado. Nome e conta do cliente que aparecem no PDF são ignorados.</div>
       <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
     </div>
+    <p class="note" style="margin:8px 0 0">🔒 Nada é salvo: a carteira fica só enquanto esta aba do site estiver aberta e é apagada ao fechar.</p>
     <div id="importInfo" style="margin-top:12px"></div>
   </div>
 
@@ -197,8 +195,6 @@
       <button id="btnEmail">✉️ Enviar por e-mail</button>
       <button class="secondary" id="btnCopiar">Copiar para WhatsApp</button>
       <button class="secondary" onclick="window.print()">Imprimir / PDF</button>
-      <button class="secondary" id="btnExport">Exportar arquivo</button>
-      <button class="danger" id="btnExcluir">Excluir carteira salva</button>
     </div>
   </div>
 
@@ -214,9 +210,9 @@
 </main>
 <footer class="foot">WorkBroker · simulação de apoio, confira as ordens antes de executar</footer>
 
-<script src="assets/common.js?v=202612101607"></script>
-<script src="assets/xp-parser.js?v=202612101607"></script>
-<script src="assets/email.js?v=202612101607"></script>
-<script src="assets/carteira.js?v=202612101607"></script>
+<script src="assets/common.js?v=202612101614"></script>
+<script src="assets/xp-parser.js?v=202612101614"></script>
+<script src="assets/email.js?v=202612101614"></script>
+<script src="assets/carteira.js?v=202612101614"></script>
 </body>
 </html>

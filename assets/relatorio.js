@@ -14,14 +14,17 @@ const REFS = [['CDI', 'CDI'], ['Ibovespa', 'Ibovespa'], ['IPCA', 'IPCA (inflaç�
 const mVazio = () => ({ mes: '', assessor: '', perfil: 'moderada', patrimonio: '', rentMes: '', ganhoMes: '', irMes: '', rentAno: '', ganhoAno: '', irAno: '', rent12: '', ganho12: '', ir12: '',
   aportes: '', resgates: '', proventos: '', custos: '', est: [], atv: [], prov: [], hist: [] });
 const PASSOS_PADRAO = 'Revisar a carteira em relação à carteira recomendada para o seu perfil\nAvaliar a parcela internacional (15% do patrimônio em dólar)\nAgendar nossa próxima conversa';
-let REL = Object.assign({ m: null, usd: '', cot: '', news: [], coment: '', passos: PASSOS_PADRAO, off: [] }, store.get('rw_relatorio', {}));
-// o site é público: sem nome, e-mail ou conta do cliente (apaga o que tiver ficado de versões antigas)
-delete REL.cliente; delete REL.email; if (REL.m) delete REL.m.conta; store.set('rw_relatorio', REL);
+// Os números do cliente ficam só enquanto a aba do site estiver aberta (sessionStorage) e somem ao fechar.
+// Fica guardado no navegador só o que é do assessor: nome e as páginas escolhidas da apresentação.
+const PREF = store.get('rw_rel_pref', {});
+let REL = Object.assign({ m: null, usd: '', cot: '', news: [], coment: '', passos: PASSOS_PADRAO, off: PREF.off || [] }, sessao.get('rw_relatorio', {}));
+delete REL.cliente; delete REL.email; if (REL.m) delete REL.m.conta;
 delete REL.dados;   // versão antiga (lia arquivo); não é mais usada
 REL.m = Object.assign(mVazio(), REL.m || {});
+if (!REL.m.assessor && PREF.assessor) REL.m.assessor = PREF.assessor;
 delete REL.m.refs; // referências agora vêm automáticas
 let MACRO = null, NOT = null, abaNews = 'ultimas';
-const salvar = () => store.set('rw_relatorio', REL);
+const salvar = () => { sessao.set('rw_relatorio', REL); store.set('rw_rel_pref', { assessor: REL.m.assessor || '', off: REL.off }); };
 
 const n2 = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
 const p2 = (x, d = 2) => Number.isFinite(x) ? n2(x, d) + '%' : '—';

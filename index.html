@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>WorkBroker · Ferramentas da assessoria</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612101607">
+<link rel="stylesheet" href="assets/style.css?v=202612101614">
 </head>
 <body>
 <header class="top" data-page="inicio"></header>
@@ -21,7 +21,7 @@
       <div><b>🚫 Sem dados de clientes</b><p>Não há campos para nome, CPF, e-mail, telefone, endereço ou conta do cliente. O único campo parecido é o código da conta na boleta de ações, usado só para montar a planilha de ordens; ele não fica salvo e some ao fechar a página.</p></div>
       <div><b>🏢 Sem dados da empresa</b><p>Não há campos para informações internas da corretora, como logins, relatórios internos ou documentos. A única leitura de arquivo é o PDF de performance do cliente (o relatório mensal de investimentos), na Carteira e no Relatório mensal: ele é lido dentro do seu navegador, não é enviado para lugar nenhum nem fica guardado, e o nome e a conta do cliente que aparecem nele são ignorados. As informações de mercado vêm de fontes públicas: Banco Central, B3, CVM, Yahoo Finance, InfoMoney, Google Notícias e CNN.</p></div>
       <div><b>📵 Nada é enviado nem armazenado em servidor</b><p>Todos os cálculos acontecem no seu aparelho. O site não tem banco de dados, formulário de envio, login, cookies próprios nem ferramentas de rastreamento ou de estatística de visitas.</p></div>
-      <div><b>💾 O que fica no seu navegador</b><p>Para você não perder o que digitou, valores de simulações sem identificação (taxas, prazos, valores, percentuais), preferências da tela, favoritos e a sua assinatura de e-mail ficam guardados só neste navegador (armazenamento local). No Panorama semanal, os seus dados de assessor (nome, escritório, WhatsApp e foto) também ficam só aqui: a foto é escolhida do seu aparelho, reduzida no próprio navegador e nunca sai dele, a não ser dentro do PDF que você mesmo salvar. Ninguém mais tem acesso, e você pode apagar tudo no botão abaixo.</p></div>
+      <div><b>💾 O que fica no seu navegador</b><p>Carteira e relatório mensal do cliente não são salvos: ficam só enquanto a aba do site estiver aberta e são apagados ao fechar. Para você não perder o que digitou, valores de simulações sem identificação (taxas, prazos, valores, percentuais), preferências da tela, favoritos e a sua assinatura de e-mail ficam guardados só neste navegador (armazenamento local). No Panorama semanal, os seus dados de assessor (nome, escritório, WhatsApp e foto) também ficam só aqui: a foto é escolhida do seu aparelho, reduzida no próprio navegador e nunca sai dele, a não ser dentro do PDF que você mesmo salvar. Ninguém mais tem acesso, e você pode apagar tudo no botão abaixo.</p></div>
       <div><b>✉️ Mensagens, e-mails e PDFs</b><p>São montados no seu aparelho, sem nome do cliente. O site não envia nada: você copia o texto ou abre o seu próprio WhatsApp, Gmail ou Outlook e escolhe o destinatário. A partir daí, valem as regras do serviço usado e da sua instituição.</p></div>
       <div><b>🌐 Serviços de terceiros</b><p>O site fica hospedado no GitHub Pages, que, como qualquer servidor, pode registrar dados técnicos de acesso (como o endereço IP). Também carrega fontes do Google Fonts, gráficos da TradingView, bandeiras do flagcdn e as cotações atualizadas de um repositório público no GitHub. Esses serviços têm políticas de privacidade próprias.</p></div>
     </div>
@@ -132,10 +132,11 @@
 </main>
 <footer class="foot">WorkBroker · ferramenta gratuita de apoio à rotina do assessor de investimentos · não coleta dados de clientes · simulações não são garantia de rentabilidade</footer>
 
-<script src="assets/common.js?v=202612101607"></script>
+<script src="assets/common.js?v=202612101614"></script>
 <script>
   document.getElementById('apagarLocal').addEventListener('click', () => {
     let n = 0; try { Object.keys(localStorage).filter(k => k.startsWith('rw_')).forEach(k => { localStorage.removeItem(k); n++; }); } catch {}
+    try { Object.keys(sessionStorage).filter(k => k.startsWith('rw_')).forEach(k => { sessionStorage.removeItem(k); n++; }); } catch {}
     document.getElementById('apagarInfo').textContent = n ? `Pronto: ${n} ${n === 1 ? 'item apagado' : 'itens apagados'} deste navegador.` : 'Não havia nada salvo neste navegador.';
   });
   const hr = new Date().getHours();

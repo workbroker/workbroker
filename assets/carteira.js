@@ -12,11 +12,12 @@ let REC = carteiraRecomendada();
 function estadoVazio() {
   return { cliente: '', dataRef: '', perfil: 'moderada', tol: '2', ativos: [], vendas: [], compras: [], saldoConta: '', aporte: '', considerar: 'todas', avisos: [] };
 }
-// S.cliente é só o APELIDO da carteira (site público: sem nome, conta ou e-mail do cliente).
-// Carteiras salvas na versão por % de classe viram um ativo por classe.
+// Site público: sem nome, conta ou e-mail do cliente e sem carteiras salvas.
+// A carteira em andamento fica só na sessão da aba (sessionStorage) e some ao fechar o site.
+// Estado no formato antigo por % de classe vira um ativo por classe.
 function migrar(x) {
   x = Object.assign(estadoVazio(), x || {});
-  delete x.conta; delete x.email;
+  delete x.conta; delete x.email; x.cliente = '';
   if (!(x.ativos || []).length && Object.keys(x.pct || {}).length) {
     const tot = v(x.patrimonio), porCls = {};
     x.ativos = CLASSES.filter(c => v(x.pct[c.k]) > 0).map(c => {
@@ -31,8 +32,8 @@ function migrar(x) {
   return x;
 }
 const v = x => { const n = parseNum(x); return Number.isFinite(n) ? n : 0; };
-let S = migrar(store.get('rw_carteira_atual', {}));
-const salvarAtual = () => store.set('rw_carteira_atual', S);
+let S = migrar(sessao.get('rw_carteira_atual', {}));
+const salvarAtual = () => sessao.set('rw_carteira_atual', S);
 
 const ativoDe = id => S.ativos.find(x => x.id === id);
 const clsCompra = o => (o.ativoId && ativoDe(o.ativoId)?.classe) || o.classe || 'pos';
@@ -103,7 +104,6 @@ const optsClasse = sel => CLASSES.map(c => `<option value="${c.k}" ${c.k === sel
 const optsStatus = sel => STATUS.map(s => `<option ${s === sel ? 'selected' : ''}>${s}</option>`).join('');
 
 function renderCliente() {
-  $('cliente').value = S.cliente || '';
   $('perfil').value = S.perfil;
   $('tol').value = S.tol;
   document.querySelectorAll('#segConsiderar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.considerar));
@@ -326,7 +326,7 @@ function recalcular() {
 }
 
 function renderTudo() {
-  renderCliente(); renderAtivos(); renderSalvas(); recalcular(); renderMov();
+  renderCliente(); renderAtivos(); recalcular(); renderMov();
 }
 
 // ================= Importar PDF =================
@@ -360,7 +360,6 @@ $('pdfFile').onchange = e => { importarPDF(e.target.files[0]); e.target.value = 
 $('drop').addEventListener('drop', e => importarPDF(e.dataTransfer.files[0]));
 
 // ================= Eventos =================
-['cliente'].forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; salvarAtual(); }));
 $('perfil').onchange = e => { S.perfil = e.target.value; recalcular(); };
 $('tol').oninput = e => { S.tol = e.target.value; recalcular(); };
 $('saldoConta').oninput = e => { S.saldoConta = e.target.value; recalcular(); };
@@ -490,41 +489,12 @@ $('btnRecPadrao').onclick = () => {
   REC = JSON.parse(JSON.stringify(REC_PADRAO)); store.set('rw_recomendadas', REC); renderRec(); recalcular();
 };
 
-// Salvar / abrir / exportar
-const lista = () => store.get('rw_carteiras', {});
-function renderSalvas() {
-  const l = lista();
-  $('salvas').innerHTML = '<option value="">Abrir carteira salva…</option>' +
-    Object.keys(l).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
-}
-$('btnSalvar').onclick = () => {
-  const nome = (S.cliente || '').trim();
-  if (!nome) { toast('Dê um apelido à carteira para salvar'); $('cliente').focus(); return; }
-  const l = lista(); l[nome] = JSON.parse(JSON.stringify(S));
-  if (store.set('rw_carteiras', l)) { renderSalvas(); toast('Carteira salva'); } else toast('Não foi possível salvar neste navegador');
-};
-$('salvas').onchange = e => {
-  const l = lista(); const k = e.target.value; if (!k || !l[k]) return;
-  S = migrar(JSON.parse(JSON.stringify(l[k]))); renderTudo(); toast('Carteira aberta');
-};
+// Limpar
 $('btnNovo').onclick = () => {
-  if ((S.ativos.length || S.vendas.length) && !confirmar('Começar uma carteira nova? O que não foi salvo será perdido.')) return;
+  if ((S.ativos.length || S.vendas.length) && !confirmar('Limpar esta carteira e começar outra?')) return;
   const perfil = S.perfil; S = estadoVazio(); S.perfil = perfil; renderTudo();
 };
-$('btnExcluir').onclick = () => {
-  const nome = (S.cliente || '').trim();
-  const l = lista();
-  if (!nome || !l[nome]) { toast('Esta carteira não está salva'); return; }
-  if (!confirmar(`Excluir a carteira salva "${nome}"?`)) return;
-  delete l[nome]; store.set('rw_carteiras', l); renderSalvas(); toast('Excluída');
-};
-$('btnExport').onclick = () => {
-  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `carteira-${(S.cliente || 'sem-apelido').replace(/[^\w\-]+/g, '_')}.json`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+
 $('btnCopiar').onclick = () => {
   const R = calcular();
   const temOrdens = S.vendas.length || S.compras.length;
