@@ -205,9 +205,9 @@ const PAGINAS = [
   ['Troca de ativos', 'troca.html', 'troca de ativos desagio agio venda antecipada mercado secundario trocar cdb debenture credito privado vale a pena'],
   ['PGBL: economia no IR', 'pgbl.html', 'pgbl previdencia privada vgbl deducao 12% imposto de renda economia restituicao declaracao completa tributacao'],
   ['Emissão de DARF (tributação)', 'darf.html', 'tributacao darf imposto de renda ir bolsa acoes day trade swing fii 6015 receita sicalc prejuizo isencao 20 mil dedo duro'],
-  ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email'],
+  ['Relatório mensal', 'relatorio.html', 'apresentacao cliente mensal rentabilidade slides pdf email performance anexar relatorio da corretora'],
   ['Panorama semanal', 'panorama.html', 'resumo semanal semana pdf cliente noticias focus ibovespa dolar selic mercados newsletter informativo boletim'],
-  ['Carteira e rebalanceamento', 'carteira.html', ' alocacao over under recomendada'],
+  ['Carteira e rebalanceamento', 'carteira.html', 'alocacao over under recomendada pdf performance anexar vender comprar ativos'],
   ['Mercado ao vivo', 'mercado.html', 'noticias infomoney cotacoes'],
 ];
 const favs = () => store.get('rw_favs', []);

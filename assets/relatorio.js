@@ -420,6 +420,76 @@ $('btnLimpar').onclick = () => {
   const { mes, assessor } = REL.m; REL.m = Object.assign(mVazio(), { mes, assessor }); REL.usd = ''; REL.coment = ''; REL.passos = PASSOS_PADRAO;
   salvar(); preencher(); render();
 };
+// ---------- Anexar o PDF de performance (lido no navegador; nada é enviado nem guardado) ----------
+const semAc = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+function tipoMov(m) {
+  const h = semAc(m.hist);
+  if (/RENDIMENTO|DIVIDEND|JUROS S\/? ?CAP|\bJCP\b|AMORTIZ|CRED DIST|PROVENTO|BONIFICA|FRACAO/.test(h)) return 'proventos';
+  if (/TAXA|CUSTODIA|CORRETAGEM|EMOLUMENT|TARIFA|IRRF|\bIR\b|\bIOF\b|PERMANENCIA|MULTA/.test(h)) return 'custos';
+  if (/\bTED\b|\bPIX\b|\bDOC\b|TRANSF|DEPOSITO|RETIRADA|SAQUE|RECEBIMENTO DE RECURSOS|ENVIO DE RECURSOS/.test(h)) return m.valor >= 0 ? 'aportes' : 'resgates';
+  return 'operacoes';
+}
+// fluxo do mês pelo extrato do relatório; sem transferências no extrato, usa a movimentação líquida do mês
+function fluxoDoPdf(r) {
+  const M = r.movimentacoes || [], soma = t => M.filter(m => tipoMov(m) === t).reduce((s, m) => s + m.valor, 0);
+  const f = { aportes: soma('aportes'), resgates: soma('resgates'), proventos: soma('proventos'), custos: soma('custos') };
+  const mov = r.resumo?.historico?.[0]?.mov;
+  if (!f.aportes && !f.resgates && Number.isFinite(mov) && mov !== 0) { if (mov > 0) f.aportes = mov; else f.resgates = mov; }
+  const porAtivo = {};
+  M.filter(m => tipoMov(m) === 'proventos').forEach(m => {
+    const tk = (m.hist.match(/\b([A-Z]{4}\d{1,2})\b/) || [])[1];
+    const nome = tk || m.hist.replace(/^(RENDIMENTOS? (DE CLIENTES|FUNDO FECHADO BALC[ÃA]O)|CRED DIST DE RENDIMENTO CARTEIRA ADM|DIVIDENDOS?( DE CLIENTES)?|JUROS S\/ CAPITAL( DE CLIENTES)?)\s*/i, '').replace(/\s+\d{5,}.*$|\s+S\/\s*\d+.*$/, '').trim();
+    porAtivo[nome] = (porAtivo[nome] || 0) + m.valor;
+  });
+  f.proventosPorAtivo = Object.entries(porAtivo).sort((a, b) => b[1] - a[1]);
+  return f;
+}
+const ymDoPdf = t => { const m = String(t || '').toLowerCase().match(/^([a-zç]{3})\.?\/(\d{2})$/); if (!m) return ''; const i = MES3.indexOf(m[1]); return i < 0 ? '' : `20${m[2]}-${String(i + 1).padStart(2, '0')}`; };
+async function importarPDF(file) {
+  if (!file) return;
+  $('importInfo').innerHTML = '<p class="note">⏳ Lendo o PDF…</p>';
+  try {
+    const r = await XPParser.parse(await file.arrayBuffer(), file.name);
+    if (temDados() && !confirm('Substituir os números do mês pelos deste PDF?')) { $('importInfo').innerHTML = ''; return; }
+    const R = r.resumo || {}, P = R.periodos || {}, H = R.historico || [];
+    const f2 = x => Number.isFinite(x) ? n2(x) : '';
+    const { assessor, perfil } = REL.m;
+    const M = Object.assign(mVazio(), { assessor, perfil });
+    const [, mm, aa] = String(r.dataRef || '').split('/');
+    if (aa) M.mes = `${aa}-${mm}`;
+    M.patrimonio = f2(r.patrimonio);
+    M.rentMes = f2(P['MÊS']?.rent ?? R.rentMes); M.ganhoMes = f2(P['MÊS']?.ganho ?? R.ganhoMes);
+    M.rentAno = f2(P.ANO?.rent); M.ganhoAno = f2(P.ANO?.ganho);
+    M.rent12 = f2(P['12M']?.rent); M.ganho12 = f2(P['12M']?.ganho);
+    // IR e IOF pagos, pelo histórico mês a mês do relatório
+    const imp = L => L.length ? L.reduce((s, h) => s + Math.abs(h.ir || 0) + Math.abs(h.iof || 0), 0) : NaN;
+    M.irMes = f2(imp(H.slice(0, 1))); M.irAno = f2(imp(H.filter(h => aa && h.mes.endsWith('/' + aa.slice(-2))))); M.ir12 = f2(imp(H.slice(0, 12)));
+    M.est = (r.estrategias || []).filter(e => e.saldo > 0).map(e => ({ id: uid(), nome: e.nome, saldo: f2(e.saldo), rent: f2(e.rentMes) }));
+    M.atv = (r.ativos || []).filter(a => !a.sintetico && Number.isFinite(a.rentMes)).map(a => ({ id: uid(), nome: a.nome, saldo: f2(a.saldo), rent: f2(a.rentMes) }));
+    const F = fluxoDoPdf(r);
+    M.aportes = F.aportes ? f2(F.aportes) : ''; M.resgates = F.resgates ? f2(Math.abs(F.resgates)) : '';
+    M.proventos = F.proventos ? f2(F.proventos) : ''; M.custos = F.custos ? f2(Math.abs(F.custos)) : '';
+    M.prov = F.proventosPorAtivo.map(([nome, valor]) => ({ id: uid(), nome, valor: f2(valor) }));
+    M.hist = H.slice(0, 12).map(h => {
+      const ym = ymDoPdf(h.mes), cdiM = MACRO?.mensal?.CDI?.[ym];
+      const cdi = Number.isFinite(cdiM) ? cdiM : (h.cdi ? h.rent / h.cdi * 100 : NaN);   // CDI do mês (o relatório traz o % do CDI)
+      return { id: uid(), mes: ym, rent: f2(h.rent), cdi: f2(cdi), mov: f2(h.mov) };
+    }).filter(h => h.mes);
+    REL.m = M; salvar(); preencher(); render();
+    $('importInfo').innerHTML = `<div class="imported"><span class="pill good">✓ PDF de performance lido</span>${r.dataRef ? `<span class="pill">Ref. ${esc(r.dataRef)}</span>` : ''}${Number.isFinite(r.patrimonio) ? `<span class="pill">Patrimônio ${brl(r.patrimonio)}</span>` : ''}<span class="pill">${M.est.length} estratégias · ${M.atv.length} ativos</span></div>`
+      + (r.avisos || []).map(a => `<p class="note" style="background:var(--warn-soft);color:#7a4c00;padding:8px 10px;border-radius:10px;margin:8px 0 0">⚠️ ${esc(a)}</p>`).join('');
+    toast('Números do mês preenchidos pelo PDF');
+  } catch (e) {
+    console.error(e);
+    $('importInfo').innerHTML = `<p class="note bad">❌ ${esc(e.message || 'Não foi possível ler o PDF.')}</p>`;
+  }
+}
+$('drop').onclick = () => $('pdfFile').click();
+$('pdfFile').onchange = e => { importarPDF(e.target.files[0]); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => importarPDF(e.dataTransfer.files[0]));
+
 let ag; const agendar = () => { clearTimeout(ag); ag = setTimeout(render, 300); };
 document.querySelector('main').addEventListener('input', e => {
   const t = e.target;

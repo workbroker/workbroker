@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Relatório mensal · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612040723">
+<link rel="stylesheet" href="assets/style.css?v=202612101607">
 <style>
   /* ---------- Painel ---------- */
   .setup { display: grid; gap: 14px; }
@@ -29,6 +29,7 @@
   .lin.h { font-size: 12px; color: var(--muted); font-weight: 700; padding-bottom: 0; }
   .lin .del { padding: 6px 10px; }
   @media (max-width: 700px) { .lin { grid-template-columns: 1fr 1fr !important; } .lin.h { display: none; } .lin > :first-child { grid-column: 1 / -1; } }
+  .imported { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .toolbar { position: sticky; top: 70px; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
   /* ---------- Slides (1280 x 720) ---------- */
@@ -115,11 +116,18 @@
 
 <main>
   <h1>Relatório mensal</h1>
-  <p class="lead">Preencha os números do mês do cliente: o site monta a apresentação com o cenário macro, notícias, rentabilidade por estratégia, destaques e evolução. Depois é só apresentar, baixar em PDF ou mandar por e-mail. Os dados ficam só neste navegador.</p>
+  <p class="lead">Anexe o PDF de performance do cliente (o relatório mensal de investimentos da corretora) ou preencha os números do mês: o site monta a apresentação com o cenário macro, notícias, rentabilidade por estratégia, destaques e evolução. Depois é só apresentar, baixar em PDF ou mandar por e-mail. Os dados ficam só neste navegador.</p>
 
   <div class="card no-print">
     <div class="card-head"><h2><span class="step">1</span>Dados do mês</h2>
       <div class="row"><button class="sm ghost" id="btnLimpar" type="button">Limpar para outro cliente</button></div></div>
+    <div class="drop" id="drop" style="margin:0 0 6px">
+      <div class="big">📄</div>
+      <div><b>Toque para anexar o PDF de performance do cliente</b> ou arraste o arquivo aqui</div>
+      <div class="note">Os números abaixo são preenchidos sozinhos; confira e ajuste o que precisar. O PDF é lido no seu navegador: não é enviado para lugar nenhum e não fica guardado. Nome e conta do cliente que aparecem no PDF são ignorados.</div>
+      <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+    </div>
+    <div id="importInfo" style="margin-bottom:10px"></div>
 
     <div class="fields">
       <label class="f">Mês de referência <input id="mes" type="month"></label>
@@ -199,8 +207,9 @@
 <div id="show"><div class="sw" id="showBox"></div>
   <div class="nav"><button id="prev">◀</button><span id="pos"></span><button id="next">▶</button><button id="sair">Sair</button></div></div>
 
-<script src="assets/common.js?v=202612040723"></script>
-<script src="assets/email.js?v=202612040723"></script>
-<script src="assets/relatorio.js?v=202612040723"></script>
+<script src="assets/common.js?v=202612101607"></script>
+<script src="assets/xp-parser.js?v=202612101607"></script>
+<script src="assets/email.js?v=202612101607"></script>
+<script src="assets/relatorio.js?v=202612101607"></script>
 </body>
 </html>
