@@ -13,7 +13,7 @@ DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(__file__), ".
 SAIDA = os.path.join(DATA_DIR, "xp.json")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36", "Accept": "*/*"}
 # a SEC exige nome e e-mail de contato no User-Agent (endereço genérico do GitHub, não pessoal)
-SEC_UA = {"User-Agent": "WorkBroker workbroker@users.noreply.github.com", "Accept": "application/json,text/html,*/*", "Accept-Encoding": "identity"}
+SEC_UA = {"User-Agent": f"WorkBroker {os.environ.get('GITHUB_REPOSITORY_OWNER', 'workbroker')}@users.noreply.github.com", "Accept": "application/json,text/html,*/*", "Accept-Encoding": "identity"}
 HOJE = datetime.now(timezone(timedelta(hours=-3)))
 
 # ticker Yahoo -> (rótulo, nome, bolsa, ticker SEC)
