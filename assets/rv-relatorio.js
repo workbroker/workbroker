@@ -8,6 +8,27 @@ const sp = (v, d = 2) => Number.isFinite(v) ? (v >= 0 ? '+' : '−') + num2(Math
 const MES3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const TICKER = /^[A-Z]{4}\d{1,2}$/;
 const REC = { compra: 'Compra', neutro: 'Neutro', venda: 'Venda', sem: 'Sem cobertura' };
+// consenso dos analistas no Yahoo Finance (recommendationKey)
+const CONS = { strong_buy: { t: 'Compra forte', curto: 'compra', c: 'compra' }, buy: { t: 'Compra', curto: 'compra', c: 'compra' }, hold: { t: 'Neutro', curto: 'neutro', c: 'neutro' },
+  underperform: { t: 'Abaixo da média', curto: 'venda', c: 'venda' }, sell: { t: 'Venda', curto: 'venda', c: 'venda' } };
+// curva de 12 meses (base 100) a partir dos retornos semanais
+function curva(h) {
+  if (!h || !h.r) return [];
+  const out = [100]; let v = 100;
+  h.r.slice(1).forEach(r => { if (r != null) v *= 1 + r / 10000; out.push(v); });
+  return out;
+}
+function sparkSVG(h) {
+  const cv = curva(h); if (cv.length < 3) return '—';
+  const mn = Math.min(...cv), mx = Math.max(...cv), W = 110, H = 30;
+  const pts = cv.map((v, k) => `${(k / (cv.length - 1) * W).toFixed(1)},${((1 - (v - mn) / ((mx - mn) || 1)) * (H - 4) + 2).toFixed(1)}`).join(' ');
+  const y100 = ((1 - (100 - mn) / ((mx - mn) || 1)) * (H - 4) + 2).toFixed(1);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${y100}" y2="${y100}" stroke="#ccd" stroke-dasharray="3 3"/><polyline fill="none" stroke="${cv[cv.length - 1] >= 100 ? '#0B7A54' : '#C93434'}" stroke-width="2" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+const linksAnalise = x => {
+  const t = x.tk.toLowerCase(), base = x.i.tipo === 'FII' ? 'fiis' : x.i.tipo === 'ETF' ? 'etfs' : x.i.tipo === 'BDR' ? 'bdrs' : 'acoes';
+  return `<a href="https://investidor10.com.br/${base}/${t}/" target="_blank" rel="noopener">Investidor10</a> · <a href="https://investnews.com.br/?s=${encodeURIComponent(x.tk)}" target="_blank" rel="noopener">InvestNews</a>`;
+};
 
 let D = { hist: null, radar: null, fiis: null, mundo: null, prov: null, cdi: 13.65 };
 let S = Object.assign({ ativos: [], dataRef: '', avisos: [] }, sessao.get('rw_rvrel', {}));
@@ -223,6 +244,8 @@ function analisar() {
     x.upside = x.alvo && x.i.preco ? (x.alvo / x.i.preco - 1) * 100 : NaN;
     x.recTxt = r && r.txt;
     x.a12 = x.i.h ? x.i.h.a12 : (x.i.ac ? x.i.ac.a12 : NaN);
+    x.cons = x.i.h && x.i.h.c && CONS[x.i.h.c.k] ? x.i.h.c : null;
+    x.consUp = x.cons && x.cons.alvo && x.i.preco ? (x.cons.alvo / x.i.preco - 1) * 100 : NaN;
   });
 
   // pontos de atenção (do mais importante para o menos)
@@ -238,6 +261,8 @@ function analisar() {
   if (lin.length < 5 && etfs < 0.5) P.push({ n: 2, t: `Poucos papéis (${lin.length}): o resultado depende muito de cada empresa.` });
   const vendas = lin.filter(x => x.rec === 'venda');
   if (vendas.length) P.push({ n: 3, t: `O research recomenda venda de ${vendas.map(x => x.tk).join(', ')} (${num2(vendas.reduce((s, x) => s + x.w, 0) * 100, 0)}% da carteira).` });
+  const consVenda = lin.filter(x => !x.rec && x.cons && CONS[x.cons.k].c === 'venda');
+  if (consVenda.length) P.push({ n: 2, t: `O consenso do mercado está negativo para ${consVenda.map(x => `${x.tk} (${x.cons.n} analistas)`).join(', ')}.` });
   const acimaAlvo = lin.filter(x => x.rec !== 'venda' && Number.isFinite(x.upside) && x.upside < 0);
   if (acimaAlvo.length) P.push({ n: 2, t: `Acima do preço-alvo do research: ${acimaAlvo.map(x => `${x.tk} (${sp(x.upside, 0)})`).join(', ')}.` });
   if (Number.isFinite(beta) && beta > 1.15) P.push({ n: 2, t: `A carteira oscila mais que a bolsa: beta de ${num2(beta)} (quando o Ibovespa cai 10%, ela tende a cair ${num2(beta * 10, 1)}%).` });
@@ -278,12 +303,14 @@ function renderAnalise() {
     ${a.setores.slice(0, 8).map(([k, w]) => `<div class="barra-h"><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${(w * 100).toFixed(1)}%"></div></div><b>${num2(w * 100, 0)}%</b></div>`).join('')}
     <h3 style="margin:16px 0 4px">Papel a papel</h3>
     <div class="table-wrap"><table class="tbl">
-      <thead><tr><th>Papel</th><th class="n">Saldo</th><th class="n">Peso</th><th class="n">Mês</th><th class="n">Ano</th><th class="n">12 meses</th><th class="n">DY 12m</th><th>Research</th><th class="n">Alvo</th></tr></thead>
+      <thead><tr><th>Papel</th><th class="n">Saldo</th><th class="n">Peso</th><th class="n">Mês</th><th class="n">Ano</th><th class="n">12 meses</th><th>Gráfico 12m</th><th class="n">DY 12m</th><th>Research</th><th class="n">Alvo</th><th>Consenso do mercado</th><th>Análises</th></tr></thead>
       <tbody>${a.lin.map(x => `<tr><td><b>${esc(x.tk)}</b><div class="note" style="margin:0">${esc(x.i.setor)}</div></td><td class="n">${brl(x.saldo)}</td><td class="n">${num2(x.w * 100, 1)}%</td>
-        <td class="n">${sp(x.rentMes)}</td><td class="n">${sp(x.rentAno)}</td><td class="n">${sp(x.a12, 1)}</td><td class="n">${Number.isFinite(x.dy) ? num2(x.dy, 1) + '%' : '—'}</td>
-        <td>${tagRec(x)}${x.recTxt ? `<div class="note" style="margin:2px 0 0">${esc(x.recTxt)}</div>` : ''}</td><td class="n">${x.alvo ? `R$ ${num2(x.alvo)}<div class="note" style="margin:0">${sp(x.upside, 0)}</div>` : '—'}</td></tr>`).join('')}</tbody>
+        <td class="n">${sp(x.rentMes)}</td><td class="n">${sp(x.rentAno)}</td><td class="n">${sp(x.a12, 1)}</td><td>${sparkSVG(x.i.h)}</td><td class="n">${Number.isFinite(x.dy) ? num2(x.dy, 1) + '%' : '—'}</td>
+        <td>${tagRec(x)}${x.recTxt ? `<div class="note" style="margin:2px 0 0">${esc(x.recTxt)}</div>` : ''}</td><td class="n">${x.alvo ? `R$ ${num2(x.alvo)}<div class="note" style="margin:0">${sp(x.upside, 0)}</div>` : '—'}</td>
+        <td>${x.cons ? `<span class="tag ${CONS[x.cons.k].c}">${CONS[x.cons.k].t}</span><div class="note" style="margin:2px 0 0">${x.cons.n} analista${x.cons.n > 1 ? 's' : ''}${x.cons.alvo ? ` · alvo R$ ${num2(x.cons.alvo)} (${sp(x.consUp, 0)})` : ''}</div>` : '<span class="note">—</span>'}</td>
+        <td style="white-space:nowrap;font-size:12.5px">${linksAnalise(x)}</td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="note">Mês e ano: rentabilidade do cliente no PDF de performance. 12 meses: variação do papel na bolsa com proventos. DY: proventos pagos em 12 meses ÷ preço de hoje.</p>
+    <p class="note">Mês e ano: rentabilidade do cliente no PDF de performance. 12 meses e gráfico: variação do papel na bolsa com proventos (linha tracejada = preço de 12 meses atrás). DY: proventos pagos em 12 meses ÷ preço de hoje. Consenso do mercado: média das recomendações dos analistas que cobrem o papel e preço-alvo médio (Yahoo Finance); na imagem aparece quando você não cadastrou o research do papel. Análises: abre a página do papel no Investidor10 e a busca no InvestNews.</p>
     <h3 style="margin:16px 0 4px">Dividendos e JCP previstos nos próximos 12 meses: ${brl(a.totalProv)}</h3>
     <div class="meses">${a.meses.map(m => { const p = a.proj[m]; return `<div title="${brl(p.acoes + p.fiis)}"><small style="font-size:10px">${p.acoes + p.fiis >= 1 ? num2((p.acoes + p.fiis) / 1000, 1) + 'k' : ''}</small><i class="fii" style="height:${(p.fiis / maxP * 110).toFixed(1)}px"></i><i style="height:${(p.acoes / maxP * 110).toFixed(1)}px;border-radius:0"></i><span>${MES3[+m.slice(5) - 1]}</span></div>`; }).join('')}</div>
     <p class="note">Laranja: ações e ETFs · Roxo: FIIs. ${a.anunciados.length ? `Já anunciados: ${a.anunciados.map(p => `${p.tk} ${brl(p.valor)} em ${p.pag.slice(8, 10)}/${p.pag.slice(5, 7)}`).join(', ')}. ` : ''}O resto é estimativa pelo que cada papel pagou no mesmo mês do último ano (FIIs: média dos 3 últimos rendimentos). Valores brutos; JCP tem 17,5% de IR na fonte.</p>
@@ -307,6 +334,8 @@ function mensagens() {
   const venda = a.lin.find(x => x.rec === 'venda');
   if (venda) M.push({ t: 'Recomendação do research', m: `Vi uma coisa importante: o research está com recomendação de venda para ${venda.tk}, que é ${num2(venda.w * 100, 0)}% da sua carteira de ações.\n\nAntes de qualquer decisão, queria conversar com você. Hoje ou amanhã, qual horário fica melhor?` });
   else { const up = a.lin.filter(x => Number.isFinite(x.upside) && x.upside > 15).sort((p, q) => q.upside - p.upside)[0];
+    const upC = !up && a.lin.filter(x => !x.rec && Number.isFinite(x.consUp) && x.consUp > 15).sort((p, q) => q.consUp - p.consUp)[0];
+    if (upC) M.push({ t: 'Potencial pelo consenso do mercado', m: `Olhando sua carteira: a média dos analistas que acompanham ${upC.tk} aponta preço-alvo de R$ ${num2(upC.cons.alvo)}, ${sp(upC.consUp, 0)} acima do preço de hoje 📈\n\nVale a gente conversar se faz sentido aumentar, manter ou equilibrar com outros papéis. Bora?` });
     if (up) M.push({ t: 'Potencial pelo research', m: `Olhando sua carteira com o research: ${up.tk} tem preço-alvo de R$ ${num2(up.alvo)}, ${sp(up.upside, 0)} acima do preço de hoje 📈\n\nVale a gente conversar se faz sentido aumentar, manter ou equilibrar com outros papéis. Bora?` }); }
   if (Number.isFinite(a.beta)) M.push({ t: 'Risco (beta)', m: a.beta > 1.1
     ? `Curiosidade sobre a sua carteira: ela oscila ${num2(a.beta, 1)}x o Ibovespa. Na prática, se a bolsa cair 10%, ela tende a cair uns ${num2(a.beta * 10, 0)}% 🎢\n\nIsso combina com o que você espera? Me conta, que eu te mostro como ajustar se precisar.`
@@ -397,10 +426,11 @@ function desenhar(ctx, W, H, a, soMedir) {
   y += Math.ceil(S5.length / 2) * 34 + 14;
   // papel a papel
   y += 30; txt('Papel a papel', P, y, `600 30px ${SERIF}`, COR.azul);
-  const temRes = a.lin.some(x => x.rec);
-  const C = [P, P + 170, P + 290, P + 420, P + 560, larg + P];
+  const temRes = a.lin.some(x => x.rec || x.cons);
+  // colunas: papel | peso | no ano | 12 meses | gráfico 12m | DY | research (ou consenso) · alvo
+  const X = { peso: P + 215, ano: P + 320, a12: P + 425, g0: P + 445, g1: P + 565, dy: P + 650, res: P + larg };
   y += 34;
-  [['Papel', C[0], 'left'], ['Peso', C[1] + 80, 'right'], ['No ano', C[2] + 100, 'right'], ['12 meses', C[3] + 110, 'right'], ['DY 12m', C[4] + 90, 'right'], [temRes ? 'Research · alvo' : '', C[5], 'right']]
+  [['Papel', P, 'left'], ['Peso', X.peso, 'right'], ['No ano', X.ano, 'right'], ['12 meses', X.a12, 'right'], ['Gráfico 12m', (X.g0 + X.g1) / 2, 'center'], ['DY 12m', X.dy, 'right'], [temRes ? 'Research · alvo' : '', X.res, 'right']]
     .forEach(([t, x, al]) => txt(t, x, y, `700 15px ${SANS}`, COR.fraco, al));
   y += 10;
   // espaço que sobra para a tabela: reserva proventos (300), atenção (até 4 linhas) e rodapé
@@ -411,23 +441,33 @@ function desenhar(ctx, W, H, a, soMedir) {
   mostrar.forEach((x, i) => {
     const ly = y + 34 + i * RH;
     if (i % 2 === 0) { ctx.fillStyle = COR.painel; ctx.fillRect(P - 8, ly - 30, larg + 16, RH); }
-    txt(x.tk, C[0], ly - 4, `700 21px ${SANS}`, COR.azul);
-    txt(linhas(x.i.tipo === 'Ação' ? x.i.setor : x.i.setor.replace(/^ETF · /, 'ETF ').replace(/^FII · /, 'FII '), `400 13px ${SANS}`, 150, 1)[0], C[0], ly + 14, `400 13px ${SANS}`, COR.fraco);
-    txt(num2(x.w * 100, 1) + '%', C[1] + 80, ly, `700 20px ${SANS}`, COR.tinta, 'right');
+    txt(x.tk, P, ly - 4, `700 21px ${SANS}`, COR.azul);
+    txt(linhas(x.i.tipo === 'Ação' ? x.i.setor : x.i.setor.replace(/^ETF · /, 'ETF ').replace(/^FII · /, 'FII '), `400 13px ${SANS}`, 140, 1)[0], P, ly + 14, `400 13px ${SANS}`, COR.fraco);
+    txt(num2(x.w * 100, 1) + '%', X.peso, ly, `700 20px ${SANS}`, COR.tinta, 'right');
     const cr = v => !Number.isFinite(v) ? COR.fraco : v >= 0 ? COR.alta : COR.baixa;
-    txt(sp(x.rentAno, 1), C[2] + 100, ly, `700 20px ${SANS}`, cr(x.rentAno), 'right');
-    txt(sp(x.a12, 1), C[3] + 110, ly, `700 20px ${SANS}`, cr(x.a12), 'right');
-    txt(Number.isFinite(x.dy) ? num2(x.dy, 1) + '%' : '—', C[4] + 90, ly, `700 20px ${SANS}`, COR.tinta, 'right');
-    if (x.rec) {
-      const rot = REC[x.rec], cor = { compra: ['#E3F5EA', '#137A46'], neutro: ['#FFF3D6', '#8A6100'], venda: ['#FDE6E6', '#B42323'] }[x.rec];
-      const alvo = x.alvo ? `R$ ${num2(x.alvo)}` : '';
-      ctx.font = `700 15px ${SANS}`; const tw = ctx.measureText(rot).width + 20;
+    txt(sp(x.rentAno, 1), X.ano, ly, `700 20px ${SANS}`, cr(x.rentAno), 'right');
+    txt(sp(x.a12, 1), X.a12, ly, `700 20px ${SANS}`, cr(x.a12), 'right');
+    // mini gráfico de 12 meses (com proventos), verde se subiu e vermelho se caiu
+    const cv = curva(x.i.h);
+    if (cv.length > 2) {
+      const mn = Math.min(...cv), mx = Math.max(...cv), gw = X.g1 - X.g0, gy0 = ly - 26, gh = 32;
+      const px = k => X.g0 + k / (cv.length - 1) * gw, py = v => gy0 + (1 - (v - mn) / ((mx - mn) || 1)) * gh;
+      ctx.strokeStyle = '#C9CEDA'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X.g0, py(100)); ctx.lineTo(X.g1, py(100)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); cv.forEach((v, k) => k ? ctx.lineTo(px(k), py(v)) : ctx.moveTo(px(k), py(v)));
+      ctx.strokeStyle = cv[cv.length - 1] >= 100 ? COR.alta : COR.baixa; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+    } else txt('—', (X.g0 + X.g1) / 2, ly, `400 18px ${SANS}`, COR.fraco, 'center');
+    txt(Number.isFinite(x.dy) ? num2(x.dy, 1) + '%' : '—', X.dy, ly, `700 20px ${SANS}`, COR.tinta, 'right');
+    const selo = x.rec ? { rot: REC[x.rec], cor: { compra: ['#E3F5EA', '#137A46'], neutro: ['#FFF3D6', '#8A6100'], venda: ['#FDE6E6', '#B42323'] }[x.rec], alvo: x.alvo }
+      : x.cons ? { rot: 'Mercado: ' + CONS[x.cons.k].curto, cor: ['#E8EEF9', '#2A4A8A'], alvo: x.cons.alvo } : null;
+    if (selo) {
+      const alvo = selo.alvo ? `R$ ${num2(selo.alvo)}` : '';
+      ctx.font = `700 15px ${SANS}`; const tw = ctx.measureText(selo.rot).width + 20;
       ctx.font = `400 15px ${SANS}`; const aw = alvo ? ctx.measureText(alvo).width + 10 : 0;
-      const rx = C[5] - aw - tw;
-      ctx.fillStyle = cor[0]; ctx.beginPath(); ctx.roundRect(rx, ly - 20, tw, 26, 13); ctx.fill();
-      txt(rot, rx + 10, ly - 2, `700 15px ${SANS}`, cor[1]);
-      if (alvo) txt(alvo, C[5], ly - 2, `400 15px ${SANS}`, COR.suave, 'right');
-    } else if (temRes) txt('—', C[5], ly, `400 18px ${SANS}`, COR.fraco, 'right');
+      const rx = X.res - aw - tw;
+      ctx.fillStyle = selo.cor[0]; ctx.beginPath(); ctx.roundRect(rx, ly - 20, tw, 26, 13); ctx.fill();
+      txt(selo.rot, rx + 10, ly - 2, `700 15px ${SANS}`, selo.cor[1]);
+      if (alvo) txt(alvo, X.res, ly - 2, `400 15px ${SANS}`, COR.suave, 'right');
+    } else if (temRes) txt('—', X.res, ly, `400 18px ${SANS}`, COR.fraco, 'right');
   });
   y += 34 + mostrar.length * RH - 22;
   if (mostrar.length < a.lin.length) { const resto = a.lin.slice(mostrar.length); y += 26; txt(`e mais ${resto.length} papéis (${num2(resto.reduce((s, x) => s + x.w, 0) * 100, 0)}% da carteira)`, P, y, `400 17px ${SANS}`, COR.suave); }
@@ -462,7 +502,7 @@ function desenhar(ctx, W, H, a, soMedir) {
   const fy0 = H - 70;
   ctx.fillStyle = COR.linha; ctx.fillRect(P, fy0, larg, 1);
   const fonte = (R.fonte || '').trim();
-  linhas(`Material informativo, não é recomendação de investimento. ${fonte && a.lin.some(x => x.rec) ? `Recomendações: ${fonte}. ` : ''}Rentabilidade passada não garante rentabilidade futura. Dados: B3, Yahoo Finance, Banco Central e PDF de performance.`, `400 14px ${SANS}`, larg, 2)
+  linhas(`Material informativo, não é recomendação de investimento. ${fonte && a.lin.some(x => x.rec) ? `Recomendações: ${fonte}. ` : ''}${a.lin.some(x => !x.rec && x.cons) ? 'Mercado: consenso dos analistas (Yahoo Finance). ' : ''}Rentabilidade passada não garante rentabilidade futura. Dados: B3, Yahoo Finance, Banco Central e PDF de performance.`, `400 14px ${SANS}`, larg, 2)
     .forEach((l, k) => txt(l, P, fy0 + 26 + k * 20, `400 14px ${SANS}`, COR.fraco));
 }
 async function gerarImagem() {
