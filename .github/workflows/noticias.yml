@@ -67,6 +67,11 @@ jobs:
         timeout-minutes: 14
         env:
           FORCAR: ${{ github.event_name == 'push' && '1' || '' }}
+      - name: Histórico de ações e FIIs para o relatório de RV (uma vez por dia)
+        run: python scripts/rvhist.py || true
+        timeout-minutes: 8
+        env:
+          FORCAR: ${{ github.event_name == 'push' && '1' || '' }}
       - name: Banco Central (uma vez por dia)
         run: python scripts/bcb.py || true
         timeout-minutes: 8
