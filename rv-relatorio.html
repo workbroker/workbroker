@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#22105a">
 <title>Relatório de ações e FIIs · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612151737">
-<link rel="stylesheet" href="assets/panorama-fontes.css?v=202612151737">
+<link rel="stylesheet" href="assets/style.css?v=202612151740">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202612151740">
 <style>
   .rva { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .8fr) 34px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
   .rva input { width: 100%; min-width: 0; }
@@ -37,11 +37,13 @@
   .tbl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 800; }
   .tag.compra { background: #e3f5ea; color: #137a46; } .tag.neutro { background: #fff3d6; color: #8a6100; } .tag.venda { background: #fde6e6; color: #b42323; } .tag.sem { background: #efeef4; color: var(--muted); }
-  .meses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 150px; margin-top: 10px; }
+  .meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; height: 150px; margin-top: 10px; }
   .meses div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 11px; color: var(--muted); font-weight: 700; }
   .meses i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--orange); min-height: 2px; }
   .meses i.fii { background: #22105a; }
-  .meses span { margin-top: 4px; }
+  .meses span { margin-top: 4px; text-align: center; line-height: 1.15; }
+  .meses small { white-space: nowrap; }
+  @media (max-width: 640px) { .meses { gap: 3px; } .meses div, .meses small { font-size: 9.5px !important; } }
   .atencao li { margin: 8px 0; line-height: 1.45; }
   .msgs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .msgc { background: #f7f6fb; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -106,8 +108,8 @@
     <div class="msgs" id="msgs"></div>
   </div>
 </main>
-<script src="assets/common.js?v=202612151737"></script>
-<script src="assets/xp-parser.js?v=202612151737"></script>
-<script src="assets/rv-relatorio.js?v=202612151737"></script>
+<script src="assets/common.js?v=202612151740"></script>
+<script src="assets/xp-parser.js?v=202612151740"></script>
+<script src="assets/rv-relatorio.js?v=202612151740"></script>
 </body>
 </html>

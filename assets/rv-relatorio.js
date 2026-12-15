@@ -6,6 +6,7 @@ const $ = id => document.getElementById(id);
 const num2 = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
 const sp = (v, d = 2) => Number.isFinite(v) ? (v >= 0 ? '+' : '−') + num2(Math.abs(v), d) + '%' : '—';
 const MES3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mesAno = m => `${MES3[+m.slice(5) - 1]}/${m.slice(2, 4)}`;
 const TICKER = /^[A-Z]{4}\d{1,2}$/;
 const REC = { compra: 'Compra', neutro: 'Neutro', venda: 'Venda', sem: 'Sem cobertura' };
 // consenso dos analistas no Yahoo Finance (recommendationKey)
@@ -281,6 +282,16 @@ function analisar() {
   return { coberturaAno, lin, total, classes, setores, efetivo, beta, vol, ret12, sharpe, ibov, cobertura, rentAno, rentMes, ibovAno, meses, proj, totalProv, anunciados, pontos: P, cdi };
 }
 
+function textoBeta(b) {
+  if (!Number.isFinite(b)) return '';
+  const t = `Beta ${num2(b)}: mostra o quanto a carteira acompanha o Ibovespa (1 = igual à bolsa). Quando o Ibovespa sobe ou cai 10%, ela tende a subir ou cair ${num2(b * 10, 1)}%`;
+  return t + (b > 1.1 ? ', ou seja, oscila mais que a bolsa.' : b < 0.9 ? ', ou seja, é mais tranquila que a bolsa.' : ', bem parecido com a bolsa.');
+}
+function textoSharpe(s) {
+  if (!Number.isFinite(s)) return '';
+  const t = `Sharpe ${num2(s)}: quanto a carteira rendeu acima do CDI para cada 1% de oscilação nos últimos 12 meses`;
+  return t + (s < 0 ? ' (negativo = rendeu menos que o CDI; o risco não foi pago).' : s < 0.5 ? ' (positivo, mas baixo: o risco foi pouco recompensado).' : s < 1 ? ' (bom: o risco foi bem pago).' : ' (muito bom: retorno alto para o risco).');
+}
 function tagRec(x) {
   return x.rec ? `<span class="tag ${x.rec}">${REC[x.rec]}</span>` : '<span class="tag sem">—</span>';
 }
@@ -297,6 +308,7 @@ function renderAnalise() {
       <div class="kpi"><span>Índice de Sharpe (12 meses)</span><b>${num2(a.sharpe)}</b><small>${Number.isFinite(a.ibov.sharpe) ? `Ibovespa ${num2(a.ibov.sharpe)} · ` : ''}retorno ${sp(a.ret12, 1)}, volatilidade ${num2(a.vol, 1)}%</small></div>
       <div class="kpi"><span>Dividendos e JCP (12 meses)</span><b>${brl(a.totalProv)}</b><small>${num2(a.totalProv / a.total * 100, 1)}% da carteira · ~${brl(a.totalProv / 12)} por mês</small></div>
     </div>
+    ${Number.isFinite(a.beta) ? `<div class="avisoResp" style="border-left-color:#22105a;background:#f3f1f8;color:var(--ink);margin:0 0 14px"><b>Como ler:</b> ${esc(textoBeta(a.beta))}<br>${esc(textoSharpe(a.sharpe))}${Number.isFinite(a.ibov.sharpe) ? ` O Ibovespa teve Sharpe de ${num2(a.ibov.sharpe)} no mesmo período.` : ''}</div>` : ''}
     <h3 style="margin:8px 0 4px">Diversificação</h3>
     ${a.classes.map(([k, w]) => `<div class="barra-h"><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${(w * 100).toFixed(1)}%;background:#22105a"></div></div><b>${num2(w * 100, 0)}%</b></div>`).join('')}
     <p class="note" style="margin:10px 0 2px">Por setor</p>
@@ -312,7 +324,7 @@ function renderAnalise() {
     </table></div>
     <p class="note">Mês e ano: rentabilidade do cliente no PDF de performance. 12 meses e gráfico: variação do papel na bolsa com proventos (linha tracejada = preço de 12 meses atrás). DY: proventos pagos em 12 meses ÷ preço de hoje. Consenso do mercado: média das recomendações dos analistas que cobrem o papel e preço-alvo médio (Yahoo Finance); na imagem aparece quando você não cadastrou o research do papel. Análises: abre a página do papel no Investidor10 e a busca no InvestNews.</p>
     <h3 style="margin:16px 0 4px">Dividendos e JCP previstos nos próximos 12 meses: ${brl(a.totalProv)}</h3>
-    <div class="meses">${a.meses.map(m => { const p = a.proj[m]; return `<div title="${brl(p.acoes + p.fiis)}"><small style="font-size:10px">${p.acoes + p.fiis >= 1 ? num2((p.acoes + p.fiis) / 1000, 1) + 'k' : ''}</small><i class="fii" style="height:${(p.fiis / maxP * 110).toFixed(1)}px"></i><i style="height:${(p.acoes / maxP * 110).toFixed(1)}px;border-radius:0"></i><span>${MES3[+m.slice(5) - 1]}</span></div>`; }).join('')}</div>
+    <div class="meses">${a.meses.map(m => { const p = a.proj[m]; return `<div title="${brl(p.acoes + p.fiis)}"><small style="font-size:10px">${p.acoes + p.fiis >= 1 ? num2((p.acoes + p.fiis) / 1000, 1) + 'k' : ''}</small><i class="fii" style="height:${(p.fiis / maxP * 110).toFixed(1)}px"></i><i style="height:${(p.acoes / maxP * 110).toFixed(1)}px;border-radius:0"></i><span>${MES3[+m.slice(5) - 1]}<br>${m.slice(0, 4)}</span></div>`; }).join('')}</div>
     <p class="note">Laranja: ações e ETFs · Roxo: FIIs. ${a.anunciados.length ? `Já anunciados: ${a.anunciados.map(p => `${p.tk} ${brl(p.valor)} em ${p.pag.slice(8, 10)}/${p.pag.slice(5, 7)}`).join(', ')}. ` : ''}O resto é estimativa pelo que cada papel pagou no mesmo mês do último ano (FIIs: média dos 3 últimos rendimentos). Valores brutos; JCP tem 17,5% de IR na fonte.</p>
     <h3 style="margin:16px 0 4px">Pontos de atenção</h3>
     <ul class="atencao">${a.pontos.map(p => `<li>${p.n >= 3 ? '🔴' : p.n === 2 ? '🟠' : p.n === 1 ? '🟡' : '🟢'} ${esc(p.t)}</li>`).join('')}</ul>
@@ -409,6 +421,13 @@ function desenhar(ctx, W, H, a, soMedir) {
     txt(linhas(s, `400 15px ${SANS}`, kw - 18, 1)[0] || '', x, y + 100, `400 15px ${SANS}`, COR.fraco);
   });
   y += 122; ctx.fillStyle = COR.linha; ctx.fillRect(P, y, larg, 1);
+  if (Number.isFinite(a.beta)) {
+    const L = [...linhas(textoBeta(a.beta), `400 17px ${SANS}`, larg - 40, 2), ...linhas(textoSharpe(a.sharpe), `400 17px ${SANS}`, larg - 40, 2)];
+    const bh = 20 + L.length * 24 + 10;
+    y += 14; ctx.fillStyle = COR.painel; ctx.fillRect(P, y, larg, bh); ctx.fillStyle = COR.roxo; ctx.fillRect(P, y, 5, bh);
+    L.forEach((l, k) => txt(l, P + 22, y + 32 + k * 24, `400 17px ${SANS}`, COR.tinta));
+    y += bh;
+  }
   // diversificação
   y += 44; txt('Diversificação', P, y, `600 30px ${SERIF}`, COR.azul);
   txt(`equivale a ${num2(a.efetivo, 1)} papéis de mesmo peso`, W - P, y, `400 17px ${SANS}`, COR.suave, 'right');
@@ -482,7 +501,7 @@ function desenhar(ctx, W, H, a, soMedir) {
     ctx.fillStyle = COR.laranja; ctx.fillRect(x, base - hF - hA, gw, hA);
     const v = p.acoes + p.fiis;
     if (v >= 1) txt(v >= 1000 ? num2(v / 1000, 1) + 'k' : num2(v, 0), x + gw / 2, base - hF - hA - 6, `700 13px ${SANS}`, COR.tinta, 'center');
-    txt(MES3[+m.slice(5) - 1], x + gw / 2, base + 22, `400 14px ${SANS}`, COR.suave, 'center');
+    txt(mesAno(m), x + gw / 2, base + 22, `400 14px ${SANS}`, COR.suave, 'center');
   });
   y += gh + 46;
   ctx.fillStyle = COR.laranja; ctx.fillRect(P, y - 11, 12, 12); txt('Ações e ETFs', P + 18, y, `400 14px ${SANS}`, COR.suave);
