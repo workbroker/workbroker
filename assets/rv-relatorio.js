@@ -430,7 +430,7 @@ function desenhar(ctx, W, H, a, soMedir) {
   // colunas: papel | peso | no ano | 12 meses | gráfico 12m | DY | research (ou consenso) · alvo
   const X = { peso: P + 215, ano: P + 320, a12: P + 425, g0: P + 445, g1: P + 565, dy: P + 650, res: P + larg };
   y += 34;
-  [['Papel', P, 'left'], ['Peso', X.peso, 'right'], ['No ano', X.ano, 'right'], ['12 meses', X.a12, 'right'], ['Gráfico 12m', (X.g0 + X.g1) / 2, 'center'], ['DY 12m', X.dy, 'right'], [temRes ? 'Research · alvo' : '', X.res, 'right']]
+  [['Papel', P, 'left'], ['Peso', X.peso, 'right'], ['No ano', X.ano, 'right'], ['12 meses', X.a12, 'right'], ['Gráfico 12m', (X.g0 + X.g1) / 2, 'center'], ['DY 12m', X.dy, 'right'], [temRes ? (a.lin.some(x => x.rec) ? 'Research · alvo' : 'Recomendação · alvo') : '', X.res, 'right']]
     .forEach(([t, x, al]) => txt(t, x, y, `700 15px ${SANS}`, COR.fraco, al));
   y += 10;
   // espaço que sobra para a tabela: reserva proventos (300), atenção (até 4 linhas) e rodapé
