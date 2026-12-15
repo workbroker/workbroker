@@ -114,12 +114,20 @@ def main():
             return
     except Exception:
         pass
-    ibov, _, _ = semanal("^BVSP")
-    semanas = [d for d, _ in ibov]
-    # semana de cada barra = segunda-feira (as barras do Yahoo começam na segunda, mas a data pode variar)
+    # semana de cada barra = segunda-feira. O Yahoo às vezes manda, além da barra da semana, uma barra com o preço
+    # de hoje na mesma semana: fica uma só por semana, com o último preço.
     def chave(d):
         x = datetime.fromisoformat(d)
         return (x.toordinal() - x.weekday())
+
+    def por_semana(serie):
+        m = {}
+        for d, v in serie:
+            m[chave(d)] = (d, v)
+        return [m[k] for k in sorted(m)]
+    ibov, _, _ = semanal("^BVSP")
+    ibov = por_semana(ibov)
+    semanas = [d for d, _ in ibov]
     idx = {chave(d): i for i, d in enumerate(semanas)}
 
     def rets(serie):
@@ -152,6 +160,7 @@ def main():
                     S[tk] = ant["s"][tk]
                 continue
             serie, divs, preco = res
+            serie = por_semana(serie)
             S[tk] = {"r": rets(serie), "a12": round((serie[-1][1] / serie[0][1] - 1) * 100, 2), "p": round(preco, 2) if preco else None,
                      "d": {m: v for m, v in sorted(divs.items()) if m < mes_atual}}
     log("ok:", len(S), "falhas:", falhas)
