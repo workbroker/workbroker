@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Relatório de ações e FIIs · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202612151713">
+<link rel="stylesheet" href="assets/panorama-fontes.css?v=202612151713">
+<style>
+  .rva { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .8fr) 34px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .rva input { width: 100%; min-width: 0; }
+  .rva .tk { font-weight: 800; color: var(--indigo); }
+  .rva small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+  .rva-head { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid var(--line); }
+  @media (max-width: 640px) {
+    .rva { grid-template-columns: 1fr 1fr 34px; }
+    .rva > :nth-child(1) { grid-column: 1 / 3; }
+    .rva > :nth-child(6) { grid-column: 3; grid-row: 1; }
+    .rva-head { display: none; }
+  }
+  .res { display: grid; grid-template-columns: 90px minmax(110px, 150px) 110px minmax(0, 1fr) 34px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .res input, .res select { width: 100%; min-width: 0; }
+  .res .tk { font-weight: 800; color: var(--indigo); }
+  @media (max-width: 640px) { .res { grid-template-columns: 80px 1fr 34px; } .res > :nth-child(3) { grid-column: 2 / 4; } .res > :nth-child(4) { grid-column: 1 / -1; } .res > :nth-child(5) { grid-column: 3; grid-row: 1; } }
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 6px 0 14px; }
+  .kpi { background: #f7f6fb; border-radius: 14px; padding: 12px 14px; }
+  .kpi span { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .kpi b { display: block; font-size: 22px; color: var(--indigo); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .barra-h { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr) 64px; gap: 10px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+  .barra-h .tr { height: 14px; background: #f1f0f5; border-radius: 7px; overflow: hidden; }
+  .barra-h .fl { height: 100%; border-radius: 7px; background: var(--orange); }
+  .barra-h b { text-align: right; font-variant-numeric: tabular-nums; }
+  .tbl td, .tbl th { padding: 7px 8px; font-size: 13.5px; }
+  .tbl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+  .tag.compra { background: #e3f5ea; color: #137a46; } .tag.neutro { background: #fff3d6; color: #8a6100; } .tag.venda { background: #fde6e6; color: #b42323; } .tag.sem { background: #efeef4; color: var(--muted); }
+  .meses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 150px; margin-top: 10px; }
+  .meses div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .meses i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--orange); min-height: 2px; }
+  .meses i.fii { background: #22105a; }
+  .meses span { margin-top: 4px; }
+  .atencao li { margin: 8px 0; line-height: 1.45; }
+  .msgs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .msgc { background: #f7f6fb; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msgc h3 { margin: 0; font-size: 14px; color: var(--indigo); }
+  .msgc textarea { width: 100%; min-height: 150px; font: inherit; font-size: 14px; line-height: 1.45; border-radius: 10px; border: 1px solid var(--line); padding: 9px 11px; resize: vertical; }
+  .img-prev { margin-top: 10px; background: #D5DBE7; border-radius: 12px; padding: 10px; text-align: center; }
+  .img-prev img { max-width: 100%; max-height: 760px; border-radius: 4px; box-shadow: 0 8px 24px rgba(4,11,36,.2); }
+  .img-prev img:not([src]) { display: none; }
+</style>
+</head>
+<body>
+<header class="top" data-page="rv"></header>
+<main>
+  <h1>Relatório de ações e FIIs</h1>
+  <p class="lead">Anexe o PDF de performance do cliente e receba o raio-x da parte de renda variável: diversificação, rentabilidade de cada papel e da carteira, beta e índice de Sharpe, projeção de dividendos e JCP, recomendações do research e pontos de atenção. Tudo numa imagem para mandar ao cliente, com mensagens prontas.</p>
+
+  <div class="card">
+    <div class="card-head"><h2>1. Carteira do cliente</h2></div>
+    <div class="drop no-print" id="drop">
+      <div class="big">📄</div>
+      <div><b>Toque para anexar o PDF de performance do cliente</b> ou arraste o arquivo aqui</div>
+      <div class="note">O PDF é lido no seu navegador: não é enviado para lugar nenhum e não fica guardado. Nome e conta do cliente são ignorados.</div>
+      <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+    </div>
+    <p class="note" style="margin:8px 0 0">🔒 Nada é salvo: a carteira fica só enquanto esta aba estiver aberta. Sem o PDF, inclua os papéis à mão (código e quantidade).</p>
+    <div id="importInfo" style="margin-top:10px"></div>
+    <div class="rva rva-head" style="margin-top:8px"><div>Papel</div><div>Quantidade</div><div>Saldo (R$)</div><div>Mês %</div><div>Ano %</div><div></div></div>
+    <div id="lista"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="sm secondary" id="btnAdd">+ Adicionar papel</button><button type="button" class="sm ghost" id="btnLimpar">Limpar</button></div>
+  </div>
+
+  <details class="card fold" data-fold="rvr-research" id="cardResearch" style="margin-top:14px">
+    <summary><h2>2. Recomendações do research</h2><span class="fold-prev" id="resPrev">Cadastre uma vez e use para todos os clientes</span><span class="chev">▾</span></summary>
+    <p class="note">Digite a recomendação e o preço-alvo do research da casa para cada papel. Fica salvo neste navegador e vale para todos os clientes; atualize quando o research mudar. O site não faz recomendações próprias.</p>
+    <label class="f" style="max-width:420px">Fonte e data (aparece na imagem)<input id="resFonte" maxlength="80" placeholder="Ex.: Research XP, dezembro/2026"></label>
+    <div id="resLista" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="sm secondary" id="btnResAdd">+ Outro papel</button></div>
+  </details>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>3. Análise</h2></div>
+    <div id="out"><p class="note">Anexe o PDF ou inclua os papéis para ver a análise.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>4. Imagem para o cliente</h2></div>
+    <div class="fields two">
+      <label class="f">Seu nome (aparece na imagem)<input id="fNome" maxlength="60" placeholder="Ex.: Mariana Souza" autocomplete="off"></label>
+      <label class="f">Nome da carteira <small>opcional, sem dados do cliente</small><input id="fTitulo" maxlength="40" placeholder="Ex.: Carteira de dividendos"></label>
+    </div>
+    <p class="note">A foto é a mesma do Panorama semanal (se você já colocou lá).</p>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="sm" id="btnImg">⬇️ Baixar imagem</button>
+      <button type="button" class="sm secondary" id="btnShare" hidden>📤 Compartilhar</button>
+    </div>
+    <div class="img-prev"><img id="imgPrev" alt="Prévia do relatório em imagem"></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>5. Mensagens para puxar a conversa</h2></div>
+    <p class="note">Ideias para mandar junto com a imagem, com um toque de provocação (no bom sentido) para o cliente responder ou marcar uma conversa. Edite à vontade.</p>
+    <div class="msgs" id="msgs"></div>
+  </div>
+</main>
+<script src="assets/common.js?v=202612151713"></script>
+<script src="assets/xp-parser.js?v=202612151713"></script>
+<script src="assets/rv-relatorio.js?v=202612151713"></script>
+</body>
+</html>

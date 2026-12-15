@@ -180,7 +180,8 @@ const MENU = [
   { id: 'rf', label: 'Calculadoras', ic: 'calc', paginas: ['rf'], grupos: [
     { t: 'Calculadoras', itens: [['Todas as calculadoras', 'rf.html'], ['Valor futuro e presente', 'calc.html#vf'], ['Gross-up de taxa', 'calc.html#grossup'], ['Conversão de taxas', 'calc.html#taxas'], ['Calculadora 12C', 'hp12c.html'], ['Comparador de investimentos', 'comparador.html'], ['Troca de ativos (deságio e ágio)', 'troca.html']] },
     { t: 'Renda fixa', itens: [['Troca de ativos', 'rolagem.html'], ['Juros recebidos no tempo', 'rf-calculadoras.html#cupons'], ['Juros compostos', 'rf-calculadoras.html#compostos'], ['Saldo parado × aplicado', 'rf-calculadoras.html#parado']] }] },
-  { id: 'rv', label: 'Renda variável', href: 'rv-boleta.html', ic: 'trend' },
+  { id: 'rv', label: 'Renda variável', ic: 'trend', paginas: ['rv'], grupos: [
+    { t: 'Renda variável', itens: [['Boleta de ações', 'rv-boleta.html'], ['Relatório de ações e FIIs', 'rv-relatorio.html']] }] },
   { id: 'trib', label: 'Tributação', ic: 'receipt', paginas: ['trib'], grupos: [
     { t: 'Tributação', itens: [['Emissão de DARF (bolsa)', 'darf.html'], ['PGBL: economia no IR', 'pgbl.html']] }] },
   { id: 'carteira', label: 'Carteira', href: 'carteira.html', ic: 'pie' },
@@ -199,6 +200,7 @@ const PAGINAS = [
   ['Ações internacionais', 'int-radar.html#acoes', 'radar internacional acoes stocks eua apple nvidia microsoft exterior dolar resultados'],
   ['Radar de FIIs', 'fiis.html', 'radar fii fiis fundos imobiliarios fiagro atencao pontos criticos dividendos pvp dy'],
   ['Boleta de ações', 'rv-boleta.html', 'renda variavel acoes fii ordens compra venda de acordo broker'],
+  ['Relatório de ações e FIIs', 'rv-relatorio.html', 'relatorio raio-x carteira acoes fiis renda variavel beta sharpe diversificacao dividendos jcp projecao research recomendacao preco-alvo pontos de atencao imagem cliente mensagem'],
   ['Troca de ativos', 'rolagem.html', 'renda fixa rolagem desagio cdb troca'],
   ['Juros recebidos no tempo', 'rf-calculadoras.html#cupons', 'cupom cupons fluxo ntn-b juros semestrais pagamento'],
   ['Juros compostos', 'rf-calculadoras.html#compostos', 'aportes simulacao patrimonio'],
