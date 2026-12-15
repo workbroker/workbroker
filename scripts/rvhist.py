@@ -61,6 +61,13 @@ def semanal(sym):
     return serie, divs, preco
 
 
+def ano_ibov(serie):
+    """Variação do Ibovespa no ano: último fechamento ÷ último fechamento do ano anterior (barras semanais)."""
+    ano = datetime.now(timezone.utc).strftime("%Y")
+    antes = [v for d, v in serie if d[:4] < ano]
+    return round((serie[-1][1] / antes[-1] - 1) * 100, 2) if antes else None
+
+
 def main():
     ant = ler("rvhist.json")
     try:
@@ -117,7 +124,7 @@ def main():
     os.makedirs(DATA_DIR, exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump({"atualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "semanas": semanas,
-                   "ibov": {"r": rets(ibov), "a12": round((ibov[-1][1] / ibov[0][1] - 1) * 100, 2)}, "s": S},
+                   "ibov": {"r": rets(ibov), "a12": round((ibov[-1][1] / ibov[0][1] - 1) * 100, 2), "ano": ano_ibov(ibov)}, "s": S},
                   f, ensure_ascii=False, separators=(",", ":"))
 
 
