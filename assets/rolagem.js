@@ -10,11 +10,17 @@ const ISENTO = Object.fromEntries(TIPOS);
 const IDX = [['pre', 'Pré'], ['pctcdi', '% CDI'], ['cdimais', 'CDI +'], ['ipcamais', 'IPCA +']];
 const IDX_CURTO = { pre: 'Pré', pctcdi: '% CDI', cdimais: 'CDI +', ipcamais: 'IPCA +' };
 
-const FIELDS = ['a_tipo', 'a_idx', 'a_taxa', 'a_dtapl', 'a_aplicado', 'a_venc', 'a_venda', 'a_mtm', 'a_curva',
+const FIELDS = ['a_nome', 'b_nome', 'a_tipo', 'a_idx', 'a_taxa', 'a_dtapl', 'a_aplicado', 'a_venc', 'a_venda', 'a_mtm', 'a_curva',
   'b_tipo', 'b_idx', 'b_taxa', 'b_venc', 'r_idx', 'r_taxa', 'r_isento', 'p_cdi', 'p_ipca', 'p_hoje'];
 
 let modoVenda = 'valor';
 let modoGrafico = 'liquido';
+
+// nome do ativo para textos: o nome digitado (opcional) ou o tipo
+const nomeA = i => (i.a_nome || '').trim() || i.a_tipo;
+const nomeB = i => (i.b_nome || '').trim() || i.b_tipo;
+const descA = (i, P) => `${nomeA(i)} ${(i.a_nome || '').trim() ? '· ' : ''}${fmtTaxa(i.a_idx, P.n.aTaxa)}`;
+const descB = (i, P) => `${nomeB(i)} ${(i.b_nome || '').trim() ? '· ' : ''}${fmtTaxa(i.b_idx, P.n.bTaxa)}`;
 
 // ---------- Preenchimento dos selects ----------
 ['a_tipo', 'b_tipo'].forEach(id => $(id).innerHTML = TIPOS.map(([t]) => `<option>${t}</option>`).join(''));
@@ -313,9 +319,9 @@ function render() {
     <div class="verdict ${cls}">${esc(titulo)}<small>${esc(sub)}</small></div>
     <div class="chart-tools">
       <div class="legend" style="margin:0">
-        <span><i style="background:#22105a"></i>Manter o atual</span>
+        <span><i style="background:#22105a"></i>Manter ${esc(nomeA(P.i))}</span>
         ${dias(P.i.a_venc, P.H) > 0 ? '<span><i style="background:repeating-linear-gradient(90deg,#22105a 0 5px,transparent 5px 9px)"></i>Reinvestido após vencimento</span>' : ''}
-        <span><i style="background:#ff5a00;height:4px"></i>Trocar</span>
+        <span><i style="background:#ff5a00;height:4px"></i>Trocar por ${esc(nomeB(P.i))}</span>
       </div>
       <div class="seg no-print" id="segGraf"><button data-v="liquido" class="${modoGrafico === 'liquido' ? 'on' : ''}">Líquido</button><button data-v="bruto" class="${modoGrafico === 'bruto' ? 'on' : ''}">Bruto</button></div>
     </div>
@@ -332,7 +338,7 @@ function render() {
 
     <div class="table-wrap" style="margin-top:14px">
       <table>
-        <thead><tr><th></th><th class="n">Manter</th><th class="n">Trocar</th></tr></thead>
+        <thead><tr><th></th><th class="n">Manter<div class="note" style="margin:0;font-weight:600">${esc(nomeA(P.i))}</div></th><th class="n">Trocar<div class="note" style="margin:0;font-weight:600">${esc(nomeB(P.i))}</div></th></tr></thead>
         <tbody>
           <tr><td>Hoje</td><td class="n">${brl(P.curva)} <span class="note">curva</span></td><td class="n">${P.vendaLiquidaInformada ? `${brl(P.liqVenda)} <span class="note">venda líquida</span>` : `${brl(P.venda)} <span class="note">venda</span>`}</td></tr>
           <tr><td>IR na venda</td><td class="n">—</td><td class="n">${P.vendaLiquidaInformada ? '<span class="note">já descontado</span>' : brl(-P.irVenda)}</td></tr>
@@ -355,7 +361,7 @@ function render() {
   $('segGraf').onclick = e => { const b = e.target.closest('button'); if (!b) return; modoGrafico = b.dataset.v; render(); };
   $('btnCopiar').onclick = () => mensagemCliente(msgCliente(P));
   $('btnEmail').onclick = () => Email.abrir({
-    assunto: `Simulação: troca de ${P.i.a_tipo} ${fmtTaxa(P.i.a_idx, P.n.aTaxa)} por ${P.i.b_tipo} ${fmtTaxa(P.i.b_idx, P.n.bTaxa)}`,
+    assunto: `Simulação: troca de ${descA(P.i, P)} por ${descB(P.i, P)}`,
     texto: (nome, ass) => emailTexto(P, nome, ass),
     html: (nome, ass) => emailHtml(P, nome, ass),
     grafico: () => document.querySelector('#chartBox svg'),
@@ -368,8 +374,8 @@ function resumo(P) {
   const i = P.i;
   const L = [
     '*Simulação de troca de ativo*',
-    `Atual: ${i.a_tipo} ${fmtTaxa(i.a_idx, P.n.aTaxa)}, vence ${fmtDate(i.a_venc)}`,
-    `Sugestão: ${i.b_tipo} ${fmtTaxa(i.b_idx, P.n.bTaxa)}, vence ${fmtDate(i.b_venc)}`,
+    `Atual: ${descA(i, P)}, vence ${fmtDate(i.a_venc)}`,
+    `Sugestão: ${descB(i, P)}, vence ${fmtDate(i.b_venc)}`,
     '',
     `Comparando até ${fmtDate(P.H)}, já descontado o IR:`,
     `• Manter: ${brl(P.fim1)}`,
@@ -404,8 +410,8 @@ function linhasEmail(P) {
   const i = P.i, reinv = i.a_venc !== i.b_venc;
   const quemReinv = dias(i.a_venc, i.b_venc) > 0 ? 'manter' : 'trocar';
   return {
-    atual: `${i.a_tipo} ${fmtTaxa(i.a_idx, P.n.aTaxa)}, vencimento ${fmtDate(i.a_venc)}${P.aIsento ? ' (isento de IR)' : ''}`,
-    sugestao: `${i.b_tipo} ${fmtTaxa(i.b_idx, P.n.bTaxa)}, vencimento ${fmtDate(i.b_venc)}${P.bIsento ? ' (isento de IR)' : ''}`,
+    atual: `${descA(i, P)}, vencimento ${fmtDate(i.a_venc)}${P.aIsento ? ' (isento de IR)' : ''}`,
+    sugestao: `${descB(i, P)}, vencimento ${fmtDate(i.b_venc)}${P.bIsento ? ' (isento de IR)' : ''}`,
     reinvTxt: reinv ? `reinvestindo a ${fmtTaxa(i.r_idx, P.rTaxaUsada)} até ${fmtDate(P.H)}` : '',
     quemReinv,
   };
@@ -433,7 +439,7 @@ function emailHtml(P, nome, ass) {
     h.p(h.saudacao(nome)) +
     h.p('Conforme conversamos, fiz uma simulação comparando manter o seu investimento atual com a troca por uma nova aplicação.') +
     h.tabela(['', 'Investimento atual', 'Sugestão de troca'], [
-      ['Ativo', esc(`${P.i.a_tipo} ${fmtTaxa(P.i.a_idx, P.n.aTaxa)}`), esc(`${P.i.b_tipo} ${fmtTaxa(P.i.b_idx, P.n.bTaxa)}`)],
+      ['Ativo', esc(descA(P.i, P)), esc(descB(P.i, P))],
       ['Vencimento', fmtDate(P.i.a_venc), fmtDate(P.i.b_venc)],
       ['Valor hoje', `${brl(P.curva)} <span style="color:#6d6a80">(curva)</span>`, `${brl(P.liqVenda)} <span style="color:#6d6a80">(venda líquida)</span>`],
       [`<b>Líquido em ${fmtDate(P.H)}</b>`, `<b>${brl(P.fim1)}</b>`, `<b style="color:${h.cor.ora}">${brl(P.fim2)}</b>`],
@@ -464,7 +470,7 @@ function limpar() {
 
 function exemplo() {
   const ex = {
-    a_tipo: 'CDB', a_idx: 'pre', a_taxa: '13,6', a_dtapl: '2021-09-03', a_aplicado: '24.000', a_venc: '2026-09-02', a_venda: '34.819', a_mtm: '', a_curva: '',
+    a_nome: 'CDB Banco X 2026', b_nome: 'CDB Banco Y 2028', a_tipo: 'CDB', a_idx: 'pre', a_taxa: '13,6', a_dtapl: '2021-09-03', a_aplicado: '24.000', a_venc: '2026-09-02', a_venda: '34.819', a_mtm: '', a_curva: '',
     b_tipo: 'CDB', b_idx: 'pre', b_taxa: '16', b_venc: '2028-08-27', r_idx: 'pre', r_taxa: '14', r_isento: false, p_hoje: '2025-09-04',
   };
   Object.entries(ex).forEach(([k, val]) => { const el = $(k); if (el.type === 'checkbox') el.checked = val; else el.value = val; });

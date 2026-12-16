@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#22105a">
 <title>Troca de ativos · WorkBroker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=202612151740">
+<link rel="stylesheet" href="assets/style.css?v=202612161625">
 <style>
   .sec-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .sec-title h2 { margin: 0; }
@@ -31,6 +31,7 @@
     <div class="card">
       <div class="sec-title"><h2><span class="step">1</span>Ativo atual</h2><span class="pill" id="a_trib"></span></div>
       <div class="fields">
+        <label class="f full">Nome do ativo <small>opcional</small><input id="a_nome" maxlength="60" placeholder="Ex.: CDB Banco X 2026" autocomplete="off"></label>
         <label class="f">Tipo <select id="a_tipo"></select></label>
         <label class="f">Taxa contratada
           <div class="combo"><select id="a_idx"></select><input id="a_taxa" inputmode="decimal" placeholder="13,6"></div></label>
@@ -52,6 +53,7 @@
       <div class="card">
         <div class="sec-title"><h2><span class="step">2</span>Sugestão de troca</h2><span class="pill" id="b_trib"></span></div>
         <div class="fields">
+          <label class="f full">Nome do ativo <small>opcional</small><input id="b_nome" maxlength="60" placeholder="Ex.: CDB Banco Y 2028" autocomplete="off"></label>
           <label class="f">Tipo <select id="b_tipo"></select></label>
           <label class="f">Taxa
             <div class="combo"><select id="b_idx"></select><input id="b_taxa" inputmode="decimal" placeholder="16"></div></label>
@@ -98,8 +100,8 @@
 </main>
 <footer class="foot">WorkBroker · simulação, não é garantia de rentabilidade</footer>
 
-<script src="assets/common.js?v=202612151740"></script>
-<script src="assets/email.js?v=202612151740"></script>
-<script src="assets/rolagem.js?v=202612151740"></script>
+<script src="assets/common.js?v=202612161625"></script>
+<script src="assets/email.js?v=202612161625"></script>
+<script src="assets/rolagem.js?v=202612161625"></script>
 </body>
 </html>

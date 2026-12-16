@@ -9,7 +9,7 @@ const sbrl = v => (v >= 0 ? '+' : '−') + brl(Math.abs(v));
 const ROT_IDX = { pctcdi: t => `${t}% do CDI`, cdimais: t => `CDI + ${t}% ao ano`, pre: t => `${t}% ao ano (prefixado)`, ipcamais: t => `IPCA + ${t}% ao ano` };
 let ULT = null;
 
-function salvar() { store.set('rw_troca', Object.fromEntries(CAMPOS.map(k => [k, $(k).value]))); }
+function salvar() { store.set('rw_troca_agio', Object.fromEntries(CAMPOS.map(k => [k, $(k).value]))); }
 
 function mesesTxt(m) {
   if (!Number.isFinite(m)) return '';
@@ -100,7 +100,7 @@ CAMPOS.forEach(k => { $(k).addEventListener('input', calcular); $(k).addEventLis
 ligarMensagem('msg', mensagem);
 
 (async function init() {
-  const s = store.get('rw_troca', null);
+  const s = store.get('rw_troca_agio', null);
   if (s) CAMPOS.forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; });
   try {
     const dd = await carregarDados('macro.json');
