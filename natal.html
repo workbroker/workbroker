@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22105a">
+<title>Cartão de Natal · WorkBroker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff5a00%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EWB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=202612171531">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Pacifico&display=swap">
+<style>
+  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 12px; }
+  .cart { background: #f7f6fb; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .cart img { width: 100%; border-radius: 8px; display: block; }
+  .cart b { color: var(--indigo); }
+  .ajustes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 8px; }
+  .ajustes input[type=range] { width: 100%; }
+  .modelo-prev { max-width: 220px; border-radius: 8px; display: block; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="top" data-page="natal"></header>
+<main>
+  <h1>🎄 Cartão de Natal com o nome do cliente</h1>
+  <p class="lead">Página temporária: escolha a arte uma vez, digite os nomes dos clientes e baixe uma imagem para cada um, com o nome no ingresso.</p>
+
+  <div class="card">
+    <div class="card-head"><h2>1. Arte do cartão</h2></div>
+    <div class="drop no-print" id="drop">
+      <div class="big">🖼️</div>
+      <div><b>Toque para escolher a imagem do cartão</b> ou arraste o arquivo aqui</div>
+      <div class="note">A imagem fica só neste navegador, para você não precisar escolher de novo. Não é enviada para lugar nenhum.</div>
+      <input type="file" id="arq" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div id="modeloInfo"></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>2. Nomes dos clientes</h2></div>
+    <label class="f">Um nome por linha <small>use só o primeiro nome, como no cartão</small>
+      <textarea id="nomes" rows="5" placeholder="Vitória&#10;João&#10;Ana Paula" style="width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)"></textarea></label>
+    <p class="note">🔒 Os nomes não ficam salvos: somem quando você fecha ou recarrega a página.</p>
+    <details class="sub-prem" style="margin-top:6px">
+      <summary style="cursor:pointer;font-weight:700;color:var(--indigo)">✏️ Ajustar letra e posição do nome</summary>
+      <div class="ajustes">
+        <label class="f">Letra<select id="fonte"><option value="Dancing Script">Manuscrita (padrão)</option><option value="Great Vibes">Caligrafia</option><option value="Pacifico">Arredondada</option></select></label>
+        <label class="f">Tamanho <small id="vEsc"></small><input type="range" id="esc" min="60" max="130" step="1"></label>
+        <label class="f">Para os lados <small id="vDx"></small><input type="range" id="dx" min="-80" max="80" step="1"></label>
+        <label class="f">Para cima/baixo <small id="vDy"></small><input type="range" id="dy" min="-40" max="40" step="1"></label>
+        <label class="f">Inclinação <small id="vRot"></small><input type="range" id="rot" min="-8" max="8" step="0.5"></label>
+      </div>
+      <div class="row" style="margin-top:8px"><button type="button" class="sm ghost" id="btnPadrao">↺ Voltar ao padrão</button></div>
+    </details>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h2>3. Cartões prontos</h2><span class="acoes"><button type="button" class="sm secondary" id="btnTodos" hidden>⬇️ Baixar todos</button></span></div>
+    <label class="f">Mensagem para mandar junto <small>{nome} vira o nome do cliente</small>
+      <textarea id="msg" rows="3" style="width:100%;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)"></textarea></label>
+    <div class="cards" id="cards"><p class="note">Escolha a arte e digite pelo menos um nome.</p></div>
+  </div>
+</main>
+<script src="assets/common.js?v=202612171531"></script>
+<script src="assets/natal.js?v=202612171531"></script>
+</body>
+</html>
