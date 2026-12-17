@@ -25,7 +25,7 @@ Quem usa é assessor, não programador: responda em português simples, mostre o
 
 ## Regras do site (manter em qualquer mudança)
 - **Privacidade (LGPD):** o site não pede, não guarda e não envia dados de clientes nem da empresa. Não criar campos de nome, CPF, e-mail, telefone ou conta de cliente. Nada vai para servidor; o que fica salvo é só no navegador (`rw_*`), e a página inicial tem um informativo de privacidade que precisa continuar verdadeiro (atualize-o se mudar algo que ele descreve).
-- Upload de arquivo só nas exceções que já existem: foto do assessor no Panorama semanal, arte do Cartão de Natal (página temporária `natal.html`; os nomes digitados não são salvos) e PDF de performance do cliente na Carteira, no Relatório mensal e no Relatório de ações e FIIs (lido no navegador, não guardado).
+- Upload de arquivo só nas exceções que já existem: foto do assessor no Panorama semanal e PDF de performance do cliente na Carteira, no Relatório mensal e no Relatório de ações e FIIs (lido no navegador, não guardado).
 - Nada com nome, telefone ou WhatsApp pessoal de um assessor específico: o site serve para qualquer assessor (quem usa preenche os próprios dados, guardados só no navegador).
 - Não usar nomes nem marcas de corretoras (exceção: a página pública `xp.html`, só com informações públicas, sem logo nem cores da marca).
 - Toda calculadora tem o botão "💬 Mensagem para o cliente" (texto editável, Copiar e Abrir no WhatsApp) e um aviso de simulação.
