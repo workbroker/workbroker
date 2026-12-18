@@ -1,0 +1,1049 @@
+{
+ "fonte": "InfoMoney",
+ "origem": "sitemap",
+ "atualizado": "2026-12-18T20:54:47+00:00",
+ "fontes": {
+  "ultimas": [
+   {
+    "titulo": "Dólar hoje cai a R$ 5,65 ante o real em dia de avanço no exterior",
+    "link": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-18122026/",
+    "data": "2026-12-18T20:51:01+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ibovespa fecha, preliminarmente, com baixa de 0,04%, aos 164.963,09 pontos",
+    "link": "https://www.infomoney.com.br/live/ibovespa-fecha-preliminarmente-com-baixa-de-004-aos-164-96309-pontos/",
+    "data": "2026-12-18T20:50:23+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Americanas (AMER3) na mínima do dia: menos 2,39%, a R$ 3,68",
+    "link": "https://www.infomoney.com.br/live/americanas-amer3-na-minima-do-dia-menos-239-a-r-368/",
+    "data": "2026-12-18T20:47:34+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Small Caps: nos últimos minutos, a maior queda é de GFSA3, com mais 5,26%, seguida de ORVR3, com mais 3,53%",
+    "link": "https://www.infomoney.com.br/live/small-caps-nos-ultimos-minutos-a-maior-queda-e-de-gfsa3-com-mais-526-seguida-de-orvr3-com-mais-353/",
+    "data": "2026-12-18T20:45:33+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Small Caps: nos últimos minutos, a maior queda é de TEND3, com menos 7,21%, seguida de MRVE3, com menos 7,03%",
+    "link": "https://www.infomoney.com.br/live/small-caps-nos-ultimos-minutos-a-maior-queda-e-de-tend3-com-menos-721-seguida-de-mrve3-com-menos-703/",
+    "data": "2026-12-18T20:44:55+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Erika Hilton disputará prévias do PT à prefeitura de SP e buscará apoio de Lula",
+    "link": "https://www.infomoney.com.br/politica/erika-hilton-disputara-previas-do-pt-a-prefeitura-de-sp-e-buscara-apoio-de-lula/",
+    "data": "2026-12-18T20:42:46+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Por 7 a 3, STF mantém início da reforma tributária em 1º de janeiro",
+    "link": "https://www.infomoney.com.br/politica/por-7-a-3-stf-mantem-inicio-da-reforma-tributaria-em-1o-de-janeiro/",
+    "data": "2026-12-18T20:42:42+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Tesouro divulga cronograma de leilões de títulos para 2027; veja nova prateleira",
+    "link": "https://www.infomoney.com.br/onde-investir/tesouro-divulga-cronograma-de-leiloes-de-titulos-para-2027-veja-nova-prateleira/",
+    "data": "2026-12-18T20:41:27+00:00",
+    "categoria": "Onde investir"
+   },
+   {
+    "titulo": "Varejo com mistas: MGLU3, +2,05%; BHIA3, +1,56%; AMER3, -2,12%",
+    "link": "https://www.infomoney.com.br/live/varejo-com-mistas-mglu3-205-bhia3-156-amer3-212/",
+    "data": "2026-12-18T20:41:20+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Ibovespa: ASAI3 é a maior alta da semana; confira",
+    "link": "https://www.infomoney.com.br/live/ibovespa-asai3-e-a-maior-alta-da-semana-confira/",
+    "data": "2026-12-18T20:41:19+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Ibovespa: MRVE3 é a maior baixa da semana; veja a lista",
+    "link": "https://www.infomoney.com.br/live/ibovespa-mrve3-e-a-maior-baixa-da-semana-veja-a-lista/",
+    "data": "2026-12-18T20:36:51+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Petróleo fecha misto, mas Brent avança 6% na semana com fluxos ameaçados",
+    "link": "https://www.infomoney.com.br/mercados/petroleo-abertura-fechamento-ira-eua-18122026/",
+    "data": "2026-12-18T20:34:21+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Small caps: LIGT3 é a maior alta da semana; veja as demais",
+    "link": "https://www.infomoney.com.br/live/small-caps-ligt3-e-a-maior-alta-da-semana-veja-as-demais/",
+    "data": "2026-12-18T20:34:14+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Construtoras operam no negativo: TEND3, -7,21%; MRVE3, -7,03%; EZTC3, -3,41%; DIRR3, -2,09%; CURY3, -2,07%",
+    "link": "https://www.infomoney.com.br/live/construtoras-operam-no-negativo-tend3-721-mrve3-703-eztc3-341-dirr3-209-cury3-207/",
+    "data": "2026-12-18T20:34:09+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Bolsonaro pede autorização para ceia de Natal com Jair Renan e parentes de Michelle",
+    "link": "https://www.infomoney.com.br/politica/bolsonaro-pede-autorizacao-para-ceia-de-natal-com-jair-renan-e-parentes-de-michelle/",
+    "data": "2026-12-18T20:33:59+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Small caps: KEPL3 é a maior queda da semana; veja as outras",
+    "link": "https://www.infomoney.com.br/live/small-caps-kepl3-e-a-maior-queda-da-semana-veja-as-outras/",
+    "data": "2026-12-18T20:32:30+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Moraes arquiva inquérito que investigava Bolsonaro por interferência indevida na PF",
+    "link": "https://www.infomoney.com.br/politica/moraes-arquiva-inquerito-que-investigava-bolsonaro-por-interferencia-indevida-na-pf/",
+    "data": "2026-12-18T20:31:28+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Ibovespa perde força e recua 0,02%, com 165.000,74 pontos",
+    "link": "https://www.infomoney.com.br/live/ibovespa-perde-forca-e-recua-002-com-165-00074-pontos/",
+    "data": "2026-12-18T20:26:46+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Ibovespa oscila, mas mantém alta: +0,02%, com 165.022,23 pontos",
+    "link": "https://www.infomoney.com.br/live/ibovespa-oscila-mas-mantem-alta-002-com-165-02223-pontos/",
+    "data": "2026-12-18T20:17:16+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Taxas dos DIs fecham em baixa; Treasuries avançam",
+    "link": "https://www.infomoney.com.br/mercados/taxas-dos-dis-fecham-em-baixa-treasuries-avancam/",
+    "data": "2026-12-18T20:12:39+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Dólar comercial fecha o dia com baixa de 0,32%",
+    "link": "https://www.infomoney.com.br/live/dolar-comercial-fecha-o-dia-com-baixa-de-032/",
+    "data": "2026-12-18T20:09:58+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Embraer (EMBJ3) mantém alta leve com +0,44%",
+    "link": "https://www.infomoney.com.br/live/embraer-embj3-mantem-alta-leve-com-044/",
+    "data": "2026-12-18T20:08:39+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Banco do Brasil (BBAS3) desacelera perdas, mas mantém queda em -0,86%",
+    "link": "https://www.infomoney.com.br/live/banco-do-brasil-bbas3-desacelera-perdas-mas-mantem-queda-em-086/",
+    "data": "2026-12-18T19:59:42+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Petrobras opera com altas: PETR3, +1,22%; PETR4, +1,40%",
+    "link": "https://www.infomoney.com.br/live/petrobras-opera-com-altas-petr3-122-petr4-140/",
+    "data": "2026-12-18T19:52:23+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Petróleo: Brent com vencimento em fevereiro de 2027 fecha com alta de 0,40%, a US$ 90,02",
+    "link": "https://www.infomoney.com.br/live/petroleo-brent-com-vencimento-em-fevereiro-de-2027-fecha-com-alta-de-040-a-us-9002/",
+    "data": "2026-12-18T19:48:15+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Vale (VALE3) sustenta alta com +0,02%",
+    "link": "https://www.infomoney.com.br/live/vale-vale3-sustenta-alta-com-002/",
+    "data": "2026-12-18T19:47:29+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Fachin decide ficar à frente do STF durante recesso, sem revezamento com Moraes",
+    "link": "https://www.infomoney.com.br/politica/fachin-decide-ficar-a-frente-do-stf-durante-recesso-sem-revezamento-com-moraes/",
+    "data": "2026-12-18T19:40:23+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Ibovespa consegue voltar ao positivo, com mais 0,01%, aos 165.048,95 pontos",
+    "link": "https://www.infomoney.com.br/live/ibovespa-consegue-voltar-ao-positivo-com-mais-001-aos-165-04895-pontos/",
+    "data": "2026-12-18T19:39:23+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Petróleo: WTI com vencimento em janeiro de 2027 fecha com queda de 0,32%, a US$ 81,25",
+    "link": "https://www.infomoney.com.br/live/petroleo-wti-com-vencimento-em-janeiro-de-2027-fecha-com-queda-de-032-a-us-8125/",
+    "data": "2026-12-18T19:36:39+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Moraes reduz mais 30 penas de condenados por atos golpistas de 8/1",
+    "link": "https://www.infomoney.com.br/politica/moraes-reduz-mais-30-penas-de-condenados-por-atos-golpistas-de-8-1/",
+    "data": "2026-12-18T19:32:09+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Vale (VALE3) oscila, mas no momento cai 0,04%, a R$ 55,08",
+    "link": "https://www.infomoney.com.br/live/vale-vale3-oscila-mas-no-momento-cai-004-a-r-5508/",
+    "data": "2026-12-18T19:27:36+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Moraes reduz pena de ‘Débora do Batom’ após STF validar Lei da Dosimetria",
+    "link": "https://www.infomoney.com.br/politica/moraes-reduz-pena-de-debora-do-batom-apos-stf-validar-lei-da-dosimetria/",
+    "data": "2026-12-18T19:20:17+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Após semana caótica de alagamentos, veja como fica o tempo em SP no final de semana",
+    "link": "https://www.infomoney.com.br/brasil/apos-semana-caotica-de-alagamentos-veja-como-fica-o-tempo-em-sp-no-final-de-semana/",
+    "data": "2026-12-18T19:16:35+00:00",
+    "categoria": "Brasil"
+   },
+   {
+    "titulo": "Argentina: taxa de desemprego no 3T26 sobe a 8,3%, de 7,9% no trimestre anterior",
+    "link": "https://www.infomoney.com.br/live/argentina-taxa-de-desemprego-no-3t26-sobe-a-83-de-79-no-trimestre-anterior/",
+    "data": "2026-12-18T19:15:31+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Índice de Fundos Imobiliários (IFIX) agora avança 1,86%, aos 3.489,24 pontos, em nova máxima da sessão",
+    "link": "https://www.infomoney.com.br/live/indice-de-fundos-imobiliarios-ifix-agora-avanca-186-aos-3-48924-pontos-em-nova-maxima-da-sessao/",
+    "data": "2026-12-18T19:13:49+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Índice de Fundos Imobiliários (IFIX) agora sobe 1,82%, aos 3.487,92 pontos, em nova máxima da sessão",
+    "link": "https://www.infomoney.com.br/live/indice-de-fundos-imobiliarios-ifix-agora-sobe-182-aos-3-48792-pontos-em-nova-maxima-da-sessao/",
+    "data": "2026-12-18T19:12:00+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Conheça Audo Faleiro, diplomata de carreira escolhido por Lula para o Itamaraty",
+    "link": "https://www.infomoney.com.br/politica/conheca-audo-faleiro-diplomata-de-carreira-escolhido-por-lula-para-o-itamaraty/",
+    "data": "2026-12-18T19:07:32+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Ibovespa: PETR4 é a ação mais negociada do dia até aqui; veja a lista",
+    "link": "https://www.infomoney.com.br/live/ibovespa-petr4-e-a-acao-mais-negociada-do-dia-ate-aqui-veja-a-lista-99/",
+    "data": "2026-12-18T19:07:31+00:00",
+    "categoria": "Live"
+   },
+   {
+    "titulo": "Itamaraty: Lula escolhe assessor da Presidência para ser seu chanceler",
+    "link": "https://www.infomoney.com.br/politica/itamaraty-lula-escolhe-assessor-da-presidencia-para-ser-seu-chanceler/",
+    "data": "2026-12-18T19:06:42+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "MRV (MRVE3): venda de ativos avança, mas ritmo lento e perdas preocupam; ação cai mais de 6%",
+    "link": "https://www.infomoney.com.br/live/mrv-mrve3-venda-de-ativos-avanca-mas-ritmo-lento-e-perdas-preocupam-acao-cai-mais-de-6/",
+    "data": "2026-12-18T19:00:18+00:00",
+    "categoria": "Live"
+   }
+  ],
+  "mercados": [
+   {
+    "titulo": "Dólar hoje cai a R$ 5,65 ante o real em dia de avanço no exterior",
+    "link": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-18122026/",
+    "data": "2026-12-18T20:51:01+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Petróleo fecha misto, mas Brent avança 6% na semana com fluxos ameaçados",
+    "link": "https://www.infomoney.com.br/mercados/petroleo-abertura-fechamento-ira-eua-18122026/",
+    "data": "2026-12-18T20:34:21+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Taxas dos DIs fecham em baixa; Treasuries avançam",
+    "link": "https://www.infomoney.com.br/mercados/taxas-dos-dis-fecham-em-baixa-treasuries-avancam/",
+    "data": "2026-12-18T20:12:39+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "O que esperar da Petrobras (PETR3; PETR4) em 2027?",
+    "link": "https://www.infomoney.com.br/mercados/o-que-esperar-da-petrobras-petr3-petr4-em-2027/",
+    "data": "2026-12-18T18:56:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ibovespa Hoje Ao Vivo: Bolsa tem leve recuo; PETR4 sobe e VALE3 cai",
+    "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
+    "data": "2026-12-18T18:38:44+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Suzano: ação sobe com nova projeção de investimentos favorecendo desalavancagem",
+    "link": "https://www.infomoney.com.br/mercados/suzano-suzb3-acao-sobe-com-nova-projecao-de-investimentos-favorecendo-desalavancagem/",
+    "data": "2026-12-18T18:30:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "MRV (MRVE3): venda de ativos avança, mas ritmo lento e perdas preocupam; ação cai",
+    "link": "https://www.infomoney.com.br/mercados/mrv-mrve3-venda-de-ativos-avanca-mas-ritmo-lento-e-perdas-preocupam-acao-cai/",
+    "data": "2026-12-18T18:00:38+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Férias entre minerais, trilhos e borboletas: seis passeios ligados à mineração",
+    "link": "https://www.infomoney.com.br/mercados/ferias-entre-minerais-trilhos-e-borboletas-seis-passeios-ligados-a-mineracao/",
+    "data": "2026-12-18T17:52:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Piso nacional de R$ 6,5 mil para farmacêuticos: quais os impactos para o setor?",
+    "link": "https://www.infomoney.com.br/mercados/piso-nacional-de-r-65-mil-para-farmaceuticos-quais-os-impactos-para-o-setor/",
+    "data": "2026-12-18T17:30:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Menos IA, mais Europa: por que analistas apostam nas Bolsas da região para 2027?",
+    "link": "https://www.infomoney.com.br/mercados/menos-ia-mais-europa-por-que-analistas-apostam-nas-bolsas-da-regiao-para-2027/",
+    "data": "2026-12-18T17:21:07+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Saúde: Aumento dos casos de doenças respiratórias pode impactar resultados do 4º tri?",
+    "link": "https://www.infomoney.com.br/mercados/saude-aumento-dos-casos-de-doencas-respiratorias-pode-impactar-resultados-do-4o-tri/",
+    "data": "2026-12-18T16:48:45+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Minha Casa, Minha Vida reduz juro e sobe teto de financiamento; veja ações que ganham",
+    "link": "https://www.infomoney.com.br/mercados/minha-casa-minha-vida-reduz-juro-e-sobe-teto-de-financiamento-veja-acoes-que-ganham/",
+    "data": "2026-12-18T16:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Raízen: novas ações caem até 27% na estreia, enquanto RAIZ55 sobe após recuperação",
+    "link": "https://www.infomoney.com.br/mercados/raizen-novas-acoes-caem-ate-27-na-estreia-enquanto-raiz55-sobe-apos-recuperacao/",
+    "data": "2026-12-18T15:16:44+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Startups: Empresas de IA brasileiras batem recorde de captação em 2026",
+    "link": "https://www.infomoney.com.br/mercados/startups-empresas-de-ia-brasileiras-batem-recorde-de-captacao-em-2026/",
+    "data": "2026-12-18T14:56:41+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Cautela com fiscal no Brasil e também exterior: o que faz Ibovespa registrar queda",
+    "link": "https://www.infomoney.com.br/mercados/cautela-com-fiscal-no-brasil-e-tambem-no-exterior-o-que-faz-ibovespa-registrar-queda/",
+    "data": "2026-12-18T14:48:53+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "“Triple Witching” de US$ 7,6 tri: EUA terão maior vencimento de opções da história",
+    "link": "https://www.infomoney.com.br/mercados/triple-witching-de-us-76-tri-eua-terao-maior-vencimento-de-opcoes-da-historia/",
+    "data": "2026-12-18T14:27:40+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "O que esperar do dólar em 2027? Projeções vão de R$ 5,30 a R$ 5,70",
+    "link": "https://www.infomoney.com.br/mercados/o-que-esperar-do-dolar-em-2027/",
+    "data": "2026-12-18T14:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "JPMorgan eleva recomendação do Grupo Mateus e vê vendas voltando a crescer em 2027",
+    "link": "https://www.infomoney.com.br/mercados/jpmorgan-eleva-recomendacao-do-grupo-mateus-e-ve-vendas-voltando-a-crescer-em-2027/",
+    "data": "2026-12-18T13:19:59+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Estrangeiros retiram R$ 25,5 bi da Bolsa após eleições e JPMorgan vê 2027 difícil",
+    "link": "https://www.infomoney.com.br/mercados/estrangeiros-retiram-r-255-bi-da-bolsa-apos-eleicoes-e-jpmorgan-ve-2027-dificil/",
+    "data": "2026-12-18T12:35:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Raízen diz que concluirá recuperação extrajudicial nesta 6ª-feira",
+    "link": "https://www.infomoney.com.br/mercados/raizen-diz-que-concluira-recuperacao-extrajudicial-nesta-6a-feira/",
+    "data": "2026-12-18T12:34:02+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ibovespa Futuro fica perto da estabilidade com foco em plano do Tesouro para 2027",
+    "link": "https://www.infomoney.com.br/mercados/ibovespa-futuro-fica-perto-da-estabilidade-com-foco-em-plano-do-tesouro-para-2027/",
+    "data": "2026-12-18T12:19:27+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Quer investir nos EUA em 2027? Veja 5 pontos para montar uma estratégia",
+    "link": "https://www.infomoney.com.br/mercados/quer-investir-nos-eua-em-2027-veja-5-pontos-para-montar-uma-estrategia/",
+    "data": "2026-12-18T12:09:39+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Suzano, Gol, Kepler Weber, Tenda, Raízen e mais ações para acompanhar hoje",
+    "link": "https://www.infomoney.com.br/mercados/suzano-gol-kepler-weber-tenda-raizen-e-mais-acoes-para-acompanhar-hoje/",
+    "data": "2026-12-18T11:46:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Inflação do produtor na Alemanha atinge 8,5% anuais em novembro, maior desde 2023",
+    "link": "https://www.infomoney.com.br/mercados/inflacao-do-produtor-na-alemanha-atinge-85-anuais-em-novembro-maior-desde-2023/",
+    "data": "2026-12-18T11:41:58+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Kepler Weber informa que oferta de ações do Brazil Galáxia não atingiu mínimo exigido",
+    "link": "https://www.infomoney.com.br/mercados/kepler-weber-informa-que-oferta-de-acoes-do-brazil-galaxia-nao-atingiu-minimo-exigido/",
+    "data": "2026-12-18T11:19:55+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "CPFL aprova assinatura de termo para compensação por cortes de geração",
+    "link": "https://www.infomoney.com.br/mercados/cpfl-aprova-assinatura-de-termo-para-compensacao-por-cortes-de-geracao/",
+    "data": "2026-12-18T11:11:45+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Tenda (TEND3) capta R$ 200 milhões via notas comerciais",
+    "link": "https://www.infomoney.com.br/mercados/tenda-tend3-capta-r-200-milhoes-via-notas-comerciais/",
+    "data": "2026-12-18T11:02:12+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Direcional, Renner, Sanepar, C&A e mais empresas anunciam proventos; veja valores",
+    "link": "https://www.infomoney.com.br/mercados/direcional-renner-sanepar-ca-e-mais-empresas-anunciam-proventos-veja-valores/",
+    "data": "2026-12-18T10:53:54+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Minidólar (WDOF27): confira os pontos de suporte e resistência para hoje (18)",
+    "link": "https://www.infomoney.com.br/mercados/minidolar-hoje-futuro-do-dolar-wdof27-18122026/",
+    "data": "2026-12-18T10:11:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Mini-índice (WING27): confira os pontos de suporte e resistência para hoje (18)",
+    "link": "https://www.infomoney.com.br/mercados/mini-indice-hoje-futuro-ibovespa-wing27-18122026/",
+    "data": "2026-12-18T10:08:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Day Trade hoje (18): Ibovespa ensaia reação e dólar futuro sofre forte queda",
+    "link": "https://www.infomoney.com.br/mercados/mercados-day-trade-hoje-analistas-18122026/",
+    "data": "2026-12-18T10:01:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Ultrapar (UGPA3) sobe 63% em 2026: ações podem renovar máxima histórica? Veja níveis",
+    "link": "https://www.infomoney.com.br/mercados/ultrapar-ugpa3-analise-tecnica-acoes-maxima-historica/",
+    "data": "2026-12-18T10:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "De recepcionista a trader: como uma moto importada mudou a vida de Alex Martins",
+    "link": "https://www.infomoney.com.br/mercados/alex-martins-recepcionista-academia-trader-trajetoria/",
+    "data": "2026-12-18T10:00:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Gol assina contrato para viabilizar financiamento de R$ 2,7 bilhões com BNDES",
+    "link": "https://www.infomoney.com.br/mercados/gol-assina-contrato-para-viabilizar-financiamento-de-r-27-bilhoes-com-bndes/",
+    "data": "2026-12-18T09:58:45+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Suzano reduz investimento para R$10 bi em 2027",
+    "link": "https://www.infomoney.com.br/mercados/suzano-reduz-investimento-para-r10-bi-em-2027/",
+    "data": "2026-12-18T09:52:46+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Banco de Brasília nega relação com venda de ações da Oncoclínicas",
+    "link": "https://www.infomoney.com.br/mercados/banco-de-brasilia-nega-relacao-com-venda-de-acoes-da-oncoclinicas/",
+    "data": "2026-12-18T09:46:19+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Austrália aprova parceria da JBS com Danantara, da Indonésia",
+    "link": "https://www.infomoney.com.br/mercados/australia-aprova-parceria-da-jbs-com-danantara-da-indonesia/",
+    "data": "2026-12-18T09:45:28+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Fim do subsídio ao diesel: quem ganha e perde entre Petrobras, PRIO, Vibra e Ipiranga",
+    "link": "https://www.infomoney.com.br/mercados/fim-do-subsidio-ao-diesel-quem-poderia-ganhar-e-perder-com-a-decisao-do-governo/",
+    "data": "2026-12-18T09:30:00+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Arrecadação, confiança nos EUA, juros no Japão e mais destaques desta sexta",
+    "link": "https://www.infomoney.com.br/mercados/arrecadacao-confianca-eua-juros-japao-agenda-18122026/",
+    "data": "2026-12-18T09:22:26+00:00",
+    "categoria": "Mercados"
+   },
+   {
+    "titulo": "Futuros de Nova York caem após projeção da Micron decepcionar investidores",
+    "link": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-caem-apos-projecao-da-micron-decepcionar-investidores/",
+    "data": "2026-12-18T09:09:04+00:00",
+    "categoria": "Mercados"
+   }
+  ],
+  "economia": [
+   {
+    "titulo": "Tesouro prevê que dívida pública federal crescerá para até R$ 11,5 tri em 2027",
+    "link": "https://www.infomoney.com.br/economia/tesouro-preve-que-divida-publica-federal-crescera-para-ate-r-115-tri-em-2027/",
+    "data": "2026-12-18T18:37:45+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Brasil deve chegar a R$ 4 tri em impostos em 2026 na 3ª feira. O que puxou a alta?",
+    "link": "https://www.infomoney.com.br/economia/impostometro-brasil-4-trilhoes-tributos-2026/",
+    "data": "2026-12-18T18:00:00+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Dívida pública pode chegar a 109,7% do PIB em 2037, projeta IFI",
+    "link": "https://www.infomoney.com.br/economia/divida-publica-pode-chegar-a-1097-do-pib-em-2037-projeta-ifi/",
+    "data": "2026-12-18T14:30:00+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Arrecadação federal cresce 6,8% em novembro e é recorde para o mês, mostra Receita",
+    "link": "https://www.infomoney.com.br/economia/arrecadacao-federal-cresce-68-em-novembro-e-e-recorde-para-o-mes-mostra-receita/",
+    "data": "2026-12-18T14:15:02+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC da Alemanha prevê forte alta da inflação no país em 2027; energia manterá pressão",
+    "link": "https://www.infomoney.com.br/economia/bc-da-alemanha-preve-forte-alta-da-inflacao-no-pais-em-2027-energia-mantera-pressao/",
+    "data": "2026-12-18T12:14:23+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Brasil tem déficit em conta corrente de US$ 4,4 bi em novembro; IDP supera projeção",
+    "link": "https://www.infomoney.com.br/economia/brasil-registra-deficit-em-conta-corrente-de-us-44-bilhoes-em-novembro-diz-bc/",
+    "data": "2026-12-18T12:00:02+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Núcleo da inflação ao consumidor do Japão dispara em novembro",
+    "link": "https://www.infomoney.com.br/economia/nucleo-da-inflacao-ao-consumidor-do-japao-dispara-em-novembro/",
+    "data": "2026-12-18T10:56:21+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC do Japão eleva juros ao maior nível em 31 anos e sinaliza novas altas",
+    "link": "https://www.infomoney.com.br/economia/bc-do-japao-eleva-juros-ao-maior-nivel-em-31-anos-e-sinaliza-novas-altas/",
+    "data": "2026-12-18T10:54:12+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Consórcio vence sozinho leilão de corredor ferroviário Minas-Rio",
+    "link": "https://www.infomoney.com.br/economia/consorcio-vence-sozinho-leilao-de-corredor-ferroviario-minas-rio/",
+    "data": "2026-12-17T21:20:27+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Aquecimento do Atlântico reduz impacto do El Niño no agro, mas há regiões em alerta",
+    "link": "https://www.infomoney.com.br/economia/el-nino-safra-2026-27-riscos-sul-matopiba/",
+    "data": "2026-12-17T18:15:28+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Vendas pendentes de imóveis nos EUA caem 0,6% em novembro ante outubro",
+    "link": "https://www.infomoney.com.br/economia/vendas-pendentes-de-imoveis-nos-eua-caem-06-em-novembro-ante-outubro/",
+    "data": "2026-12-17T16:33:55+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Resultado primário de 2026 deve ser déficit de 0,4% do PIB, calcula Durigan",
+    "link": "https://www.infomoney.com.br/economia/resultado-primario-de-2026-deve-ser-deficit-de-04-do-pib-calcula-durigan/",
+    "data": "2026-12-17T16:22:56+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Estagflação em 2027? Risco de queda do PIB sobe a 33% e IPCA pressiona Selic",
+    "link": "https://www.infomoney.com.br/economia/estagflacao-risco-queda-pib-2027-sondagem-bc/",
+    "data": "2026-12-17T15:51:25+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Galípolo: com pressões da sociedade, ajuste pedido à equipe econômica é ‘impossível’",
+    "link": "https://www.infomoney.com.br/economia/galipolo-com-pressoes-da-sociedade-ajuste-pedido-a-equipe-economica-e-impossivel/",
+    "data": "2026-12-17T14:41:12+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Galípolo: medidas estão na direção correta, mas mercado segue olhando dificuldades",
+    "link": "https://www.infomoney.com.br/economia/galipolo-medidas-estao-na-direcao-correta-mas-mercado-segue-olhando-dificuldades/",
+    "data": "2026-12-17T14:40:04+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Preços de importados dos EUA têm alta inesperada em novembro",
+    "link": "https://www.infomoney.com.br/economia/precos-de-importados-dos-eua-tem-alta-inesperada-em-novembro/",
+    "data": "2026-12-17T14:37:45+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Pedidos de auxílio-desemprego nos EUA atingem nível mais baixo em mais de 57 anos",
+    "link": "https://www.infomoney.com.br/economia/pedidos-de-auxilio-desemprego-nos-eua-atingem-nivel-mais-baixo-em-mais-de-57-anos/",
+    "data": "2026-12-17T14:35:36+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Hammack diz que são necessários “mais alguns” aumentos de juros pelo Fed",
+    "link": "https://www.infomoney.com.br/economia/hammack-diz-que-sao-necessarios-mais-alguns-aumentos-de-juros-pelo-fed/",
+    "data": "2026-12-17T13:34:45+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BCE eleva juros em 0,25 ponto e retoma aperto diante de pressões inflacionárias",
+    "link": "https://www.infomoney.com.br/economia/bce-eleva-juros-em-025-ponto-e-retoma-aperto-diante-de-pressoes-inflacionarias/",
+    "data": "2026-12-17T13:28:04+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Nova cesta de referência do IPCA terá pouco efeito na inflação projetada para 2027",
+    "link": "https://www.infomoney.com.br/economia/nova-cesta-de-referencia-do-ipca-tera-pouco-efeito-na-inflacao-projetada-para-2027/",
+    "data": "2026-12-17T13:02:17+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC considera cenário de Selic mantida em 13,75% pelo menos até agosto de 2027",
+    "link": "https://www.infomoney.com.br/economia/bc-considera-cenario-de-selic-mantida-em-1375-pelo-menos-ate-agosto-de-2027/",
+    "data": "2026-12-17T12:27:03+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Banco da Inglaterra surpreende mercado e mantém juros, mas pode agir em fevereiro",
+    "link": "https://www.infomoney.com.br/economia/banco-da-inglaterra-surpreende-mercado-e-mantem-juros-mas-pode-agir-em-fevereiro/",
+    "data": "2026-12-17T12:21:06+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "IPCA deve acelerar nos próximos meses e bater em 6,05% anuais em fevereiro, diz BC",
+    "link": "https://www.infomoney.com.br/economia/ipca-deve-acelerar-nos-proximos-meses-e-bater-em-605-anuais-em-fevereiro-diz-bc/",
+    "data": "2026-12-17T11:56:03+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Inflação anual do consumidor na zona do euro desacelera para 3,7% em novembro",
+    "link": "https://www.infomoney.com.br/economia/inflacao-anual-do-consumidor-na-zona-do-euro-desacelera-para-37-em-novembro/",
+    "data": "2026-12-17T11:26:41+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC reduz estimativa de expansão do crédito em 2026 a 7,5%, vê desaceleração em 2027",
+    "link": "https://www.infomoney.com.br/economia/bc-reduz-estimativa-de-expansao-do-credito-em-2026-a-75-ve-desaceleracao-em-2027/",
+    "data": "2026-12-17T11:24:55+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC piora projeção de déficit em transações correntes em 2026 para US$ 65 bi",
+    "link": "https://www.infomoney.com.br/economia/bc-piora-projecao-de-deficit-em-transacoes-correntes-em-2026-para-us-65-bi/",
+    "data": "2026-12-17T11:21:03+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "BC corta projeção de alta do PIB em 2027 de 1,4% para 0,7%",
+    "link": "https://www.infomoney.com.br/economia/bc-corta-projecao-de-alta-do-pib-em-2027-de-14-para-07/",
+    "data": "2026-12-17T11:18:46+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Durigan comemora aprovação do PL da regulação econômica dos mercados digitais",
+    "link": "https://www.infomoney.com.br/economia/durigan-comemora-aprovacao-do-pl-da-regulacao-economica-dos-mercados-digitais/",
+    "data": "2026-12-17T10:14:25+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Brasil, Canadá e México: governo Lula prevê reuniões e acordo em 2027",
+    "link": "https://www.infomoney.com.br/economia/brasil-canada-e-mexico-governo-lula-preve-reunioes-e-acordo-em-2027/",
+    "data": "2026-12-17T10:07:38+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Governo mantém imposto de 12% sobre exportação de petróleo por até 60 dias",
+    "link": "https://www.infomoney.com.br/economia/governo-mantem-imposto-de-12-sobre-exportacao-de-petroleo-por-ate-60-dias/",
+    "data": "2026-12-17T10:05:04+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "PIB de 2027 deve crescer menos de 1%, com juros altos e risco de recessão no radar",
+    "link": "https://www.infomoney.com.br/economia/projecoes-pib-2027-desaceleracao-economia-brasil/",
+    "data": "2026-12-17T08:00:00+00:00",
+    "categoria": "Economia"
+   },
+   {
+    "titulo": "Fluxo cambial total em 2026 até 11 de dezembro é positivo em US$ 25,279 bi, diz BC",
+    "link": "https://www.infomoney.com.br/economia/fluxo-cambial-total-em-2026-ate-11-de-dezembro-e-positivo-em-us-25279-bi-diz-bc/",
+    "data": "2026-12-16T21:26:19+00:00",
+    "categoria": "Economia"
+   }
+  ],
+  "politica": [
+   {
+    "titulo": "Erika Hilton disputará prévias do PT à prefeitura de SP e buscará apoio de Lula",
+    "link": "https://www.infomoney.com.br/politica/erika-hilton-disputara-previas-do-pt-a-prefeitura-de-sp-e-buscara-apoio-de-lula/",
+    "data": "2026-12-18T20:42:46+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Por 7 a 3, STF mantém início da reforma tributária em 1º de janeiro",
+    "link": "https://www.infomoney.com.br/politica/por-7-a-3-stf-mantem-inicio-da-reforma-tributaria-em-1o-de-janeiro/",
+    "data": "2026-12-18T20:42:42+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Bolsonaro pede autorização para ceia de Natal com Jair Renan e parentes de Michelle",
+    "link": "https://www.infomoney.com.br/politica/bolsonaro-pede-autorizacao-para-ceia-de-natal-com-jair-renan-e-parentes-de-michelle/",
+    "data": "2026-12-18T20:33:59+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Moraes arquiva inquérito que investigava Bolsonaro por interferência indevida na PF",
+    "link": "https://www.infomoney.com.br/politica/moraes-arquiva-inquerito-que-investigava-bolsonaro-por-interferencia-indevida-na-pf/",
+    "data": "2026-12-18T20:31:28+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Fachin decide ficar à frente do STF durante recesso, sem revezamento com Moraes",
+    "link": "https://www.infomoney.com.br/politica/fachin-decide-ficar-a-frente-do-stf-durante-recesso-sem-revezamento-com-moraes/",
+    "data": "2026-12-18T19:40:23+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Moraes reduz mais 30 penas de condenados por atos golpistas de 8/1",
+    "link": "https://www.infomoney.com.br/politica/moraes-reduz-mais-30-penas-de-condenados-por-atos-golpistas-de-8-1/",
+    "data": "2026-12-18T19:32:09+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Moraes reduz pena de ‘Débora do Batom’ após STF validar Lei da Dosimetria",
+    "link": "https://www.infomoney.com.br/politica/moraes-reduz-pena-de-debora-do-batom-apos-stf-validar-lei-da-dosimetria/",
+    "data": "2026-12-18T19:20:17+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Conheça Audo Faleiro, diplomata de carreira escolhido por Lula para o Itamaraty",
+    "link": "https://www.infomoney.com.br/politica/conheca-audo-faleiro-diplomata-de-carreira-escolhido-por-lula-para-o-itamaraty/",
+    "data": "2026-12-18T19:07:32+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Itamaraty: Lula escolhe assessor da Presidência para ser seu chanceler",
+    "link": "https://www.infomoney.com.br/politica/itamaraty-lula-escolhe-assessor-da-presidencia-para-ser-seu-chanceler/",
+    "data": "2026-12-18T19:06:42+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Fachin e Cármen adiam código de ética para ‘reflexão’, um ano após proposta da OAB",
+    "link": "https://www.infomoney.com.br/politica/fachin-e-carmen-adiam-codigo-de-etica-para-reflexao-um-ano-apos-proposta-da-oab/",
+    "data": "2026-12-18T18:02:58+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Tarcísio de Freitas é diplomado em novo mandato como governador de SP",
+    "link": "https://www.infomoney.com.br/politica/tarcisio-de-freitas-e-diplomado-em-novo-mandato-como-governador-de-sp/",
+    "data": "2026-12-18T16:50:13+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "PGR diz ao STF que não se opõe a acordo entre União e DF sobre BRB",
+    "link": "https://www.infomoney.com.br/politica/pgr-diz-ao-stf-que-nao-se-opoe-a-acordo-entre-uniao-e-df-sobre-brb/",
+    "data": "2026-12-18T16:16:05+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Gilmar defende ‘pacto’ para discussão sobre reforma do Judiciário após caso Deltan",
+    "link": "https://www.infomoney.com.br/politica/gilmar-defende-pacto-para-discussao-sobre-reforma-do-judiciario-apos-caso-deltan/",
+    "data": "2026-12-18T16:08:32+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Recebi da ministra Cármen Lúcia estudo preparatório sobre código de ética, diz Fachin",
+    "link": "https://www.infomoney.com.br/politica/recebi-da-ministra-carmen-lucia-estudo-preparatorio-sobre-codigo-de-etica-diz-fachin/",
+    "data": "2026-12-18T15:07:14+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Julgamento de ex-assessor que vazou informações de Moraes termina nesta sexta-feira",
+    "link": "https://www.infomoney.com.br/politica/julgamento-de-ex-assessor-que-vazou-informacoes-de-moraes-termina-nesta-sexta-feira/",
+    "data": "2026-12-18T15:01:58+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Tarcísio, senadores e deputados eleitos por São Paulo são diplomados nesta sexta",
+    "link": "https://www.infomoney.com.br/politica/tarcisio-senadores-e-deputados-eleitos-por-sao-paulo-sao-diplomados-nesta-sexta/",
+    "data": "2026-12-18T14:57:22+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "PF prende empresário apontado como intermediário de Ibaneis em negócios com Vorcaro",
+    "link": "https://www.infomoney.com.br/politica/pf-prende-empresario-apontado-como-intermediario-de-ibaneis-em-negocios-com-vorcaro/",
+    "data": "2026-12-18T14:31:34+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "CNM:1 em cada 4 prefeituras deve fechar as contas no vermelho em 2026",
+    "link": "https://www.infomoney.com.br/politica/cnm1-em-cada-4-prefeituras-deve-fechar-as-contas-no-vermelho-em-2026/",
+    "data": "2026-12-18T13:44:29+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Preso, Márcio Canella pede ao TRE-RJ para ser diplomado por procuração",
+    "link": "https://www.infomoney.com.br/politica/preso-marcio-canella-pede-ao-tre-rj-para-ser-diplomado-por-procuracao/",
+    "data": "2026-12-18T12:21:13+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Fachin pede fim de decisões individuais no caso Dallagnol e cobra conclusão no TSE",
+    "link": "https://www.infomoney.com.br/politica/fachin-pede-fim-de-decisoes-individuais-no-caso-dallagnol-e-cobra-conclusao-no-tse/",
+    "data": "2026-12-18T11:57:37+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Alcolumbre: PEC do fim da reeleição não será votada em 2026 por falta de acordo",
+    "link": "https://www.infomoney.com.br/politica/alcolumbre-pec-do-fim-da-reeleicao-nao-sera-votada-em-2026-por-falta-de-acordo/",
+    "data": "2026-12-18T11:34:03+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso aprova Orçamento de 2027 com quase R$ 69 bilhões em emendas parlamentares",
+    "link": "https://www.infomoney.com.br/politica/congresso-aprova-orcamento-de-2027-com-quase-r-69-bilhoes-em-emendas-parlamentares/",
+    "data": "2026-12-18T10:23:11+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "STF forma maioria para manter início da reforma tributária em 1º de janeiro",
+    "link": "https://www.infomoney.com.br/politica/stf-forma-maioria-para-manter-inicio-da-reforma-tributaria-em-1o-de-janeiro/",
+    "data": "2026-12-18T01:01:22+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso derruba veto a lei que flexibiliza CLT para contratação de jovens",
+    "link": "https://www.infomoney.com.br/politica/congresso-derruba-veto-a-lei-que-flexibiliza-clt-para-contratacao-de-jovens/",
+    "data": "2026-12-18T00:58:12+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Fux cassa decisão do TSE e mantém diplomação de Deltan Dallagnol",
+    "link": "https://www.infomoney.com.br/politica/fux-cassa-decisao-do-tse-e-mantem-diplomacao-de-deltan-dallagnol/",
+    "data": "2026-12-18T00:43:33+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso mantém vetos a exigências para compras de equipamentos ao SUS",
+    "link": "https://www.infomoney.com.br/politica/congresso-mantem-vetos-a-exigencias-para-compras-de-equipamentos-ao-sus/",
+    "data": "2026-12-17T23:56:34+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso derruba veto que impedia municípios receberem recursos com contas pendentes",
+    "link": "https://www.infomoney.com.br/politica/congresso-derruba-veto-que-impedia-municipios-receberem-recursos-com-contas-pendentes/",
+    "data": "2026-12-17T23:54:29+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso derruba vetos de Lula a reajustes salariais de servidores",
+    "link": "https://www.infomoney.com.br/politica/congresso-derruba-vetos-de-lula-a-reajustes-salariais-de-servidores/",
+    "data": "2026-12-17T22:50:50+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Ministro do TSE suspende diplomação de Deltan após conflito entre decisões",
+    "link": "https://www.infomoney.com.br/politica/ministro-do-tse-suspende-diplomacao-de-deltan-apos-conflito-entre-decisoes/",
+    "data": "2026-12-17T21:56:38+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Gilmar pede sessão urgente para limitar decisões individuais no STF",
+    "link": "https://www.infomoney.com.br/politica/gilmar-pede-sessao-urgente-para-limitar-decisoes-individuais-no-stf/",
+    "data": "2026-12-17T21:30:19+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "BRB continuará público após acordo para enfrentar crise, diz governadora do DF",
+    "link": "https://www.infomoney.com.br/politica/brb-continuara-publico-apos-acordo-para-enfrentar-crise-diz-governadora-do-df/",
+    "data": "2026-12-17T21:03:00+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "TSE aprova o registro da federação entre PSB e PDT",
+    "link": "https://www.infomoney.com.br/politica/tse-aprova-o-registro-da-federacao-entre-psb-e-pdt/",
+    "data": "2026-12-17T20:22:44+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Eduardo Braga: Orçamento aprovado é realista, factível e com viés de conservadorismo",
+    "link": "https://www.infomoney.com.br/politica/eduardo-braga-orcamento-aprovado-e-realista-factivel-e-com-vies-de-conservadorismo/",
+    "data": "2026-12-17T20:11:23+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Dallagnol é diplomado pelo TRE-PR enquanto TSE ainda julga candidatura",
+    "link": "https://www.infomoney.com.br/politica/dallagnol-e-diplomado-pelo-tre-pr-enquanto-tse-ainda-julga-candidatura/",
+    "data": "2026-12-17T20:05:58+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Câmara aumenta verba de gabinete e amplia cota para pagar Airbnb e lugar VIP em avião",
+    "link": "https://www.infomoney.com.br/politica/camara-aumenta-verba-de-gabinete-e-amplia-cota-para-pagar-airbnb-e-lugar-vip-em-aviao/",
+    "data": "2026-12-17T19:55:43+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Comissão aprova Orçamento de 2027 com superávit de R$ 43,8 bi e R$ 68,7 bi em emendas",
+    "link": "https://www.infomoney.com.br/politica/comissao-aprova-orcamento-de-2027-com-superavit-de-r-438-bi-e-r-687-bi-em-emendas/",
+    "data": "2026-12-17T19:37:25+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Congresso analisa vetos de Lula com impacto nas contas públicas antes do recesso",
+    "link": "https://www.infomoney.com.br/politica/congresso-analisa-vetos-de-lula-com-impacto-nas-contas-publicas-antes-do-recesso/",
+    "data": "2026-12-17T19:03:21+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lula diz ter ‘obsessão’ em fazer economia brasileira crescer",
+    "link": "https://www.infomoney.com.br/politica/lula-diz-ter-obsessao-em-fazer-economia-brasileira-crescer/",
+    "data": "2026-12-17T18:08:42+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "Lula diz que não é contra iniciativa privada na área da saúde",
+    "link": "https://www.infomoney.com.br/politica/lula-diz-que-nao-e-contra-iniciativa-privada-na-area-da-saude/",
+    "data": "2026-12-17T18:06:46+00:00",
+    "categoria": "Política"
+   },
+   {
+    "titulo": "TSE forma maioria para barrar candidatura de Deltan; Mendonça pede vista",
+    "link": "https://www.infomoney.com.br/politica/tse-forma-maioria-para-barrar-candidatura-de-deltan-mendonca-pede-vista/",
+    "data": "2026-12-17T17:26:57+00:00",
+    "categoria": "Política"
+   }
+  ],
+  "mundo": [
+   {
+    "titulo": "Japão acelera maior expansão militar desde pós-guerra para fazer frente à China",
+    "link": "https://www.infomoney.com.br/mundo/japao-acelera-maior-expansao-militar-desde-pos-guerra-para-fazer-frente-a-china/",
+    "data": "2026-12-18T15:39:21+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Por que a The Economist escolheu a Hungria como o país do ano?",
+    "link": "https://www.infomoney.com.br/mundo/por-que-a-the-economist-escolheu-a-hungria-como-o-pais-do-ano/",
+    "data": "2026-12-18T13:51:50+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Saldo migratório dos EUA fica negativo pela primeira vez em 7 décadas",
+    "link": "https://www.infomoney.com.br/mundo/saldo-migratorio-dos-eua-fica-negativo-pela-primeira-vez-em-7-decadas/",
+    "data": "2026-12-18T09:40:39+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Trump diz estar “decepcionado” com presidente do Fed e defende juros mais baixos",
+    "link": "https://www.infomoney.com.br/mundo/trump-diz-estar-decepcionado-com-presidente-do-fed-e-defende-juros-mais-baixos/",
+    "data": "2026-12-17T21:25:04+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Congresso dos EUA derruba veto de Trump e aprova divulgação de arquivos de Epstein",
+    "link": "https://www.infomoney.com.br/mundo/congresso-dos-eua-derruba-veto-de-trump-e-aprova-divulgacao-de-arquivos-de-epstein/",
+    "data": "2026-12-17T19:54:04+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Câmara dos EUA derruba veto de Trump à divulgação de arquivos do caso Epstein",
+    "link": "https://www.infomoney.com.br/mundo/camara-dos-eua-derruba-veto-de-trump-a-divulgacao-de-arquivos-do-caso-epstein/",
+    "data": "2026-12-17T17:29:09+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "População dos EUA tem menor crescimento da história após queda na imigração",
+    "link": "https://www.infomoney.com.br/mundo/populacao-dos-eua-tem-menor-crescimento-da-historia-apos-queda-na-imigracao/",
+    "data": "2026-12-17T17:13:57+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Fitch reafirma rating do Japão em ‘A’, com perspectiva estável",
+    "link": "https://www.infomoney.com.br/mundo/fitch-reafirma-rating-do-japao-em-a-com-perspectiva-estavel/",
+    "data": "2026-12-17T16:25:46+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Alice Huang deve ser indiciada “muito em breve”, diz secretário de Comércio dos EUA",
+    "link": "https://www.infomoney.com.br/mundo/alice-huang-deve-ser-indiciada-muito-em-breve-diz-secretario-de-comercio-dos-eua/",
+    "data": "2026-12-17T15:35:33+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Senado dos EUA aprova proibição de carros chineses por 15 anos",
+    "link": "https://www.infomoney.com.br/mundo/senado-dos-eua-aprova-proibicao-de-carros-chineses-por-15-anos/",
+    "data": "2026-12-17T15:27:37+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Premiê do Reino Unido anuncia plano para acabar com Câmara dos Lordes após 700 anos",
+    "link": "https://www.infomoney.com.br/mundo/premie-do-reino-unido-anuncia-plano-para-acabar-com-camara-dos-lordes-apos-700-anos/",
+    "data": "2026-12-17T15:20:17+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Trump veta divulgação de novos arquivos de Epstein e enfrenta reação no Congresso",
+    "link": "https://www.infomoney.com.br/mundo/trump-veta-divulgacao-de-novos-arquivos-de-epstein-e-enfrenta-reacao-no-congresso/",
+    "data": "2026-12-17T15:15:42+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "TikTok é multado em € 1,91 bilhão na Europa por estimular uso excessivo do aplicativo",
+    "link": "https://www.infomoney.com.br/mundo/tiktok-e-multado-em-e-191-bilhao-na-europa-por-estimular-uso-excessivo-do-aplicativo/",
+    "data": "2026-12-17T15:14:35+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Sara Duterte, vice-presidente das Filipinas, é destituída do cargo após impeachment",
+    "link": "https://www.infomoney.com.br/mundo/sara-duterte-vice-presidente-das-filipinas-e-destituida-do-cargo-apos-impeachment/",
+    "data": "2026-12-17T15:12:32+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Secretário de Comércio dos EUA enfrenta interrogatório no Senado sobre caso da Nvidia",
+    "link": "https://www.infomoney.com.br/mundo/secretario-de-comercio-dos-eua-enfrenta-interrogatorio-no-senado-sobre-caso-da-nvidia/",
+    "data": "2026-12-17T15:01:14+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Painel da OMC examinará tarifas adicionais dos EUA sobre produtos brasileiros",
+    "link": "https://www.infomoney.com.br/mundo/painel-da-omc-examinara-tarifas-adicionais-dos-eua-sobre-produtos-brasileiros/",
+    "data": "2026-12-17T12:40:31+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "UE adota 22º pacote de sanções contra Rússia",
+    "link": "https://www.infomoney.com.br/mundo/ue-adota-22o-pacote-de-sancoes-contra-russia/",
+    "data": "2026-12-17T11:30:22+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "EUA e Colômbia fecham acordo comercial que reduz tarifas sobre exportações",
+    "link": "https://www.infomoney.com.br/mundo/eua-e-colombia-fecham-acordo-comercial-que-reduz-tarifas-sobre-exportacoes/",
+    "data": "2026-12-17T00:34:14+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Congresso da Argentina revoga as primárias presidenciais em vitória para Milei",
+    "link": "https://www.infomoney.com.br/mundo/congresso-da-argentina-revoga-as-primarias-presidenciais-em-vitoria-para-milei/",
+    "data": "2026-12-16T23:06:00+00:00",
+    "categoria": "Mundo"
+   },
+   {
+    "titulo": "Conselho de Segurança da ONU não avança na escolha de sucessor de Guterres",
+    "link": "https://www.infomoney.com.br/mundo/conselho-de-seguranca-da-onu-nao-avanca-na-escolha-de-sucessor-de-guterres/",
+    "data": "2026-12-16T21:16:35+00:00",
+    "categoria": "Mundo"
+   }
+  ]
+ }
+}
